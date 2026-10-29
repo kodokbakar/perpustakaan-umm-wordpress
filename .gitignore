@@ -1,4 +1,11 @@
-# WordPress local data
+# WordPress local data & third-party assets
+wp-content/*
+!wp-content/plugins/
+wp-content/plugins/*
+!wp-content/plugins/umm-library-core/
+!wp-content/themes/
+wp-content/themes/*
+!wp-content/themes/hello-elementor-child/
 wp-content/uploads/
 *.log
 .env

@@ -1,0 +1,22 @@
+:root {
+  --umm-primary: #C8102E;
+  --umm-primary-dark: #9E0C24;
+  --umm-dark: #1A1A1A;
+  --umm-bg-light: #F8F9FA;
+  --umm-white: #FFFFFF;
+  --umm-font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--umm-font-family);
+  color: var(--umm-dark);
+  background-color: var(--umm-white);
+}
+
+.umm-bg-red {
+  background-color: var(--umm-primary) !important;
+}
+
+.umm-text-red {
+  color: var(--umm-primary) !important;
+}

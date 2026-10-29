@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$ROOT_DIR"
+
+echo "=========================================="
+echo "1. Validasi Sintaks PHP (php -l)"
+echo "=========================================="
+docker compose exec -T wordpress find /var/www/html/wp-content/plugins/umm-library-core /var/www/html/wp-content/themes/hello-elementor-child -name "*.php" -exec php -l {} +
+echo "✓ Seluruh file PHP bebas dari syntax error."
+echo ""
+
+echo "=========================================="
+echo "2. Validasi Acceptance Baseline"
+echo "=========================================="
+bash "$SCRIPT_DIR/test-acceptance.sh"
+echo ""
+
+echo "=========================================="
+echo "3. Validasi Edge Cases & Asset Access"
+echo "=========================================="
+python3 "$SCRIPT_DIR/test_api_edge_cases.py"
+echo ""
+
+echo "=========================================="
+echo "✓ Seluruh pengujian berhasil (PASS)!"
+echo "=========================================="
