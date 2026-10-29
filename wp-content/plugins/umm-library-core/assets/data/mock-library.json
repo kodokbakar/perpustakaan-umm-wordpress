@@ -1,0 +1,167 @@
+[
+  {
+    "id": "opac-001",
+    "title": "Metodologi Penelitian Kualitatif & Kuantitatif",
+    "author": "Prof. Dr. Sugiyono",
+    "type": "book",
+    "year": 2022,
+    "call_number": "001.42 SUG m",
+    "availability": "Tersedia (4 Eksemplar)",
+    "location": "Lantai 2 - Sirkulasi",
+    "link": "https://opac.umm.ac.id"
+  },
+  {
+    "id": "opac-002",
+    "title": "Pengantar Kecerdasan Buatan dan Sistem Pakar",
+    "author": "Dr. Ir. Ahmad Sudrajat, M.T.",
+    "type": "book",
+    "year": 2021,
+    "call_number": "006.3 AHM p",
+    "availability": "Tersedia (2 Eksemplar)",
+    "location": "Lantai 2 - Sirkulasi",
+    "link": "https://opac.umm.ac.id"
+  },
+  {
+    "id": "opac-003",
+    "title": "Hukum Bisnis dan Regulasi Digital di Indonesia",
+    "author": "Dr. Sulastri, S.H., M.Hum.",
+    "type": "book",
+    "year": 2023,
+    "call_number": "346.07 SUL h",
+    "availability": "Tersedia (5 Eksemplar)",
+    "location": "Lantai 2 - Sirkulasi",
+    "link": "https://opac.umm.ac.id"
+  },
+  {
+    "id": "opac-004",
+    "title": "Manajemen Keuangan Perusahaan Teori dan Praktik",
+    "author": "Prof. Bambang Riyanto",
+    "type": "book",
+    "year": 2020,
+    "call_number": "658.15 RIY m",
+    "availability": "Tersedia (3 Eksemplar)",
+    "location": "Lantai 2 - Sirkulasi",
+    "link": "https://opac.umm.ac.id"
+  },
+  {
+    "id": "opac-005",
+    "title": "Statistika untuk Penelitian Sosial dan Pendidikan",
+    "author": "Dr. Sudjana, M.A.",
+    "type": "book",
+    "year": 2022,
+    "call_number": "519.5 SUD s",
+    "availability": "Tersedia (6 Eksemplar)",
+    "location": "Lantai 2 - Sirkulasi",
+    "link": "https://opac.umm.ac.id"
+  },
+  {
+    "id": "repo-001",
+    "title": "Rancang Bangun Sistem Informasi Perpustakaan Cerdas Berbasis Web",
+    "author": "Farhan Ramadhan (Informatika UMM)",
+    "type": "repository",
+    "year": 2024,
+    "call_number": "SKR-INF-2024-041",
+    "availability": "Akses Terbuka (Fulltext PDF)",
+    "location": "UMM Institutional Repository",
+    "link": "https://eprints.umm.ac.id"
+  },
+  {
+    "id": "repo-002",
+    "title": "Analisis Pengaruh Good Corporate Governance terhadap Kinerja Keuangan Perbankan Syariah",
+    "author": "Nadia Putri Utami (Manajemen UMM)",
+    "type": "repository",
+    "year": 2023,
+    "call_number": "SKR-MNJ-2023-118",
+    "availability": "Akses Terbuka (Fulltext PDF)",
+    "location": "UMM Institutional Repository",
+    "link": "https://eprints.umm.ac.id"
+  },
+  {
+    "id": "repo-003",
+    "title": "Implementasi Deep Learning untuk Deteksi Penyakit Daun Apel Malang Berbasis Citra Digital",
+    "author": "Rizky Firmansyah (Informatika UMM)",
+    "type": "repository",
+    "year": 2024,
+    "call_number": "SKR-INF-2024-089",
+    "availability": "Akses Terbuka (Fulltext PDF)",
+    "location": "UMM Institutional Repository",
+    "link": "https://eprints.umm.ac.id"
+  },
+  {
+    "id": "repo-004",
+    "title": "Formulasi dan Karakterisasi Tablet Efervesen Ekstrak Daun Kelor (Moringa Oleifera)",
+    "author": "Siti Nurhaliza (Farmasi UMM)",
+    "type": "repository",
+    "year": 2023,
+    "call_number": "SKR-FAR-2023-052",
+    "availability": "Akses Terbuka (Fulltext PDF)",
+    "location": "UMM Institutional Repository",
+    "link": "https://eprints.umm.ac.id"
+  },
+  {
+    "id": "repo-005",
+    "title": "Model Kebijakan Penanggulangan Kemiskinan Berbasis Pemberdayaan Masyarakat di Jawa Timur",
+    "author": "Hendra Pratama (Ilmu Pemerintahan UMM)",
+    "type": "repository",
+    "year": 2022,
+    "call_number": "TES-IP-2022-014",
+    "availability": "Akses Terbuka (Fulltext PDF)",
+    "location": "UMM Institutional Repository",
+    "link": "https://eprints.umm.ac.id"
+  },
+  {
+    "id": "jour-001",
+    "title": "Journal of Local Government Issues: Inovasi Tata Kelola Publik",
+    "author": "Pusat Studi Kebijakan UMM",
+    "type": "journal",
+    "year": 2023,
+    "call_number": "ISSN 2620-8091",
+    "availability": "Online - Indexed SINTA 2",
+    "location": "E-Resources UMM",
+    "link": "https://ejournal.umm.ac.id"
+  },
+  {
+    "id": "jour-002",
+    "title": "Jurnal Reaktor: Rekayasa Proses dan Kimia Terapan",
+    "author": "Teknik Kimia UMM",
+    "type": "journal",
+    "year": 2024,
+    "call_number": "ISSN 2407-5973",
+    "availability": "Online - Indexed SINTA 2",
+    "location": "E-Resources UMM",
+    "link": "https://ejournal.umm.ac.id"
+  },
+  {
+    "id": "jour-003",
+    "title": "Jurnal Keperawatan: Inovasi Asuhan Klinis dan Komunitas",
+    "author": "Fakultas Ilmu Kesehatan UMM",
+    "type": "journal",
+    "year": 2023,
+    "call_number": "ISSN 2086-3071",
+    "availability": "Online - Indexed SINTA 2",
+    "location": "E-Resources UMM",
+    "link": "https://ejournal.umm.ac.id"
+  },
+  {
+    "id": "jour-004",
+    "title": "Legality: Jurnal Ilmiah Hukum Indonesia dan Internasional",
+    "author": "Fakultas Hukum UMM",
+    "type": "journal",
+    "year": 2024,
+    "call_number": "ISSN 2549-4600",
+    "availability": "Online - Indexed Scopus Q3",
+    "location": "E-Resources UMM",
+    "link": "https://ejournal.umm.ac.id"
+  },
+  {
+    "id": "jour-005",
+    "title": "Cognicia: Kajian Psikologi Terapan dan Perkembangan Anak",
+    "author": "Fakultas Psikologi UMM",
+    "type": "journal",
+    "year": 2023,
+    "call_number": "ISSN 2685-8495",
+    "availability": "Online - Indexed SINTA 3",
+    "location": "E-Resources UMM",
+    "link": "https://ejournal.umm.ac.id"
+  }
+]

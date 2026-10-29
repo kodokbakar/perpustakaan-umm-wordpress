@@ -1,0 +1,61 @@
+<?php
+/**
+ * Plugin Name: UMM Library Core
+ * Plugin URI: https://library.umm.ac.id
+ * Description: Modul integrasi perpustakaan UMM (Mock API & Elementor Search Widget)
+ * Version: 1.0.0
+ * Author: Perpustakaan UMM
+ * Text Domain: umm-library-core
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+define('UMM_LIBRARY_CORE_VERSION', '1.0.0');
+define('UMM_LIBRARY_CORE_DIR', plugin_dir_path(__FILE__));
+define('UMM_LIBRARY_CORE_URL', plugin_dir_url(__FILE__));
+
+// Load REST API Controller
+require_once UMM_LIBRARY_CORE_DIR . 'includes/class-api-controller.php';
+
+// Hook REST API
+add_action('rest_api_init', ['UMM_Library_API_Controller', 'register_routes']);
+
+// Enqueue frontend scripts & styles
+add_action('wp_enqueue_scripts', function() {
+    wp_enqueue_style(
+        'umm-search-widget',
+        UMM_LIBRARY_CORE_URL . 'assets/css/search-widget.css',
+        [],
+        UMM_LIBRARY_CORE_VERSION
+    );
+
+    wp_enqueue_script(
+        'umm-search-widget',
+        UMM_LIBRARY_CORE_URL . 'assets/js/search-widget.js',
+        [],
+        UMM_LIBRARY_CORE_VERSION,
+        true
+    );
+});
+
+// Register Elementor Widget Category
+add_action('elementor/elements/categories_registered', function($elements_manager) {
+    $elements_manager->add_category(
+        'umm-library-widgets',
+        [
+            'title' => esc_html__('UMM Library Widgets', 'umm-library-core'),
+            'icon'  => 'fa fa-plug',
+        ]
+    );
+});
+
+// Register Elementor Widget
+add_action('elementor/widgets/register', function($widgets_manager) {
+    if (!class_exists('\Elementor\Widget_Base')) {
+        return;
+    }
+    require_once UMM_LIBRARY_CORE_DIR . 'includes/class-elementor-widget.php';
+    $widgets_manager->register(new \UMM_Search_Hero_Widget());
+});
