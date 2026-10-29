@@ -1,0 +1,4 @@
+# WordPress local data
+wp-content/uploads/
+*.log
+.env
