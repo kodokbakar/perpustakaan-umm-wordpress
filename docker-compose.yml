@@ -1,0 +1,59 @@
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${WORDPRESS_DB_NAME:-perpustakaan_umm}
+      MYSQL_USER: ${WORDPRESS_DB_USER:-umm_lib_user}
+      MYSQL_PASSWORD: ${WORDPRESS_DB_PASSWORD:-umm_lib_secure_pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-umm_root_secure_pass}
+    volumes:
+      - umm_db_data:/var/lib/mysql
+    networks:
+      - umm-lib-net
+
+  wordpress:
+    image: wordpress:7.1.4
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "${WORDPRESS_PORT:-48823}:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME:-perpustakaan_umm}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER:-umm_lib_user}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:-umm_lib_secure_pass}
+      WORDPRESS_TABLE_PREFIX: ${WORDPRESS_TABLE_PREFIX:-umm_}
+    volumes:
+      - ./wp-content:/var/www/html/wp-content
+    networks:
+      - umm-lib-net
+
+  wpcli:
+    image: wordpress:cli
+    user: "33:33"
+    depends_on:
+      - wordpress
+      - db
+    volumes_from:
+      - wordpress
+    volumes:
+      - ./wp-content:/var/www/html/wp-content
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME:-perpustakaan_umm}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER:-umm_lib_user}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:-umm_lib_secure_pass}
+      WORDPRESS_TABLE_PREFIX: ${WORDPRESS_TABLE_PREFIX:-umm_}
+    networks:
+      - umm-lib-net
+    profiles:
+      - cli
+
+volumes:
+  umm_db_data:
+
+networks:
+  umm-lib-net:
+    driver: bridge
