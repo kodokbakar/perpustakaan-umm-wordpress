@@ -1,111 +1,40 @@
 :root {
-  --umm-primary: #C8102E;
-  --umm-primary-hover: #A00C24;
+  --umm-primary: #880816;
+  --umm-primary-hover: #ab1121;
   --umm-dark: #1A1A1A;
   --umm-light-bg: #F8F9FA;
   --umm-border: #E5E7EB;
 }
 
+/* Standalone container defaults */
 .umm-search-box {
-  background: #FFFFFF;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-  padding: 24px;
-  max-width: 900px;
-  margin: 0 auto;
+  background: transparent;
+  max-width: 100%;
+  margin: 0;
 }
 
-.umm-search-tabs {
-  display: flex;
-  gap: 8px;
-  border-bottom: 2px solid var(--umm-border);
-  margin-bottom: 18px;
-  overflow-x: auto;
+[data-purpose="hero-search"] .umm-search-box {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
 }
 
 .umm-search-tab {
-  background: none;
-  border: none;
-  padding: 10px 16px;
-  font-weight: 600;
-  color: #6B7280;
   cursor: pointer;
-  border-bottom: 3px solid transparent;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.umm-search-tab.active {
-  color: var(--umm-primary);
-  border-bottom-color: var(--umm-primary);
-}
-
-.umm-search-input-wrap {
-  display: flex;
-  gap: 12px;
-}
-
-.umm-search-input {
-  flex: 1;
-  padding: 14px 18px;
-  border: 1.5px solid var(--umm-border);
-  border-radius: 8px;
-  font-size: 16px;
+  user-select: none;
   outline: none;
 }
 
 .umm-search-input:focus {
-  border-color: var(--umm-primary);
-}
-
-.umm-search-submit {
-  background-color: var(--umm-primary);
-  color: #FFFFFF;
-  border: none;
-  border-radius: 8px;
-  padding: 0 28px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.umm-search-submit:hover {
-  background-color: var(--umm-primary-hover);
+  outline: none;
 }
 
 .umm-search-results {
-  margin-top: 20px;
-  display: none;
+  max-height: 400px;
+  overflow-y: auto;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
-.umm-result-card {
-  border: 1px solid var(--umm-border);
-  border-radius: 8px;
-  padding: 14px 18px;
-  margin-bottom: 10px;
-  background: #FFFFFF;
-}
-
-.umm-result-title {
-  font-size: 16px;
-  font-weight: bold;
-  color: var(--umm-dark);
-  margin-bottom: 4px;
-}
-
-.umm-result-title a {
-  text-decoration: none;
-  color: var(--umm-primary);
-}
-
-.umm-result-title a:hover {
-  text-decoration: underline;
-}
-
-.umm-result-meta {
-  font-size: 13px;
-  color: #6B7280;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.umm-result-card:last-child {
+  border-bottom: none;
 }

@@ -1,0 +1,104 @@
+<?php
+if (!defined('ABSPATH')) {
+    exit;
+}
+?>
+<!-- BEGIN: MainFooter -->
+<footer class="mt-auto bg-brand-crimson text-white pt-12 pb-8 border-t border-brand-dark" data-purpose="site-footer">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Footer Grid: 5 Columns -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-white/10 text-xs">
+            <!-- Column 1: Institution Info & Socials -->
+            <div class="lg:col-span-1">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-sun text-2xl text-amber-300"></i>
+                    <div>
+                        <h5 class="text-sm font-black uppercase leading-none">PERPUSTAKAAN</h5>
+                        <p class="text-[9px] font-medium text-red-200 mt-0.5">UNIVERSITAS MUHAMMADIYAH MALANG</p>
+                    </div>
+                </div>
+                <p class="mt-4 text-[11px] text-red-100/80 leading-relaxed font-light">
+                    Pusat sumber belajar dan penelitian yang mendukung Tri Dharma Perguruan Tinggi.
+                </p>
+                <div class="mt-4 flex items-center space-x-3 text-sm text-red-200">
+                    <a class="hover:text-white transition-colors" href="#" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a class="hover:text-white transition-colors" href="#" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a class="hover:text-white transition-colors" href="#" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    <a class="hover:text-white transition-colors" href="#" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                </div>
+            </div>
+
+            <!-- Column 2: Jam Layanan -->
+            <div>
+                <h5 class="font-bold text-white text-xs mb-3">Jam Layanan</h5>
+                <div class="space-y-2 text-[11px] text-red-100 font-light">
+                    <div>
+                        <p class="font-medium text-white">Senin - Jumat</p>
+                        <p class="text-red-200">07.30 - 21.00 WIB</p>
+                    </div>
+                    <div>
+                        <p class="font-medium text-white">Sabtu</p>
+                        <p class="text-red-200">08.00 - 15.00 WIB</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 3: Informasi -->
+            <div>
+                <h5 class="font-bold text-white text-xs mb-3">Informasi</h5>
+                <ul class="space-y-2 text-[11px] text-red-100 font-light">
+                    <li><a class="hover:underline hover:text-white" href="#">Panduan Pengguna</a></li>
+                    <li><a class="hover:underline hover:text-white" href="#">Tata Tertib</a></li>
+                    <li><a class="hover:underline hover:text-white" href="#">Kebijakan Privasi</a></li>
+                    <li><a class="hover:underline hover:text-white" href="#">Sitemap</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 4: Kontak Kami -->
+            <div>
+                <h5 class="font-bold text-white text-xs mb-3">Kontak Kami</h5>
+                <div class="space-y-2.5 text-[11px] text-red-100 font-light">
+                    <p class="flex items-start space-x-2">
+                        <i class="fa-solid fa-location-dot mt-0.5 text-xs text-red-300"></i>
+                        <span>Jl. Raya Tlogomas No. 246 Malang Jawa Timur 65144</span>
+                    </p>
+                    <p class="flex items-center space-x-2">
+                        <i class="fa-solid fa-phone text-xs text-red-300"></i>
+                        <span>(0341) 464318 ext. 243</span>
+                    </p>
+                    <p class="flex items-center space-x-2">
+                        <i class="fa-solid fa-envelope text-xs text-red-300"></i>
+                        <span>infopus@umm.ac.id</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Column 5: Lokasi Map Box -->
+            <div>
+                <h5 class="font-bold text-white text-xs mb-3">Lokasi</h5>
+                <div class="rounded-lg overflow-hidden bg-white/10 border border-white/20 p-1 group">
+                    <div class="h-20 bg-slate-200 rounded relative overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 bg-[#e5e3df] flex items-center justify-center">
+                            <div class="w-full h-full opacity-40 bg-[radial-gradient(#94a3b8_1px,transparent_1px)] [background-size:8px_8px]"></div>
+                            <i class="fa-solid fa-location-dot text-brand-red text-2xl relative z-10 drop-shadow"></i>
+                        </div>
+                    </div>
+                    <a class="mt-2 block w-full py-1.5 text-center bg-brand-dark hover:bg-black/30 rounded text-[10px] font-bold tracking-wide transition-colors" href="#">
+                        Lihat di Google Maps
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Copyright Sub-footer -->
+        <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-red-200/80">
+            <p>© 2024 Perpustakaan Universitas Muhammadiyah Malang. All rights reserved.</p>
+            <p class="mt-2 sm:mt-0 font-light">Supporting Learning, Research and Innovation</p>
+        </div>
+    </div>
+</footer>
+<!-- END: MainFooter -->
+
+<?php wp_footer(); ?>
+</body>
+</html>
