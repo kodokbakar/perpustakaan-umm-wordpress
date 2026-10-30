@@ -33,5 +33,61 @@ REPO_URL="http://localhost:48823/wp-json/umm-lib/v1/search?q=Informatika&type=re
 REPO_BODY=$(python3 -c "import urllib.request, json; res = urllib.request.urlopen('$REPO_URL'); data = json.loads(res.read().decode('utf-8')); print(data['results'][0]['call_number'])")
 echo "$REPO_BODY" | grep -q "SKR-INF"
 echo "✓ API filter repository valid."
+echo "=== 6. Validasi Elementor Page Beranda & Front Page WordPress ==="
+docker compose run --rm wpcli wp eval '
+$front_id = get_option("page_on_front");
+$show_on_front = get_option("show_on_front");
+if ($show_on_front !== "page" || empty($front_id)) {
+    echo "FAIL: show_on_front is not page or front_id is empty\n";
+    exit(1);
+}
+$mode = get_post_meta($front_id, "_elementor_edit_mode", true);
+if ($mode !== "builder") {
+    echo "FAIL: _elementor_edit_mode is not builder\n";
+    exit(1);
+}
+$title = get_the_title($front_id);
+echo "PASS: Front page ID $front_id ($title) has _elementor_edit_mode = $mode\n";
+'
+echo "✓ Konfigurasi halaman Elementor valid."
+
+echo "=== 7. Validasi Render Seluruh Komponen Stitch pada Homepage ==="
+python3 -c "
+import urllib.request
+res = urllib.request.urlopen('http://localhost:48823/')
+html = res.read().decode('utf-8')
+assert res.getcode() == 200, 'HTTP not 200'
+
+sections = [
+    'data-purpose=\"navigation-header\"',
+    'data-purpose=\"hero-search\"',
+    'data-purpose=\"quick-access-bar\"',
+    'data-purpose=\"key-statistics\"',
+    'data-purpose=\"library-services\"',
+    'data-purpose=\"featured-collections\"',
+    'data-purpose=\"ai-and-research-support\"',
+    'data-purpose=\"news-and-agenda\"',
+    'data-purpose=\"site-footer\"',
+]
+for s in sections:
+    assert s in html, f'Missing section marker: {s}'
+
+comments = [
+    '<!-- BEGIN: MainHeader -->',
+    '<!-- BEGIN: HeroSection -->',
+    '<!-- BEGIN: FloatingQuickAccess -->',
+    '<!-- BEGIN: StatsStrip -->',
+    '<!-- BEGIN: LibraryServices -->',
+    '<!-- BEGIN: FeaturedCollections -->',
+    '<!-- BEGIN: AIAndResearchHub -->',
+    '<!-- BEGIN: NewsAndAgenda -->',
+    '<!-- BEGIN: MainFooter -->',
+]
+for c in comments:
+    assert c in html, f'Missing comment marker: {c}'
+
+print('PASS: Seluruh marker dan komentar Stitch terverifikasi.')
+"
+echo "✓ Seluruh marker dan section Stitch ter-render dengan benar."
 
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="

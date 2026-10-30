@@ -248,5 +248,120 @@ class TestAgentsMdVerification(unittest.TestCase):
         self.assertIn("results", data)
 
 
+class TestMethodBElementorHomepage(unittest.TestCase):
+    """Verification of Method B Elementor-editable front page and Stitch components."""
+
+    def setUp(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/")
+        self.html = res.read().decode("utf-8")
+
+    def test_front_page_renders_all_stitch_sections(self):
+        expected_sections = [
+            'data-purpose="navigation-header"',
+            'data-purpose="hero-search"',
+            'data-purpose="quick-access-bar"',
+            'data-purpose="key-statistics"',
+            'data-purpose="library-services"',
+            'data-purpose="featured-collections"',
+            'data-purpose="ai-and-research-support"',
+            'data-purpose="news-and-agenda"',
+            'data-purpose="site-footer"',
+        ]
+        for sec in expected_sections:
+            self.assertIn(sec, self.html, f"Missing section in front-page: {sec}")
+
+    def test_front_page_all_nine_stitch_section_comments(self):
+        expected_comments = [
+            "<!-- BEGIN: MainHeader -->",
+            "<!-- BEGIN: HeroSection -->",
+            "<!-- BEGIN: FloatingQuickAccess -->",
+            "<!-- BEGIN: StatsStrip -->",
+            "<!-- BEGIN: LibraryServices -->",
+            "<!-- BEGIN: FeaturedCollections -->",
+            "<!-- BEGIN: AIAndResearchHub -->",
+            "<!-- BEGIN: NewsAndAgenda -->",
+            "<!-- BEGIN: MainFooter -->",
+        ]
+        for comment in expected_comments:
+            self.assertIn(comment, self.html, f"Missing section comment in front-page: {comment}")
+
+    def test_hero_search_widget_elements(self):
+        self.assertIn("umm-search-box", self.html)
+        self.assertIn("umm-search-input", self.html)
+        self.assertIn("umm-search-submit", self.html)
+        self.assertIn("umm-search-tabs", self.html)
+        self.assertIn("umm-search-results", self.html)
+        self.assertIn("Pencarian populer:", self.html)
+        for kw in ["Manajemen", "Teknologi", "Pendidikan", "Kesehatan", "Hukum"]:
+            self.assertIn(kw, self.html, f"Missing popular keyword: {kw}")
+
+    def test_quick_access_items(self):
+        expected_items = [
+            "OPAC",
+            "Repository",
+            "e-Thesis",
+            "e-Resources",
+            "AI Library",
+            "Ask Librarian",
+            "Booking Room",
+            "My Library",
+        ]
+        for item in expected_items:
+            self.assertIn(item, self.html, f"Missing quick access item: {item}")
+
+    def test_stats_strip_items(self):
+        expected_stats = [
+            ("200.000+", "Judul Koleksi"),
+            ("5.000+", "e-Book"),
+            ("70+", "Database"),
+            ("25.000+", "Tugas Akhir"),
+            ("120.000+", "Pengunjung / Tahun"),
+            ("98%", "Kepuasan Pengguna"),
+        ]
+        for count, label in expected_stats:
+            self.assertIn(count, self.html, f"Missing stat count: {count}")
+            self.assertIn(label, self.html, f"Missing stat label: {label}")
+
+    def test_library_services_items(self):
+        services = [
+            "Peminjaman",
+            "Pengembalian",
+            "Bebas Pustaka",
+            "Turnitin",
+            "Literasi Informasi",
+            "Research Support",
+            "Konsultasi",
+            "DOI &amp; ORCID",
+            "Bibliometrik",
+            "Interlibrary Loan",
+        ]
+        for s in services:
+            self.assertIn(s, self.html, f"Missing library service: {s}")
+
+    def test_ai_and_research_hub_items(self):
+        self.assertIn("AI Library", self.html)
+        self.assertIn("BARU", self.html)
+        self.assertIn("Chat dengan AI", self.html)
+        self.assertIn("Research Support", self.html)
+        databases = ["Scopus", "SINTA", "Mendeley", "Zotero", "EndNote", "ORCID", "Scholar", "Finder", "Publish"]
+        for db in databases:
+            self.assertIn(db, self.html, f"Missing research database/tool badge: {db}")
+
+    def test_news_and_agenda_items(self):
+        self.assertIn("Berita Terbaru", self.html)
+        self.assertIn("Agenda Mendatang", self.html)
+        for agenda in ["Workshop AI untuk Penelitian", "Kelas Literasi Informasi", "Pelatihan Zotero"]:
+            self.assertIn(agenda, self.html, f"Missing agenda item: {agenda}")
+
+    def test_search_widget_client_script_contract(self):
+        url = f"{BASE_URL}/wp-content/plugins/umm-library-core/assets/js/search-widget.js"
+        res = urllib.request.urlopen(url)
+        self.assertEqual(res.getcode(), 200)
+        content = res.read().decode("utf-8")
+        self.assertIn("/wp-json/umm-lib/v1/search", content)
+        self.assertIn("executeSearch", content)
+        self.assertIn("escapeHtml", content)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
