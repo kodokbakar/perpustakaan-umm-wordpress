@@ -5,6 +5,7 @@ theme assets, and WordPress setup.
 """
 
 import os
+import subprocess
 import json
 import unittest
 import urllib.parse
@@ -42,6 +43,49 @@ class TestApiEmptyResults(unittest.TestCase):
         self.assertEqual(data["total"], 0)
         self.assertEqual(data["results"], [])
 
+    def test_search_extreme_length_query_returns_empty(self):
+        long_q = "a" * 500
+        url = f"{BASE_URL}/wp-json/umm-lib/v1/search?q={long_q}"
+        req = urllib.request.urlopen(url)
+        self.assertEqual(req.getcode(), 200)
+        data = json.loads(req.read().decode("utf-8"))
+        self.assertEqual(data["total"], 0)
+        self.assertEqual(data["results"], [])
+
+    def test_empty_query_returns_all_items(self):
+        url = f"{BASE_URL}/wp-json/umm-lib/v1/search?q="
+        req = urllib.request.urlopen(url)
+        self.assertEqual(req.getcode(), 200)
+        data = json.loads(req.read().decode("utf-8"))
+        self.assertEqual(data["total"], 15)
+        self.assertEqual(len(data["results"]), 10)
+
+    def test_search_special_characters_handling(self):
+        url_quotes = f"{BASE_URL}/wp-json/umm-lib/v1/search?q=%22Metodologi%22"
+        req = urllib.request.urlopen(url_quotes)
+        self.assertEqual(req.getcode(), 200)
+        data = json.loads(req.read().decode("utf-8"))
+        self.assertEqual(data["total"], 0)
+        self.assertEqual(data["results"], [])
+
+        url_symbols = f"{BASE_URL}/wp-json/umm-lib/v1/search?q=%26%23%40%24"
+        req = urllib.request.urlopen(url_symbols)
+        self.assertEqual(req.getcode(), 200)
+        data = json.loads(req.read().decode("utf-8"))
+        self.assertEqual(data["total"], 0)
+    def test_api_unknown_parameters_ignored(self):
+        url = f"{BASE_URL}/wp-json/umm-lib/v1/search?q=Metodologi&custom_param=123"
+        req = urllib.request.urlopen(url)
+        self.assertEqual(req.getcode(), 200)
+        data = json.loads(req.read().decode("utf-8"))
+        self.assertGreaterEqual(data["total"], 1)
+
+    def test_api_content_type_header_is_json(self):
+        url = f"{BASE_URL}/wp-json/umm-lib/v1/search?q=test"
+        req = urllib.request.urlopen(url)
+        self.assertEqual(req.getcode(), 200)
+        content_type = req.headers.get("Content-Type", "")
+        self.assertIn("application/json", content_type)
 
 class TestApiTypeFilter(unittest.TestCase):
     """Edge cases for filtering by type."""
@@ -143,6 +187,25 @@ class TestApiPagination(unittest.TestCase):
         data = json.loads(urllib.request.urlopen(url).read().decode("utf-8"))
         self.assertEqual(data["page"], 1)
 
+    def test_page_negative_absint_conversion(self):
+        url = f"{BASE_URL}/wp-json/umm-lib/v1/search?page=-5"
+        data = json.loads(urllib.request.urlopen(url).read().decode("utf-8"))
+        self.assertEqual(data["page"], 5)
+
+    def test_page_non_numeric_defaults_to_one(self):
+        url = f"{BASE_URL}/wp-json/umm-lib/v1/search?page=invalid"
+        data = json.loads(urllib.request.urlopen(url).read().decode("utf-8"))
+        self.assertEqual(data["page"], 1)
+
+    def test_per_page_negative_absint_conversion(self):
+        url = f"{BASE_URL}/wp-json/umm-lib/v1/search?per_page=-10"
+        data = json.loads(urllib.request.urlopen(url).read().decode("utf-8"))
+        self.assertEqual(data["per_page"], 10)
+
+    def test_per_page_non_numeric_clamps_to_one(self):
+        url = f"{BASE_URL}/wp-json/umm-lib/v1/search?per_page=abc"
+        data = json.loads(urllib.request.urlopen(url).read().decode("utf-8"))
+        self.assertEqual(data["per_page"], 1)
 
 class TestAssetAccessibility(unittest.TestCase):
     """Accessibility of theme and plugin assets over HTTP."""
@@ -362,6 +425,130 @@ class TestMethodBElementorHomepage(unittest.TestCase):
         self.assertIn("executeSearch", content)
         self.assertIn("escapeHtml", content)
 
+
+class TestElementorWidgetRegistrationAndMetadata(unittest.TestCase):
+    """Deep verification of Elementor widget registration, categories, controls, and front page metadata."""
+
+    state = None
+
+    @classmethod
+    def setUpClass(cls):
+        root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        php_code = (
+            "$cat = \\Elementor\\Plugin::instance()->elements_manager->get_categories();"
+            "$wm = \\Elementor\\Plugin::instance()->widgets_manager;"
+            "$front_id = get_option('page_on_front');"
+            "$meta = get_post_meta($front_id);"
+            "$elementor_data = json_decode($meta['_elementor_data'][0] ?? '[]', true);"
+            "$widgets_in_front_page = [];"
+            "foreach ($elementor_data as $sec) {"
+            "    foreach ($sec['elements'] ?? [] as $col) {"
+            "        foreach ($col['elements'] ?? [] as $w) {"
+            "            $widgets_in_front_page[] = $w['widgetType'] ?? $w['elType'];"
+            "        }"
+            "    }"
+            "}"
+            "$widget_details = [];"
+            "$slugs = ["
+            "    'umm_search_hero', 'umm_quick_access', 'umm_stats_strip',"
+            "    'umm_library_services', 'umm_featured_collections', 'umm_ai_research', 'umm_news_agenda'"
+            "];"
+            "foreach ($slugs as $slug) {"
+            "    $instance = $wm->get_widget_types($slug);"
+            "    $widget_details[$slug] = ["
+            "        'registered' => !empty($instance),"
+            "        'title' => $instance ? $instance->get_title() : null,"
+            "        'categories' => $instance ? $instance->get_categories() : [],"
+            "        'controls' => $instance ? array_keys($instance->get_controls()) : [],"
+            "    ];"
+            "}"
+            "echo json_encode(["
+            "    'category_registered' => isset($cat['umm-library-widgets']),"
+            "    'front_page_id' => (int)$front_id,"
+            "    'show_on_front' => get_option('show_on_front'),"
+            "    'elementor_edit_mode' => $meta['_elementor_edit_mode'][0] ?? null,"
+            "    'elementor_template_type' => $meta['_elementor_template_type'][0] ?? null,"
+            "    'widgets_in_front_page' => $widgets_in_front_page,"
+            "    'widgets' => $widget_details,"
+            "]);"
+        )
+        cmd = ["docker", "compose", "run", "--rm", "wpcli", "wp", "eval", php_code]
+        raw_output = subprocess.check_output(cmd, cwd=root_dir).decode("utf-8")
+        last_line = raw_output.strip().splitlines()[-1]
+        cls.state = json.loads(last_line)
+
+    def test_umm_library_widgets_category_registered(self):
+        self.assertTrue(self.state.get("category_registered"), "umm-library-widgets category not registered in Elementor")
+
+    def test_front_page_is_configured_as_elementor_builder_page(self):
+        self.assertEqual(self.state.get("show_on_front"), "page")
+        self.assertGreater(self.state.get("front_page_id"), 0)
+        self.assertEqual(self.state.get("elementor_edit_mode"), "builder")
+        self.assertEqual(self.state.get("elementor_template_type"), "wp-page")
+
+    def test_front_page_contains_all_seven_widgets_in_order(self):
+        expected_widgets = [
+            "umm_search_hero",
+            "umm_quick_access",
+            "umm_stats_strip",
+            "umm_library_services",
+            "umm_featured_collections",
+            "umm_ai_research",
+            "umm_news_agenda",
+        ]
+        self.assertEqual(self.state.get("widgets_in_front_page"), expected_widgets)
+
+    def test_all_seven_widgets_registered_with_proper_categories(self):
+        widgets = self.state.get("widgets", {})
+        expected_slugs = [
+            "umm_search_hero",
+            "umm_quick_access",
+            "umm_stats_strip",
+            "umm_library_services",
+            "umm_featured_collections",
+            "umm_ai_research",
+            "umm_news_agenda",
+        ]
+        for slug in expected_slugs:
+            self.assertIn(slug, widgets, f"Missing widget {slug}")
+            w = widgets[slug]
+            self.assertTrue(w.get("registered"), f"Widget {slug} not registered")
+            self.assertTrue(bool(w.get("title")), f"Widget {slug} missing title")
+            self.assertIn("umm-library-widgets", w.get("categories", []))
+            self.assertIn("general", w.get("categories", []))
+
+    def test_search_hero_widget_controls(self):
+        controls = self.state["widgets"]["umm_search_hero"]["controls"]
+        for ctrl in ["hero_title", "hero_subtitle", "bg_image_url", "placeholder_text", "popular_keywords"]:
+            self.assertIn(ctrl, controls, f"Missing control {ctrl} in umm_search_hero")
+
+    def test_quick_access_widget_controls(self):
+        controls = self.state["widgets"]["umm_quick_access"]["controls"]
+        self.assertIn("items", controls, "Missing items repeater in umm_quick_access")
+
+    def test_stats_strip_widget_controls(self):
+        controls = self.state["widgets"]["umm_stats_strip"]["controls"]
+        self.assertIn("stats", controls, "Missing stats repeater in umm_stats_strip")
+
+    def test_library_services_widget_controls(self):
+        controls = self.state["widgets"]["umm_library_services"]["controls"]
+        for ctrl in ["title", "subtitle", "services"]:
+            self.assertIn(ctrl, controls, f"Missing control {ctrl} in umm_library_services")
+
+    def test_featured_collections_widget_controls(self):
+        controls = self.state["widgets"]["umm_featured_collections"]["controls"]
+        for ctrl in ["title", "button_text", "button_link", "collections"]:
+            self.assertIn(ctrl, controls, f"Missing control {ctrl} in umm_featured_collections")
+
+    def test_ai_research_widget_controls(self):
+        controls = self.state["widgets"]["umm_ai_research"]["controls"]
+        for ctrl in ["ai_title", "ai_badge", "ai_desc", "ai_btn_text", "ai_btn_link", "research_title", "research_desc", "research_link_text", "research_link_url"]:
+            self.assertIn(ctrl, controls, f"Missing control {ctrl} in umm_ai_research")
+
+    def test_news_agenda_widget_controls(self):
+        controls = self.state["widgets"]["umm_news_agenda"]["controls"]
+        for ctrl in ["news_title", "news_btn_text", "news_btn_link", "agenda_title", "agenda_btn_text", "agenda_btn_link", "agenda_items"]:
+            self.assertIn(ctrl, controls, f"Missing control {ctrl} in umm_news_agenda")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

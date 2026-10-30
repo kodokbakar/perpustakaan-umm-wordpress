@@ -33,7 +33,7 @@ REPO_URL="http://localhost:48823/wp-json/umm-lib/v1/search?q=Informatika&type=re
 REPO_BODY=$(python3 -c "import urllib.request, json; res = urllib.request.urlopen('$REPO_URL'); data = json.loads(res.read().decode('utf-8')); print(data['results'][0]['call_number'])")
 echo "$REPO_BODY" | grep -q "SKR-INF"
 echo "✓ API filter repository valid."
-echo "=== 6. Validasi Elementor Page Beranda & Front Page WordPress ==="
+echo "=== 6. Validasi Elementor Page Beranda, Front Page & 7 Widget Registration ==="
 docker compose run --rm wpcli wp eval '
 $front_id = get_option("page_on_front");
 $show_on_front = get_option("show_on_front");
@@ -46,10 +46,26 @@ if ($mode !== "builder") {
     echo "FAIL: _elementor_edit_mode is not builder\n";
     exit(1);
 }
+$cat = \Elementor\Plugin::instance()->elements_manager->get_categories();
+if (!isset($cat["umm-library-widgets"])) {
+    echo "FAIL: Elementor category umm-library-widgets is not registered\n";
+    exit(1);
+}
+$wm = \Elementor\Plugin::instance()->widgets_manager;
+$widgets = [
+    "umm_search_hero", "umm_quick_access", "umm_stats_strip",
+    "umm_library_services", "umm_featured_collections", "umm_ai_research", "umm_news_agenda"
+];
+foreach ($widgets as $w) {
+    if (!$wm->get_widget_types($w)) {
+        echo "FAIL: Widget $w is not registered in Elementor\n";
+        exit(1);
+    }
+}
 $title = get_the_title($front_id);
-echo "PASS: Front page ID $front_id ($title) has _elementor_edit_mode = $mode\n";
+echo "PASS: Front page ID $front_id ($title) has _elementor_edit_mode = $mode and all 7 widgets registered\n";
 '
-echo "✓ Konfigurasi halaman Elementor valid."
+echo "✓ Konfigurasi halaman Elementor dan 7 widget valid."
 
 echo "=== 7. Validasi Render Seluruh Komponen Stitch pada Homepage ==="
 python3 -c "
