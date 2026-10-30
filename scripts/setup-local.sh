@@ -44,6 +44,9 @@ echo "=== Mengunduh & mengaktifkan plugin Elementor (Free) & UMM Library Core ==
 docker compose run --rm wpcli wp plugin install elementor --activate || true
 docker compose run --rm wpcli wp plugin activate umm-library-core || true
 
+echo "=== Melakukan provisioning Halaman Beranda Elementor (Method B) ==="
+bash "$SCRIPT_DIR/setup-elementor-homepage.sh"
+
 echo "=== Memastikan perizinan file wp-content pasca-instalasi ==="
 docker compose exec -T -u root wordpress chmod -R 777 /var/www/html/wp-content || true
 
