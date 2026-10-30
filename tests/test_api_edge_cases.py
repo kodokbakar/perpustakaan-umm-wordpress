@@ -550,5 +550,61 @@ class TestElementorWidgetRegistrationAndMetadata(unittest.TestCase):
         for ctrl in ["news_title", "news_btn_text", "news_btn_link", "agenda_title", "agenda_btn_text", "agenda_btn_link", "agenda_items"]:
             self.assertIn(ctrl, controls, f"Missing control {ctrl} in umm_news_agenda")
 
+
+class TestSearchBordersAndOutlines(unittest.TestCase):
+    """Verify borders and outlines are removed from header search button and hero search input."""
+
+    @classmethod
+    def setUpClass(cls):
+        req = urllib.request.urlopen(f"{BASE_URL}/")
+        cls.homepage_html = req.read().decode("utf-8")
+
+        tokens_req = urllib.request.urlopen(
+            f"{BASE_URL}/wp-content/themes/hello-elementor-child/assets/css/umm-tokens.css"
+        )
+        cls.tokens_css = tokens_req.read().decode("utf-8")
+
+        widget_req = urllib.request.urlopen(
+            f"{BASE_URL}/wp-content/plugins/umm-library-core/assets/css/search-widget.css"
+        )
+        cls.widget_css = widget_req.read().decode("utf-8")
+
+    def test_header_search_button_css_in_umm_tokens(self):
+        self.assertIn("button.p-2.text-slate-500", self.tokens_css)
+        self.assertIn("border: none !important;", self.tokens_css)
+        self.assertIn("outline: none !important;", self.tokens_css)
+        self.assertIn("background: transparent !important;", self.tokens_css)
+
+    def test_header_search_button_css_in_search_widget(self):
+        self.assertIn("button.p-2.text-slate-500", self.widget_css)
+        self.assertIn("border: none !important;", self.widget_css)
+        self.assertIn("outline: none !important;", self.widget_css)
+        self.assertIn("background: transparent !important;", self.widget_css)
+
+    def test_header_search_button_classes_in_homepage(self):
+        self.assertIn('button aria-label="Cari" class="p-2 text-slate-500', self.homepage_html)
+        self.assertIn("bg-transparent", self.homepage_html)
+        self.assertIn("border-none", self.homepage_html)
+        self.assertIn("outline-none", self.homepage_html)
+
+    def test_hero_search_input_css_in_umm_tokens(self):
+        self.assertIn(".umm-search-input", self.tokens_css)
+        self.assertIn("input.umm-search-input", self.tokens_css)
+        self.assertIn("border: none !important;", self.tokens_css)
+        self.assertIn("outline: none !important;", self.tokens_css)
+        self.assertIn("box-shadow: none !important;", self.tokens_css)
+
+    def test_hero_search_input_css_in_search_widget(self):
+        self.assertIn(".umm-search-input", self.widget_css)
+        self.assertIn("input.umm-search-input", self.widget_css)
+        self.assertIn("border: none !important;", self.widget_css)
+        self.assertIn("outline: none !important;", self.widget_css)
+        self.assertIn("box-shadow: none !important;", self.widget_css)
+
+    def test_hero_search_input_classes_in_homepage(self):
+        self.assertIn("umm-search-input w-full", self.homepage_html)
+        self.assertIn("border-none", self.homepage_html)
+        self.assertIn("outline-none", self.homepage_html)
+        self.assertIn("shadow-none", self.homepage_html)
 if __name__ == "__main__":
     unittest.main(verbosity=2)
