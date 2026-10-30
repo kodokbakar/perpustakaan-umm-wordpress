@@ -1,0 +1,888 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Perpustakaan Universitas Muhammadiyah Malang</title>
+<!-- Font Awesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              crimson: '#880816',
+              dark: '#58040d',
+              red: '#ab1121',
+              lightRed: '#faeaeb',
+              textDark: '#1e293b'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-utilities">
+    /* Subtle custom scrollbar and aesthetic styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .hero-bg-overlay {
+      background: linear-gradient(90deg, rgba(88, 4, 13, 0.94) 0%, rgba(136, 8, 22, 0.88) 42%, rgba(20, 20, 20, 0.45) 85%);
+    }
+    .custom-shadow {
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+    }
+  </style>
+</head>
+<body class="bg-[#fcfdfd] text-slate-800 antialiased font-sans flex flex-col min-h-screen">
+<!-- BEGIN: MainHeader -->
+<header class="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm" data-purpose="navigation-header">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+<!-- Brand Logo & Identity -->
+<a class="flex items-center space-x-3 group" href="#" title="UMM Library Home">
+<div class="w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-full bg-brand-lightRed text-brand-red">
+<i class="fa-solid fa-sun text-2xl group-hover:rotate-45 transition-transform duration-500"></i>
+</div>
+<div class="flex flex-col">
+<span class="text-xl font-black tracking-tight text-brand-red uppercase leading-none">PERPUSTAKAAN</span>
+<span class="text-[10px] font-bold tracking-wider text-slate-700 uppercase mt-1">UNIVERSITAS MUHAMMADIYAH MALANG</span>
+</div>
+</a>
+<!-- Desktop Navigation Links -->
+<nav class="hidden lg:flex items-center space-x-6 text-[13px] font-medium text-slate-600">
+<a class="text-brand-red font-bold border-b-2 border-brand-red pb-1" href="#">Beranda</a>
+<a class="hover:text-brand-red transition-colors" href="#">Koleksi</a>
+<a class="hover:text-brand-red transition-colors" href="#">Layanan</a>
+<a class="hover:text-brand-red transition-colors" href="#">Research Support</a>
+<a class="hover:text-brand-red transition-colors" href="#">AI Library</a>
+<a class="hover:text-brand-red transition-colors" href="#">Berita</a>
+<a class="hover:text-brand-red transition-colors" href="#">Tentang Kami</a>
+<a class="hover:text-brand-red transition-colors" href="#">Kontak</a>
+</nav>
+<!-- Search & Auth CTA -->
+<div class="flex items-center space-x-4">
+<button aria-label="Cari" class="p-2 text-slate-500 hover:text-brand-red transition-colors" type="button">
+<i class="fa-solid fa-magnifying-glass text-lg"></i>
+</button>
+<button class="bg-brand-crimson hover:bg-brand-red text-white text-xs font-semibold px-5 py-2.5 rounded-lg transition-all duration-200 shadow-sm hover:shadow" type="button">
+          Login
+        </button>
+</div>
+</div>
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: HeroSection -->
+<section class="relative bg-brand-dark min-h-[460px] flex items-center overflow-hidden" data-purpose="hero-search">
+<!-- Background Library Image with Overlay -->
+<div class="absolute inset-0 z-0">
+<img alt="Gedung Perpustakaan UMM" class="w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbDPyPSW6eGVq8y33RsDEKZCol9e79VI0Lie6RWn53cOonYyhM89bfaYXNfGmBKe98yywcuv3fF7HoJKOYpXW7MBeJa0XfEUIrCEySn2uUV0c8SFnNtgjAlw6vNx5oIYl5mSpEfkd5Vge8BFt95krhhzKnkfAm2yGj-iZnG5Qo99I8CWIgQ5XjQbbpdnIgGf70GhQYKNp_-vDYnafqv3vdSm0JYjs5jFazD-Y2OlEYdPcoMZzVp40eq8lwhuleh81TqGk">
+<div class="absolute inset-0 hero-bg-overlay" style="background: linear-gradient(90deg, rgb(88, 4, 13) 0%, rgb(88, 4, 13) 45%, rgba(136, 8, 22, 0.95) 65%, rgba(20, 20, 20, 0.7) 100%);"></div>
+</div>
+<div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full pb-28">
+<div class="max-w-2xl text-white">
+<h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold leading-tight tracking-tight">
+          Perpustakaan<br>Universitas Muhammadiyah Malang
+        </h1>
+<p class="mt-3 text-sm sm:text-base text-gray-200 font-light">
+          Supporting Learning, Research and Innovation
+        </p>
+<!-- Search Input Bar -->
+<div class="mt-8 relative max-w-xl">
+<div class="relative flex items-center bg-white rounded-xl shadow-xl overflow-hidden p-1.5 focus-within:ring-2 focus-within:ring-brand-red">
+<input class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 border-0 focus:outline-none focus:ring-0" placeholder="Cari buku, e-book, jurnal, repository, tesis, dan lainnya..." type="text">
+<button class="bg-brand-crimson hover:bg-brand-red text-white px-5 sm:px-6 py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all flex-shrink-0">
+<i class="fa-solid fa-magnifying-glass text-xs"></i>
+<span class="">Cari</span>
+</button>
+</div>
+</div>
+<!-- Popular Keywords -->
+<div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+<span class="text-slate-300 font-light">Pencarian populer:</span>
+<a class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white font-normal backdrop-blur-sm transition-colors" href="#">Manajemen</a>
+<a class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white font-normal backdrop-blur-sm transition-colors" href="#">Teknologi</a>
+<a class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white font-normal backdrop-blur-sm transition-colors" href="#">Pendidikan</a>
+<a class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white font-normal backdrop-blur-sm transition-colors" href="#">Kesehatan</a>
+<a class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white font-normal backdrop-blur-sm transition-colors" href="#">Hukum</a>
+</div>
+</div>
+</div>
+</section>
+<!-- END: HeroSection -->
+<!-- BEGIN: FloatingQuickAccess -->
+<div class="relative z-20 -mt-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" data-purpose="quick-access-bar">
+<div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-5 sm:p-7">
+<div class="grid grid-cols-4 md:grid-cols-8 gap-4 sm:gap-6 text-center divide-x-0 sm:divide-x divide-slate-100">
+<!-- OPAC -->
+<a class="group flex flex-col items-center p-2 hover:-translate-y-1 transition-transform duration-200" href="#">
+<div class="w-11 h-11 flex items-center justify-center text-brand-red mb-2 text-2xl group-hover:scale-110 transition-transform">
+<i class="fa-solid fa-magnifying-glass"></i>
+</div>
+<span class="text-xs font-bold text-slate-800">OPAC</span>
+<span class="text-[10px] text-slate-400 font-normal">Cari Koleksi</span>
+</a>
+<!-- Repository -->
+<a class="group flex flex-col items-center p-2 hover:-translate-y-1 transition-transform duration-200" href="#">
+<div class="w-11 h-11 flex items-center justify-center text-brand-red mb-2 text-2xl group-hover:scale-110 transition-transform">
+<i class="fa-regular fa-file-lines"></i>
+</div>
+<span class="text-xs font-bold text-slate-800">Repository</span>
+<span class="text-[10px] text-slate-400 font-normal">Karya Ilmiah</span>
+</a>
+<!-- e-Thesis -->
+<a class="group flex flex-col items-center p-2 hover:-translate-y-1 transition-transform duration-200" href="#">
+<div class="w-11 h-11 flex items-center justify-center text-brand-red mb-2 text-2xl group-hover:scale-110 transition-transform">
+<i class="fa-solid fa-graduation-cap"></i>
+</div>
+<span class="text-xs font-bold text-slate-800">e-Thesis</span>
+<span class="text-[10px] text-slate-400 font-normal">Tugas Akhir</span>
+</a>
+<!-- e-Resources -->
+<a class="group flex flex-col items-center p-2 hover:-translate-y-1 transition-transform duration-200" href="#">
+<div class="w-11 h-11 flex items-center justify-center text-brand-red mb-2 text-2xl group-hover:scale-110 transition-transform">
+<i class="fa-solid fa-globe"></i>
+</div>
+<span class="text-xs font-bold text-slate-800">e-Resources</span>
+<span class="text-[10px] text-slate-400 font-normal">Database</span>
+</a>
+<!-- AI Library -->
+<a class="group flex flex-col items-center p-2 hover:-translate-y-1 transition-transform duration-200" href="#">
+<div class="w-11 h-11 flex items-center justify-center text-brand-red mb-2 text-2xl group-hover:scale-110 transition-transform">
+<i class="fa-solid fa-robot"></i>
+</div>
+<span class="text-xs font-bold text-slate-800">AI Library</span>
+<span class="text-[10px] text-slate-400 font-normal">Asisten AI</span>
+</a>
+<!-- Ask Librarian -->
+<a class="group flex flex-col items-center p-2 hover:-translate-y-1 transition-transform duration-200" href="#">
+<div class="w-11 h-11 flex items-center justify-center text-brand-red mb-2 text-2xl group-hover:scale-110 transition-transform">
+<i class="fa-regular fa-comments"></i>
+</div>
+<span class="text-xs font-bold text-slate-800">Ask Librarian</span>
+<span class="text-[10px] text-slate-400 font-normal">Tanya Pustakawan</span>
+</a>
+<!-- Booking Room -->
+<a class="group flex flex-col items-center p-2 hover:-translate-y-1 transition-transform duration-200" href="#">
+<div class="w-11 h-11 flex items-center justify-center text-brand-red mb-2 text-2xl group-hover:scale-110 transition-transform">
+<i class="fa-regular fa-calendar-check"></i>
+</div>
+<span class="text-xs font-bold text-slate-800">Booking Room</span>
+<span class="text-[10px] text-slate-400 font-normal">Ruang Belajar</span>
+</a>
+<!-- My Library -->
+<a class="group flex flex-col items-center p-2 hover:-translate-y-1 transition-transform duration-200" href="#">
+<div class="w-11 h-11 flex items-center justify-center text-brand-red mb-2 text-2xl group-hover:scale-110 transition-transform">
+<i class="fa-regular fa-circle-user"></i>
+</div>
+<span class="text-xs font-bold text-slate-800">My Library</span>
+<span class="text-[10px] text-slate-400 font-normal">Akun Saya</span>
+</a>
+</div>
+</div>
+</div>
+<!-- END: FloatingQuickAccess -->
+<!-- BEGIN: StatsStrip -->
+<section class="mt-14 bg-brand-crimson py-6 text-white" data-purpose="key-statistics">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 sm:gap-4 text-center divide-x-0 sm:divide-x divide-white/10">
+<!-- Stat 1 -->
+<div class="flex flex-col items-center">
+<div class="flex items-center space-x-2">
+<i class="fa-solid fa-book-open text-xl opacity-90"></i>
+<span class="text-lg sm:text-xl font-bold tracking-tight">200.000+</span>
+</div>
+<span class="text-[11px] text-red-200 mt-1 font-light">Judul Koleksi</span>
+</div>
+<!-- Stat 2 -->
+<div class="flex flex-col items-center">
+<div class="flex items-center space-x-2">
+<i class="fa-regular fa-newspaper text-xl opacity-90"></i>
+<span class="text-lg sm:text-xl font-bold tracking-tight">5.000+</span>
+</div>
+<span class="text-[11px] text-red-200 mt-1 font-light">e-Book</span>
+</div>
+<!-- Stat 3 -->
+<div class="flex flex-col items-center">
+<div class="flex items-center space-x-2">
+<i class="fa-solid fa-server text-xl opacity-90"></i>
+<span class="text-lg sm:text-xl font-bold tracking-tight">70+</span>
+</div>
+<span class="text-[11px] text-red-200 mt-1 font-light">Database</span>
+</div>
+<!-- Stat 4 -->
+<div class="flex flex-col items-center">
+<div class="flex items-center space-x-2">
+<i class="fa-solid fa-graduation-cap text-xl opacity-90"></i>
+<span class="text-lg sm:text-xl font-bold tracking-tight">25.000+</span>
+</div>
+<span class="text-[11px] text-red-200 mt-1 font-light">Tugas Akhir</span>
+</div>
+<!-- Stat 5 -->
+<div class="flex flex-col items-center">
+<div class="flex items-center space-x-2">
+<i class="fa-solid fa-users text-xl opacity-90"></i>
+<span class="text-lg sm:text-xl font-bold tracking-tight">120.000+</span>
+</div>
+<span class="text-[11px] text-red-200 mt-1 font-light">Pengunjung / Tahun</span>
+</div>
+<!-- Stat 6 -->
+<div class="flex flex-col items-center">
+<div class="flex items-center space-x-2">
+<i class="fa-regular fa-thumbs-up text-xl opacity-90"></i>
+<span class="text-lg sm:text-xl font-bold tracking-tight">98%</span>
+</div>
+<span class="text-[11px] text-red-200 mt-1 font-light">Kepuasan Pengguna</span>
+</div>
+</div>
+</div>
+</section>
+<!-- END: StatsStrip -->
+<!-- BEGIN: LibraryServices -->
+<section class="py-14 bg-white" data-purpose="library-services">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<!-- Section Header -->
+<div class="text-center max-w-2xl mx-auto mb-10">
+<h2 class="text-2xl sm:text-3xl font-extrabold text-brand-dark tracking-tight">Layanan Perpustakaan</h2>
+<p class="mt-2 text-xs sm:text-sm text-slate-500">Kami hadir untuk mendukung pembelajaran, penelitian, dan inovasi Anda</p>
+</div>
+<!-- Services 10-Card Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+<!-- Card 1 -->
+<div class="group border border-slate-100 rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div class="flex items-start space-x-3">
+<div class="text-brand-red text-xl mt-1">
+<i class="fa-solid fa-book-bookmark"></i>
+</div>
+<div>
+<h3 class="text-xs font-bold text-slate-800">Peminjaman</h3>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Pinjam koleksi cetak &amp; digital</p>
+</div>
+</div>
+<div class="flex justify-end mt-3 text-slate-400 group-hover:text-brand-red group-hover:translate-x-1 transition-all">
+<i class="fa-solid fa-arrow-right text-[11px]"></i>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="group border border-slate-100 rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div class="flex items-start space-x-3">
+<div class="text-brand-red text-xl mt-1">
+<i class="fa-solid fa-rotate-left"></i>
+</div>
+<div>
+<h3 class="text-xs font-bold text-slate-800">Pengembalian</h3>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Kembalikan koleksi dengan mudah</p>
+</div>
+</div>
+<div class="flex justify-end mt-3 text-slate-400 group-hover:text-brand-red group-hover:translate-x-1 transition-all">
+<i class="fa-solid fa-arrow-right text-[11px]"></i>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="group border border-slate-100 rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div class="flex items-start space-x-3">
+<div class="text-brand-red text-xl mt-1">
+<i class="fa-regular fa-file-check"></i>
+</div>
+<div>
+<h3 class="text-xs font-bold text-slate-800">Bebas Pustaka</h3>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Layanan bebas pustaka online</p>
+</div>
+</div>
+<div class="flex justify-end mt-3 text-slate-400 group-hover:text-brand-red group-hover:translate-x-1 transition-all">
+<i class="fa-solid fa-arrow-right text-[11px]"></i>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="group border border-slate-100 rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div class="flex items-start space-x-3">
+<div class="text-brand-red text-xl mt-1">
+<i class="fa-regular fa-square-check"></i>
+</div>
+<div>
+<h3 class="text-xs font-bold text-slate-800">Turnitin</h3>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Pemeriksaan similarity</p>
+</div>
+</div>
+<div class="flex justify-end mt-3 text-slate-400 group-hover:text-brand-red group-hover:translate-x-1 transition-all">
+<i class="fa-solid fa-arrow-right text-[11px]"></i>
+</div>
+</div>
+<!-- Card 5 -->
+<div class="group border border-slate-100 rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div class="flex items-start space-x-3">
+<div class="text-brand-red text-xl mt-1">
+<i class="fa-solid fa-chalkboard-user"></i>
+</div>
+<div>
+<h3 class="text-xs font-bold text-slate-800">Literasi Informasi</h3>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Kelas &amp; pelatihan literasi informasi</p>
+</div>
+</div>
+<div class="flex justify-end mt-3 text-slate-400 group-hover:text-brand-red group-hover:translate-x-1 transition-all">
+<i class="fa-solid fa-arrow-right text-[11px]"></i>
+</div>
+</div>
+<!-- Card 6 -->
+<div class="group border border-slate-100 rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div class="flex items-start space-x-3">
+<div class="text-brand-red text-xl mt-1">
+<i class="fa-solid fa-microscope"></i>
+</div>
+<div>
+<h3 class="text-xs font-bold text-slate-800">Research Support</h3>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Pendampingan penelitian</p>
+</div>
+</div>
+<div class="flex justify-end mt-3 text-slate-400 group-hover:text-brand-red group-hover:translate-x-1 transition-all">
+<i class="fa-solid fa-arrow-right text-[11px]"></i>
+</div>
+</div>
+<!-- Card 7 -->
+<div class="group border border-slate-100 rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div class="flex items-start space-x-3">
+<div class="text-brand-red text-xl mt-1">
+<i class="fa-regular fa-user"></i>
+</div>
+<div>
+<h3 class="text-xs font-bold text-slate-800">Konsultasi</h3>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Konsultasi dengan pustakawan</p>
+</div>
+</div>
+<div class="flex justify-end mt-3 text-slate-400 group-hover:text-brand-red group-hover:translate-x-1 transition-all">
+<i class="fa-solid fa-arrow-right text-[11px]"></i>
+</div>
+</div>
+<!-- Card 8 -->
+<div class="group border border-slate-100 rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div class="flex items-start space-x-3">
+<div class="text-brand-red text-xl mt-1">
+<i class="fa-solid fa-fingerprint"></i>
+</div>
+<div>
+<h3 class="text-xs font-bold text-slate-800">DOI &amp; ORCID</h3>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Layanan DOI dan ORCID</p>
+</div>
+</div>
+<div class="flex justify-end mt-3 text-slate-400 group-hover:text-brand-red group-hover:translate-x-1 transition-all">
+<i class="fa-solid fa-arrow-right text-[11px]"></i>
+</div>
+</div>
+<!-- Card 9 -->
+<div class="group border border-slate-100 rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div class="flex items-start space-x-3">
+<div class="text-brand-red text-xl mt-1">
+<i class="fa-solid fa-chart-line"></i>
+</div>
+<div>
+<h3 class="text-xs font-bold text-slate-800">Bibliometrik</h3>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Analisis sitasi dan bibliometrik</p>
+</div>
+</div>
+<div class="flex justify-end mt-3 text-slate-400 group-hover:text-brand-red group-hover:translate-x-1 transition-all">
+<i class="fa-solid fa-arrow-right text-[11px]"></i>
+</div>
+</div>
+<!-- Card 10 -->
+<div class="group border border-slate-100 rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div class="flex items-start space-x-3">
+<div class="text-brand-red text-xl mt-1">
+<i class="fa-solid fa-book-journal-whills"></i>
+</div>
+<div>
+<h3 class="text-xs font-bold text-slate-800">Interlibrary Loan</h3>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Layanan peminjaman antarperpustakaan</p>
+</div>
+</div>
+<div class="flex justify-end mt-3 text-slate-400 group-hover:text-brand-red group-hover:translate-x-1 transition-all">
+<i class="fa-solid fa-arrow-right text-[11px]"></i>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: LibraryServices -->
+<!-- BEGIN: FeaturedCollections -->
+<section class="py-12 bg-slate-50/60" data-purpose="featured-collections">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<!-- Section Title & Actions -->
+<div class="flex items-center justify-between mb-6">
+<div>
+<h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Koleksi Unggulan</h2>
+</div>
+<div class="flex items-center space-x-3">
+<a class="px-3.5 py-1.5 border border-brand-red/30 hover:border-brand-red text-brand-red text-xs font-semibold rounded-lg bg-white transition-colors" href="#">
+            Lihat Semua
+          </a>
+<div class="flex items-center space-x-1">
+<button aria-label="Previous" class="w-7 h-7 flex items-center justify-center rounded-full bg-white border border-gray-200 text-gray-500 hover:text-brand-red hover:border-brand-red transition-colors text-xs">
+<i class="fa-solid fa-chevron-left"></i>
+</button>
+<button aria-label="Next" class="w-7 h-7 flex items-center justify-center rounded-full bg-white border border-gray-200 text-gray-500 hover:text-brand-red hover:border-brand-red transition-colors text-xs">
+<i class="fa-solid fa-chevron-right"></i>
+</button>
+</div>
+</div>
+</div>
+<!-- Collection Cards (Cropped/Referenced in images) -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+<!-- Collection 1 -->
+<a class="group bg-white rounded-xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col" href="#">
+<div class="h-32 w-full overflow-hidden bg-slate-200">
+<img alt="Koleksi Terbaru" class="w-full h-full object-cover object-[15%_15%] group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBP3GsXi8Lgc8DUwvUASsSE4HnYl6MDurcoKqii3bbpBopHylXPVgUR91nRNJfEYBglVDhHwqcVSHCTaAXpj7unev9f57On3lHQQYOGGt2_kK4ZJKR6wRm6JXw8vMfIYLkwm4xzFVeLwrldkzaKuf1LySaVQqdMCmiB9qU5wt6-lqpX83iIA3G5Ws4V3B4hv9cCpRpL2bQi-1PVhqkb3Q_6Q-94FiPN8ocHj5SqICq4rDoEUCV73EjdiQJ1NrwQdVz18zo">
+</div>
+<div class="p-3.5 flex items-center justify-between flex-1">
+<div>
+<h4 class="text-xs font-bold text-slate-800">Koleksi Terbaru</h4>
+<p class="text-[10px] text-slate-400">New Arrival</p>
+</div>
+<i class="fa-solid fa-chevron-right text-[10px] text-brand-red/60 group-hover:translate-x-0.5 transition-transform"></i>
+</div>
+</a>
+<!-- Collection 2 -->
+<a class="group bg-white rounded-xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col" href="#">
+<div class="h-32 w-full overflow-hidden bg-slate-200">
+<img alt="Koleksi Terpopuler" class="w-full h-full object-cover object-[32%_15%] group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBP3GsXi8Lgc8DUwvUASsSE4HnYl6MDurcoKqii3bbpBopHylXPVgUR91nRNJfEYBglVDhHwqcVSHCTaAXpj7unev9f57On3lHQQYOGGt2_kK4ZJKR6wRm6JXw8vMfIYLkwm4xzFVeLwrldkzaKuf1LySaVQqdMCmiB9qU5wt6-lqpX83iIA3G5Ws4V3B4hv9cCpRpL2bQi-1PVhqkb3Q_6Q-94FiPN8ocHj5SqICq4rDoEUCV73EjdiQJ1NrwQdVz18zo">
+</div>
+<div class="p-3.5 flex items-center justify-between flex-1">
+<div>
+<h4 class="text-xs font-bold text-slate-800">Koleksi Terpopuler</h4>
+<p class="text-[10px] text-slate-400">Most Popular</p>
+</div>
+<i class="fa-solid fa-chevron-right text-[10px] text-brand-red/60 group-hover:translate-x-0.5 transition-transform"></i>
+</div>
+</a>
+<!-- Collection 3 -->
+<a class="group bg-white rounded-xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col" href="#">
+<div class="h-32 w-full overflow-hidden bg-slate-200">
+<img alt="Koleksi Terbanyak Dipinjam" class="w-full h-full object-cover object-[50%_15%] group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBP3GsXi8Lgc8DUwvUASsSE4HnYl6MDurcoKqii3bbpBopHylXPVgUR91nRNJfEYBglVDhHwqcVSHCTaAXpj7unev9f57On3lHQQYOGGt2_kK4ZJKR6wRm6JXw8vMfIYLkwm4xzFVeLwrldkzaKuf1LySaVQqdMCmiB9qU5wt6-lqpX83iIA3G5Ws4V3B4hv9cCpRpL2bQi-1PVhqkb3Q_6Q-94FiPN8ocHj5SqICq4rDoEUCV73EjdiQJ1NrwQdVz18zo">
+</div>
+<div class="p-3.5 flex items-center justify-between flex-1">
+<div>
+<h4 class="text-xs font-bold text-slate-800">Koleksi Terbanyak Dipinjam</h4>
+<p class="text-[10px] text-slate-400">Most Borrowed</p>
+</div>
+<i class="fa-solid fa-chevron-right text-[10px] text-brand-red/60 group-hover:translate-x-0.5 transition-transform"></i>
+</div>
+</a>
+<!-- Collection 4 -->
+<a class="group bg-white rounded-xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col" href="#">
+<div class="h-32 w-full overflow-hidden bg-slate-200">
+<img alt="Koleksi Digital" class="w-full h-full object-cover object-[68%_15%] group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBP3GsXi8Lgc8DUwvUASsSE4HnYl6MDurcoKqii3bbpBopHylXPVgUR91nRNJfEYBglVDhHwqcVSHCTaAXpj7unev9f57On3lHQQYOGGt2_kK4ZJKR6wRm6JXw8vMfIYLkwm4xzFVeLwrldkzaKuf1LySaVQqdMCmiB9qU5wt6-lqpX83iIA3G5Ws4V3B4hv9cCpRpL2bQi-1PVhqkb3Q_6Q-94FiPN8ocHj5SqICq4rDoEUCV73EjdiQJ1NrwQdVz18zo">
+</div>
+<div class="p-3.5 flex items-center justify-between flex-1">
+<div>
+<h4 class="text-xs font-bold text-slate-800">Koleksi Digital</h4>
+<p class="text-[10px] text-slate-400">Digital Collection</p>
+</div>
+<i class="fa-solid fa-chevron-right text-[10px] text-brand-red/60 group-hover:translate-x-0.5 transition-transform"></i>
+</div>
+</a>
+<!-- Collection 5 -->
+<a class="group bg-white rounded-xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col" href="#">
+<div class="h-32 w-full overflow-hidden bg-slate-200">
+<img alt="Koleksi Langka" class="w-full h-full object-cover object-[85%_15%] group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBP3GsXi8Lgc8DUwvUASsSE4HnYl6MDurcoKqii3bbpBopHylXPVgUR91nRNJfEYBglVDhHwqcVSHCTaAXpj7unev9f57On3lHQQYOGGt2_kK4ZJKR6wRm6JXw8vMfIYLkwm4xzFVeLwrldkzaKuf1LySaVQqdMCmiB9qU5wt6-lqpX83iIA3G5Ws4V3B4hv9cCpRpL2bQi-1PVhqkb3Q_6Q-94FiPN8ocHj5SqICq4rDoEUCV73EjdiQJ1NrwQdVz18zo">
+</div>
+<div class="p-3.5 flex items-center justify-between flex-1">
+<div>
+<h4 class="text-xs font-bold text-slate-800">Koleksi Langka</h4>
+<p class="text-[10px] text-slate-400">Rare Collection</p>
+</div>
+<i class="fa-solid fa-chevron-right text-[10px] text-brand-red/60 group-hover:translate-x-0.5 transition-transform"></i>
+</div>
+</a>
+</div>
+</div>
+</section>
+<!-- END: FeaturedCollections -->
+<!-- BEGIN: AIAndResearchHub -->
+<section class="py-12 bg-white" data-purpose="ai-and-research-support">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+<!-- Left: AI Library Card -->
+<div class="bg-[#fef9f9] border border-red-100/70 rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div>
+<div class="flex items-center space-x-2">
+<h3 class="text-2xl font-black text-brand-red tracking-tight">AI Library</h3>
+<span class="bg-brand-crimson text-white text-[9px] uppercase px-2 py-0.5 rounded font-bold tracking-wider">BARU</span>
+</div>
+<p class="text-xs text-slate-600 font-medium mt-2">
+              Asisten AI Perpustakaan UMM siap membantu Anda
+            </p>
+<div class="mt-6 flex flex-col sm:flex-row items-center gap-6">
+<!-- Checklist -->
+<ul class="space-y-3 text-xs text-slate-700 flex-1">
+<li class="flex items-start space-x-2.5">
+<span class="w-4 h-4 rounded-full bg-brand-lightRed text-brand-red flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px]">
+<i class="fa-solid fa-check"></i>
+</span>
+<span class="">Tanya jawab seputar koleksi &amp; layanan</span>
+</li>
+<li class="flex items-start space-x-2.5">
+<span class="w-4 h-4 rounded-full bg-brand-lightRed text-brand-red flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px]">
+<i class="fa-solid fa-check"></i>
+</span>
+<span class="">Rekomendasi sumber referensi</span>
+</li>
+<li class="flex items-start space-x-2.5">
+<span class="w-4 h-4 rounded-full bg-brand-lightRed text-brand-red flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px]">
+<i class="fa-solid fa-check"></i>
+</span>
+<span class="">Bantuan penulisan akademik</span>
+</li>
+<li class="flex items-start space-x-2.5">
+<span class="w-4 h-4 rounded-full bg-brand-lightRed text-brand-red flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px]">
+<i class="fa-solid fa-check"></i>
+</span>
+<span class="">Ringkasan artikel &amp; dokumen</span>
+</li>
+</ul>
+<!-- Mascot Robot Graphic (Reflected from snapshot mascot) -->
+<div class="w-36 h-36 flex-shrink-0 flex items-center justify-center relative">
+<div class="w-28 h-28 bg-white border-2 border-red-200 rounded-3xl p-3 shadow-sm flex flex-col items-center justify-center relative">
+<div class="w-12 h-10 bg-slate-900 rounded-xl border border-red-300 flex items-center justify-center space-x-1.5 shadow-inner">
+<span class="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse"></span>
+<span class="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse"></span>
+</div>
+<div class="mt-2 text-red-600 text-lg">
+<i class="fa-solid fa-cube"></i>
+</div>
+<!-- Antenna -->
+<div class="absolute -top-3 w-1.5 h-3 bg-red-300 rounded-full"></div>
+<div class="absolute -top-4 w-2.5 h-2.5 bg-brand-red rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-6 pt-2">
+<button class="bg-brand-crimson hover:bg-brand-red text-white text-xs font-semibold px-5 py-2.5 rounded-lg inline-flex items-center space-x-2 transition-colors shadow-sm">
+<i class="fa-regular fa-comment-dots"></i>
+<span class="">Chat dengan AI</span>
+</button>
+</div>
+</div>
+<!-- Right: Research Support Hub -->
+<div class="bg-white border border-slate-100 rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-sm">
+<div>
+<h3 class="text-2xl font-black text-brand-red tracking-tight">Research Support</h3>
+<p class="text-xs text-slate-500 mt-1">
+              Dukungan lengkap untuk penelitian dan publikasi Anda
+            </p>
+<!-- Database & Indexing Grid -->
+<div class="mt-6 grid grid-cols-3 sm:grid-cols-5 gap-3">
+<!-- Scopus -->
+<div class="border border-slate-100 hover:border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-white transition-all group">
+<div class="w-8 h-8 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xs group-hover:scale-110 transition-transform">
+                  Sc
+                </div>
+<span class="text-[11px] font-semibold text-slate-700 mt-2">Scopus</span>
+</div>
+<!-- SINTA -->
+<div class="border border-slate-100 hover:border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-white transition-all group">
+<div class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs group-hover:scale-110 transition-transform">
+<i class="fa-solid fa-atom"></i>
+</div>
+<span class="text-[11px] font-semibold text-slate-700 mt-2">SINTA</span>
+</div>
+<!-- Mendeley -->
+<div class="border border-slate-100 hover:border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-white transition-all group">
+<div class="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center font-bold text-xs group-hover:scale-110 transition-transform">
+<i class="fa-brands fa-mendeley"></i>
+</div>
+<span class="text-[11px] font-semibold text-slate-700 mt-2">Mendeley</span>
+</div>
+<!-- Zotero -->
+<div class="border border-slate-100 hover:border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-white transition-all group">
+<div class="w-8 h-8 rounded-full bg-red-100 text-red-700 flex items-center justify-center font-bold text-xs group-hover:scale-110 transition-transform">
+                  Z
+                </div>
+<span class="text-[11px] font-semibold text-slate-700 mt-2">Zotero</span>
+</div>
+<!-- EndNote -->
+<div class="border border-slate-100 hover:border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-white transition-all group">
+<div class="w-8 h-8 rounded-full bg-blue-50 text-blue-800 flex items-center justify-center font-bold text-xs group-hover:scale-110 transition-transform">
+                  EN
+                </div>
+<span class="text-[11px] font-semibold text-slate-700 mt-2">EndNote</span>
+</div>
+<!-- ORCID -->
+<div class="border border-slate-100 hover:border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-white transition-all group">
+<div class="w-8 h-8 rounded-full bg-lime-50 text-lime-600 flex items-center justify-center font-bold text-xs group-hover:scale-110 transition-transform">
+                  iD
+                </div>
+<span class="text-[11px] font-semibold text-slate-700 mt-2">ORCID</span>
+</div>
+<!-- Google Scholar -->
+<div class="border border-slate-100 hover:border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-white transition-all group">
+<div class="w-8 h-8 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-xs group-hover:scale-110 transition-transform">
+<i class="fa-solid fa-graduation-cap"></i>
+</div>
+<span class="text-[11px] font-semibold text-slate-700 mt-2">Scholar</span>
+</div>
+<!-- Journal Finder -->
+<div class="border border-slate-100 hover:border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-white transition-all group">
+<div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs group-hover:scale-110 transition-transform">
+<i class="fa-regular fa-compass"></i>
+</div>
+<span class="text-[11px] font-semibold text-slate-700 mt-2">Finder</span>
+</div>
+<!-- Publish Support -->
+<div class="border border-slate-100 hover:border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-white transition-all group">
+<div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs group-hover:scale-110 transition-transform">
+<i class="fa-solid fa-cloud-arrow-up"></i>
+</div>
+<span class="text-[11px] font-semibold text-slate-700 mt-2">Publish</span>
+</div>
+</div>
+</div>
+<div class="mt-6 flex justify-end">
+<a class="text-xs font-bold text-brand-red hover:underline flex items-center space-x-1" href="#">
+<span class="">Jelajahi Panduan Riset</span>
+<i class="fa-solid fa-arrow-right text-[10px]"></i>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: AIAndResearchHub -->
+<!-- BEGIN: NewsAndAgenda -->
+<section class="py-12 bg-slate-50/60" data-purpose="news-and-agenda">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Left: Berita Terbaru (8 cols) -->
+<div class="lg:col-span-8">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-xl font-bold text-slate-900 tracking-tight">Berita Terbaru</h2>
+<a class="px-3 py-1 border border-brand-red/30 hover:border-brand-red text-brand-red text-xs font-semibold rounded-lg bg-white transition-colors" href="#">
+              Lihat Semua
+            </a>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+<!-- News 1 -->
+<article class="bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+<div class="h-28 w-full bg-slate-200 overflow-hidden">
+<img alt="Workshop Mendeley" class="w-full h-full object-cover object-[10%_75%]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBP3GsXi8Lgc8DUwvUASsSE4HnYl6MDurcoKqii3bbpBopHylXPVgUR91nRNJfEYBglVDhHwqcVSHCTaAXpj7unev9f57On3lHQQYOGGt2_kK4ZJKR6wRm6JXw8vMfIYLkwm4xzFVeLwrldkzaKuf1LySaVQqdMCmiB9qU5wt6-lqpX83iIA3G5Ws4V3B4hv9cCpRpL2bQi-1PVhqkb3Q_6Q-94FiPN8ocHj5SqICq4rDoEUCV73EjdiQJ1NrwQdVz18zo">
+</div>
+<div class="p-3 flex flex-col justify-between flex-1">
+<div>
+<span class="inline-block bg-brand-crimson text-[9px] font-bold text-white px-1.5 py-0.5 rounded">WORKSHOP</span>
+<h4 class="text-xs font-bold text-slate-800 mt-1.5 line-clamp-2 leading-snug">
+                    Workshop Mendeley untuk Penulisan Karya Ilmiah
+                  </h4>
+</div>
+<span class="text-[10px] text-slate-400 mt-3 font-normal">20 Mei 2024</span>
+</div>
+</article>
+<!-- News 2 -->
+<article class="bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+<div class="h-28 w-full bg-slate-200 overflow-hidden">
+<img alt="Database ProQuest" class="w-full h-full object-cover object-[25%_75%]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBP3GsXi8Lgc8DUwvUASsSE4HnYl6MDurcoKqii3bbpBopHylXPVgUR91nRNJfEYBglVDhHwqcVSHCTaAXpj7unev9f57On3lHQQYOGGt2_kK4ZJKR6wRm6JXw8vMfIYLkwm4xzFVeLwrldkzaKuf1LySaVQqdMCmiB9qU5wt6-lqpX83iIA3G5Ws4V3B4hv9cCpRpL2bQi-1PVhqkb3Q_6Q-94FiPN8ocHj5SqICq4rDoEUCV73EjdiQJ1NrwQdVz18zo">
+</div>
+<div class="p-3 flex flex-col justify-between flex-1">
+<div>
+<span class="inline-block bg-brand-crimson text-[9px] font-bold text-white px-1.5 py-0.5 rounded">PENGUMUMAN</span>
+<h4 class="text-xs font-bold text-slate-800 mt-1.5 line-clamp-2 leading-snug">
+                    Perpanjangan Akses Database ProQuest &amp; EBSCO
+                  </h4>
+</div>
+<span class="text-[10px] text-slate-400 mt-3 font-normal">18 Mei 2024</span>
+</div>
+</article>
+<!-- News 3 -->
+<article class="bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+<div class="h-28 w-full bg-slate-200 overflow-hidden">
+<img alt="Literasi Informasi Mahasiswa" class="w-full h-full object-cover object-[42%_75%]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBP3GsXi8Lgc8DUwvUASsSE4HnYl6MDurcoKqii3bbpBopHylXPVgUR91nRNJfEYBglVDhHwqcVSHCTaAXpj7unev9f57On3lHQQYOGGt2_kK4ZJKR6wRm6JXw8vMfIYLkwm4xzFVeLwrldkzaKuf1LySaVQqdMCmiB9qU5wt6-lqpX83iIA3G5Ws4V3B4hv9cCpRpL2bQi-1PVhqkb3Q_6Q-94FiPN8ocHj5SqICq4rDoEUCV73EjdiQJ1NrwQdVz18zo">
+</div>
+<div class="p-3 flex flex-col justify-between flex-1">
+<div>
+<span class="inline-block bg-brand-crimson text-[9px] font-bold text-white px-1.5 py-0.5 rounded">KEGIATAN</span>
+<h4 class="text-xs font-bold text-slate-800 mt-1.5 line-clamp-2 leading-snug">
+                    Literasi Informasi untuk Mahasiswa Baru 2024
+                  </h4>
+</div>
+<span class="text-[10px] text-slate-400 mt-3 font-normal">15 Mei 2024</span>
+</div>
+</article>
+<!-- News 4 -->
+<article class="bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+<div class="h-28 w-full bg-slate-200 overflow-hidden">
+<img alt="Webinar Publikasi" class="w-full h-full object-cover object-[55%_75%]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBP3GsXi8Lgc8DUwvUASsSE4HnYl6MDurcoKqii3bbpBopHylXPVgUR91nRNJfEYBglVDhHwqcVSHCTaAXpj7unev9f57On3lHQQYOGGt2_kK4ZJKR6wRm6JXw8vMfIYLkwm4xzFVeLwrldkzaKuf1LySaVQqdMCmiB9qU5wt6-lqpX83iIA3G5Ws4V3B4hv9cCpRpL2bQi-1PVhqkb3Q_6Q-94FiPN8ocHj5SqICq4rDoEUCV73EjdiQJ1NrwQdVz18zo">
+</div>
+<div class="p-3 flex flex-col justify-between flex-1">
+<div>
+<span class="inline-block bg-brand-crimson text-[9px] font-bold text-white px-1.5 py-0.5 rounded">WEBINAR</span>
+<h4 class="text-xs font-bold text-slate-800 mt-1.5 line-clamp-2 leading-snug">
+                    Webinar Strategi Publikasi di Jurnal Bereputasi
+                  </h4>
+</div>
+<span class="text-[10px] text-slate-400 mt-3 font-normal">10 Mei 2024</span>
+</div>
+</article>
+</div>
+</div>
+<!-- Right: Agenda Mendatang (4 cols) -->
+<div class="lg:col-span-4">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-xl font-bold text-slate-900 tracking-tight">Agenda Mendatang</h2>
+<a class="px-3 py-1 border border-brand-red/30 hover:border-brand-red text-brand-red text-xs font-semibold rounded-lg bg-white transition-colors" href="#">
+              Lihat Semua
+            </a>
+</div>
+<div class="space-y-3">
+<!-- Agenda 1 -->
+<div class="bg-white border border-slate-100 rounded-xl p-3.5 flex items-center space-x-4 shadow-sm hover:shadow-md transition-all">
+<div class="text-center min-w-[50px] border-r border-slate-100 pr-3">
+<span class="block text-xl font-black text-brand-red leading-tight">25</span>
+<span class="block text-[10px] font-bold text-slate-500 uppercase">MEI</span>
+</div>
+<div class="flex-1">
+<h4 class="text-xs font-bold text-slate-800 leading-snug">Workshop AI untuk Penelitian</h4>
+<div class="text-[10px] text-slate-500 mt-1 flex flex-col space-y-0.5">
+<span class=""><i class="fa-regular fa-clock mr-1 text-slate-400"></i>09.00 - 12.00 WIB</span>
+<span class=""><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i>Ruang Training Perpustakaan</span>
+</div>
+</div>
+</div>
+<!-- Agenda 2 -->
+<div class="bg-white border border-slate-100 rounded-xl p-3.5 flex items-center space-x-4 shadow-sm hover:shadow-md transition-all">
+<div class="text-center min-w-[50px] border-r border-slate-100 pr-3">
+<span class="block text-xl font-black text-brand-red leading-tight">27</span>
+<span class="block text-[10px] font-bold text-slate-500 uppercase">MEI</span>
+</div>
+<div class="flex-1">
+<h4 class="text-xs font-bold text-slate-800 leading-snug">Kelas Literasi Informasi</h4>
+<div class="text-[10px] text-slate-500 mt-1 flex flex-col space-y-0.5">
+<span class=""><i class="fa-regular fa-clock mr-1 text-slate-400"></i>09.00 - 11.00 WIB</span>
+<span class=""><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i>Ruang Literasi Informasi</span>
+</div>
+</div>
+</div>
+<!-- Agenda 3 -->
+<div class="bg-white border border-slate-100 rounded-xl p-3.5 flex items-center space-x-4 shadow-sm hover:shadow-md transition-all">
+<div class="text-center min-w-[50px] border-r border-slate-100 pr-3">
+<span class="block text-xl font-black text-brand-red leading-tight">30</span>
+<span class="block text-[10px] font-bold text-slate-500 uppercase">MEI</span>
+</div>
+<div class="flex-1">
+<h4 class="text-xs font-bold text-slate-800 leading-snug">Pelatihan Zotero</h4>
+<div class="text-[10px] text-slate-500 mt-1 flex flex-col space-y-0.5">
+<span class=""><i class="fa-regular fa-clock mr-1 text-slate-400"></i>13.00 - 15.00 WIB</span>
+<span class=""><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i>Ruang Komputer Perpustakaan</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: NewsAndAgenda -->
+<!-- BEGIN: MainFooter -->
+<footer class="mt-auto bg-brand-crimson text-white pt-12 pb-8 border-t border-brand-dark" data-purpose="site-footer">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<!-- Footer Grid: 5 Columns -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-white/10 text-xs">
+<!-- Column 1: Institution Info & Socials -->
+<div class="lg:col-span-1">
+<div class="flex items-center space-x-2">
+<i class="fa-solid fa-sun text-2xl text-amber-300"></i>
+<div>
+<h5 class="text-sm font-black uppercase leading-none">PERPUSTAKAAN</h5>
+<p class="text-[9px] font-medium text-red-200 mt-0.5">UNIVERSITAS MUHAMMADIYAH MALANG</p>
+</div>
+</div>
+<p class="mt-4 text-[11px] text-red-100/80 leading-relaxed font-light">
+            Pusat sumber belajar dan penelitian yang mendukung Tri Dharma Perguruan Tinggi.
+          </p>
+<div class="mt-4 flex items-center space-x-3 text-sm text-red-200">
+<a class="hover:text-white transition-colors" href="#" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+<a class="hover:text-white transition-colors" href="#" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+<a class="hover:text-white transition-colors" href="#" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+<a class="hover:text-white transition-colors" href="#" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+</div>
+</div>
+<!-- Column 2: Jam Layanan -->
+<div>
+<h5 class="font-bold text-white text-xs mb-3">Jam Layanan</h5>
+<div class="space-y-2 text-[11px] text-red-100 font-light">
+<div>
+<p class="font-medium text-white">Senin - Jumat</p>
+<p class="text-red-200">07.30 - 21.00 WIB</p>
+</div>
+<div>
+<p class="font-medium text-white">Sabtu</p>
+<p class="text-red-200">08.00 - 15.00 WIB</p>
+</div>
+</div>
+</div>
+<!-- Column 3: Informasi -->
+<div>
+<h5 class="font-bold text-white text-xs mb-3">Informasi</h5>
+<ul class="space-y-2 text-[11px] text-red-100 font-light">
+<li class=""><a class="hover:underline hover:text-white" href="#">Panduan Pengguna</a></li>
+<li class=""><a class="hover:underline hover:text-white" href="#">Tata Tertib</a></li>
+<li class=""><a class="hover:underline hover:text-white" href="#">Kebijakan Privasi</a></li>
+<li class=""><a class="hover:underline hover:text-white" href="#">Sitemap</a></li>
+</ul>
+</div>
+<!-- Column 4: Kontak Kami -->
+<div>
+<h5 class="font-bold text-white text-xs mb-3">Kontak Kami</h5>
+<div class="space-y-2.5 text-[11px] text-red-100 font-light">
+<p class="flex items-start space-x-2">
+<i class="fa-solid fa-location-dot mt-0.5 text-xs text-red-300"></i>
+<span class="">Jl. Raya Tlogomas No. 246 Malang Jawa Timur 65144</span>
+</p>
+<p class="flex items-center space-x-2">
+<i class="fa-solid fa-phone text-xs text-red-300"></i>
+<span class="">(0341) 464318 ext. 243</span>
+</p>
+<p class="flex items-center space-x-2">
+<i class="fa-solid fa-envelope text-xs text-red-300"></i>
+<span class="">infopus@umm.ac.id</span>
+</p>
+</div>
+</div>
+<!-- Column 5: Lokasi Map Box -->
+<div>
+<h5 class="font-bold text-white text-xs mb-3">Lokasi</h5>
+<div class="rounded-lg overflow-hidden bg-white/10 border border-white/20 p-1 group">
+<div class="h-20 bg-slate-200 rounded relative overflow-hidden flex items-center justify-center">
+<!-- Styled stylized map graphic -->
+<div class="absolute inset-0 bg-[#e5e3df] flex items-center justify-center">
+<div class="w-full h-full opacity-40 bg-[radial-gradient(#94a3b8_1px,transparent_1px)] [background-size:8px_8px]"></div>
+<i class="fa-solid fa-location-dot text-brand-red text-2xl relative z-10 drop-shadow"></i>
+</div>
+</div>
+<a class="mt-2 block w-full py-1.5 text-center bg-brand-dark hover:bg-black/30 rounded text-[10px] font-bold tracking-wide transition-colors" href="#">
+              Lihat di Google Maps
+            </a>
+</div>
+</div>
+</div>
+<!-- Copyright Sub-footer -->
+<div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-red-200/80">
+<p class="">© 2024 Perpustakaan Universitas Muhammadiyah Malang. All rights reserved.</p>
+<p class="mt-2 sm:mt-0 font-light">Supporting Learning, Research and Innovation</p>
+</div>
+</div>
+</footer>
+<!-- END: MainFooter -->
+
+
+</body></html>
