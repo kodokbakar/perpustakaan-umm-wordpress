@@ -51,11 +51,24 @@ add_action('elementor/elements/categories_registered', function($elements_manage
     );
 });
 
-// Register Elementor Widget
+// Register Elementor Widgets
 add_action('elementor/widgets/register', function($widgets_manager) {
     if (!class_exists('\Elementor\Widget_Base')) {
         return;
     }
     require_once UMM_LIBRARY_CORE_DIR . 'includes/class-elementor-widget.php';
+    require_once UMM_LIBRARY_CORE_DIR . 'includes/class-quick-access-widget.php';
+    require_once UMM_LIBRARY_CORE_DIR . 'includes/class-stats-strip-widget.php';
+    require_once UMM_LIBRARY_CORE_DIR . 'includes/class-library-services-widget.php';
+    require_once UMM_LIBRARY_CORE_DIR . 'includes/class-featured-collections-widget.php';
+    require_once UMM_LIBRARY_CORE_DIR . 'includes/class-ai-research-widget.php';
+    require_once UMM_LIBRARY_CORE_DIR . 'includes/class-news-agenda-widget.php';
+
     $widgets_manager->register(new \UMM_Search_Hero_Widget());
+    $widgets_manager->register(new \UMM_Quick_Access_Widget());
+    $widgets_manager->register(new \UMM_Stats_Strip_Widget());
+    $widgets_manager->register(new \UMM_Library_Services_Widget());
+    $widgets_manager->register(new \UMM_Featured_Collections_Widget());
+    $widgets_manager->register(new \UMM_AI_Research_Widget());
+    $widgets_manager->register(new \UMM_News_Agenda_Widget());
 });
