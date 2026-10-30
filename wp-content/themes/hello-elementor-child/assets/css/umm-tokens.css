@@ -1,16 +1,14 @@
 :root {
   --umm-primary: #C8102E;
   --umm-primary-dark: #9E0C24;
-  --umm-dark: #1A1A1A;
+  --umm-crimson: #880816;
+  --umm-brand-dark: #58040d;
+  --umm-primary-red: #ab1121;
+  --umm-light-red: #faeaeb;
+  --umm-text-dark: #1e293b;
   --umm-bg-light: #F8F9FA;
   --umm-white: #FFFFFF;
   --umm-font-family: 'Inter', system-ui, -apple-system, sans-serif;
-}
-
-body {
-  font-family: var(--umm-font-family);
-  color: var(--umm-dark);
-  background-color: var(--umm-white);
 }
 
 .umm-bg-red {
@@ -19,4 +17,41 @@ body {
 
 .umm-text-red {
   color: var(--umm-primary) !important;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.hero-bg-overlay {
+  background: linear-gradient(90deg, rgba(88, 4, 13, 0.94) 0%, rgba(136, 8, 22, 0.88) 42%, rgba(20, 20, 20, 0.45) 85%);
+}
+
+.custom-shadow {
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+}
+
+/* Elementor Section Reset for Seamless Full-Width Integration */
+.elementor-section.elementor-section-boxed > .elementor-container {
+  max-width: 100% !important;
+  padding: 0 !important;
+}
+
+.elementor-column-gap-default > .elementor-column > .elementor-element-populated {
+  padding: 0 !important;
+}
+
+.elementor-widget:not(:last-child) {
+  margin-bottom: 0 !important;
 }
