@@ -40,7 +40,7 @@ if (!defined('ABSPATH')) {
         </nav>
         <!-- Search & Auth CTA -->
         <div class="flex items-center space-x-4">
-            <button aria-label="<?php esc_attr_e('Cari', 'hello-elementor-child'); ?>" class="p-2 text-slate-500 hover:text-brand-red transition-colors" type="button">
+            <button aria-label="<?php esc_attr_e('Cari', 'hello-elementor-child'); ?>" class="p-2 text-slate-500 hover:text-brand-red transition-colors bg-transparent border-0 border-none outline-none focus:outline-none focus:ring-0 shadow-none" type="button">
                 <i class="fa-solid fa-magnifying-glass text-lg"></i>
             </button>
             <button class="bg-brand-crimson hover:bg-brand-red text-white text-xs font-semibold px-5 py-2.5 rounded-lg transition-all duration-200 shadow-sm hover:shadow" type="button">

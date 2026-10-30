@@ -55,3 +55,63 @@
 .elementor-widget:not(:last-child) {
   margin-bottom: 0 !important;
 }
+
+/* Header Search Button Border & Outline Reset */
+button.p-2.text-slate-500,
+header button.p-2.text-slate-500,
+header [data-purpose="navigation-header"] button.p-2.text-slate-500 {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+button.p-2.text-slate-500:focus,
+button.p-2.text-slate-500:focus-visible,
+button.p-2.text-slate-500:active,
+button.p-2.text-slate-500:hover,
+header button.p-2.text-slate-500:focus,
+header button.p-2.text-slate-500:focus-visible,
+header button.p-2.text-slate-500:active {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Hero Search Input Reset: normal and focus states */
+.umm-search-input,
+input.umm-search-input,
+input.umm-search-input.w-full,
+.umm-search-box input.umm-search-input,
+.elementor input.umm-search-input,
+[data-purpose="hero-search"] input.umm-search-input,
+body .umm-search-box input.umm-search-input,
+body .umm-search-input {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+
+.umm-search-input:focus,
+.umm-search-input:focus-visible,
+.umm-search-input:active,
+.umm-search-input:hover,
+input.umm-search-input:focus,
+input.umm-search-input:focus-visible,
+input.umm-search-input:active,
+input.umm-search-input.w-full:focus,
+input.umm-search-input.w-full:focus-visible,
+input.umm-search-input.w-full:active,
+.umm-search-box input.umm-search-input:focus,
+.umm-search-box input.umm-search-input:focus-visible,
+.elementor input.umm-search-input:focus,
+.elementor input.umm-search-input:focus-visible,
+[data-purpose="hero-search"] input.umm-search-input:focus,
+body .umm-search-box input.umm-search-input:focus,
+body .umm-search-input:focus {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}

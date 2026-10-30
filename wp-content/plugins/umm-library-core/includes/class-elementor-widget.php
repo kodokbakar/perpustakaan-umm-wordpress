@@ -103,7 +103,7 @@ class UMM_Search_Hero_Widget extends \Elementor\Widget_Base {
 
                         <!-- Search Input Bar -->
                         <div class="relative flex items-center bg-white rounded-xl shadow-xl overflow-hidden p-1.5 focus-within:ring-2 focus-within:ring-brand-red">
-                            <input class="umm-search-input w-full px-4 py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 border-0 focus:outline-none focus:ring-0" placeholder="<?php echo esc_attr($placeholder); ?>" type="text" aria-label="<?php esc_attr_e('Kata kunci pencarian', 'umm-library-core'); ?>">
+                            <input class="umm-search-input w-full px-4 py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 border-0 border-none outline-none focus:border-none focus:outline-none focus:ring-0 shadow-none focus:shadow-none bg-transparent" placeholder="<?php echo esc_attr($placeholder); ?>" type="text" aria-label="<?php esc_attr_e('Kata kunci pencarian', 'umm-library-core'); ?>">
                             <button class="umm-search-submit bg-brand-crimson hover:bg-brand-red text-white px-5 sm:px-6 py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all flex-shrink-0" type="button">
                                 <i class="fa-solid fa-magnifying-glass text-xs"></i>
                                 <span><?php esc_html_e('Cari', 'umm-library-core'); ?></span>
