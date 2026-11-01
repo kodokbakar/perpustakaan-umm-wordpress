@@ -94,3 +94,27 @@ header button.p-2.text-slate-500:active {
 .umm-result-card:last-child {
   border-bottom: none;
 }
+
+/* Header Search Popover & Autocomplete styling */
+#header-search-popover {
+  z-index: 99999;
+}
+
+#header-search-popover.hidden {
+  display: none !important;
+}
+
+#header-search-input {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+
+#header-search-input:focus,
+#header-search-input:focus-visible,
+#header-search-input:active {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}

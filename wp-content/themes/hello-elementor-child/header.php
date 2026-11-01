@@ -39,10 +39,28 @@ if (!defined('ABSPATH')) {
             <a class="hover:text-brand-red transition-colors" href="#">Kontak</a>
         </nav>
         <!-- Search & Auth CTA -->
-        <div class="flex items-center space-x-4">
-            <button aria-label="<?php esc_attr_e('Cari', 'hello-elementor-child'); ?>" class="p-2 text-slate-500 hover:text-brand-red transition-colors bg-transparent border-0 border-none outline-none focus:outline-none focus:ring-0 shadow-none" type="button">
+        <div class="relative flex items-center space-x-4">
+            <button aria-label="<?php esc_attr_e('Cari', 'hello-elementor-child'); ?>" class="p-2 text-slate-500 hover:text-brand-red transition-colors bg-transparent border-0 border-none outline-none focus:outline-none focus:ring-0 shadow-none" type="button" id="header-search-toggle" aria-expanded="false" aria-controls="header-search-popover">
                 <i class="fa-solid fa-magnifying-glass text-lg"></i>
             </button>
+
+            <!-- Header Search Floating Popover -->
+            <div id="header-search-popover" class="hidden absolute right-0 top-full mt-2 w-80 sm:w-96 md:w-[460px] bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 p-3 sm:p-4 text-slate-800" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e('Pencarian Koleksi', 'hello-elementor-child'); ?>" style="display:none;">
+                <form id="header-search-form" action="<?php echo esc_url(home_url('/')); ?>" method="get" class="relative flex items-center bg-slate-50 rounded-xl border border-slate-200 focus-within:border-brand-red focus-within:ring-2 focus-within:ring-brand-red/20 transition-all p-1">
+                    <input type="hidden" name="post_type" value="library_collection">
+                    <div class="pl-3 pr-2 text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    </div>
+                    <input id="header-search-input" name="s" type="text" class="w-full py-2 px-1 text-xs sm:text-sm text-slate-800 placeholder-slate-400 bg-transparent border-0 border-none outline-none focus:outline-none focus:ring-0 shadow-none" placeholder="<?php esc_attr_e('Cari buku, repositori, jurnal...', 'hello-elementor-child'); ?>" autocomplete="off" aria-label="<?php esc_attr_e('Pencarian cepat', 'hello-elementor-child'); ?>">
+                    <button id="header-search-submit" type="submit" class="bg-brand-crimson hover:bg-brand-red text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-colors flex-shrink-0 shadow-sm">
+                        <span><?php esc_html_e('Cari', 'hello-elementor-child'); ?></span>
+                    </button>
+                </form>
+
+                <!-- Recommendations Container -->
+                <div id="header-search-results" class="mt-3 max-h-80 overflow-y-auto divide-y divide-slate-100 hidden rounded-lg" aria-live="polite"></div>
+            </div>
+
             <button class="bg-brand-crimson hover:bg-brand-red text-white text-xs font-semibold px-5 py-2.5 rounded-lg transition-all duration-200 shadow-sm hover:shadow" type="button">
                 Login
             </button>
