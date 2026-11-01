@@ -16,6 +16,11 @@ define('UMM_LIBRARY_CORE_VERSION', '1.0.0');
 define('UMM_LIBRARY_CORE_DIR', plugin_dir_path(__FILE__));
 define('UMM_LIBRARY_CORE_URL', plugin_dir_url(__FILE__));
 
+// Load Custom Post Type & Taxonomy
+require_once UMM_LIBRARY_CORE_DIR . 'includes/class-cpt-collections.php';
+UMM_CPT_Collections::init();
+register_activation_hook(__FILE__, ['UMM_CPT_Collections', 'activate']);
+
 // Load REST API Controller
 require_once UMM_LIBRARY_CORE_DIR . 'includes/class-api-controller.php';
 

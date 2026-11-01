@@ -26,5 +26,11 @@ python3 "$SCRIPT_DIR/test_api_edge_cases.py"
 echo ""
 
 echo "=========================================="
+echo "4. Validasi CPT, Taxonomy, Metadata & Seeder"
+echo "=========================================="
+python3 "$SCRIPT_DIR/test_cpt_collections.py"
+echo ""
+
+echo "=========================================="
 echo "✓ Seluruh pengujian berhasil (PASS)!"
 echo "=========================================="

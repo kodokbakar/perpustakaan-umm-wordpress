@@ -107,4 +107,116 @@ print('PASS: Seluruh marker dan komentar Stitch terverifikasi.')
 "
 echo "✓ Seluruh marker dan section Stitch ter-render dengan benar."
 
+echo "=== 8. Validasi CPT library_collection, Taxonomy collection_type & Seeder ==="
+docker compose run --rm wpcli wp eval '
+$cpt = get_post_type_object("library_collection");
+if (!$cpt || !$cpt->show_in_rest || !$cpt->show_in_menu) {
+    echo "FAIL: CPT library_collection not registered properly\n";
+    exit(1);
+}
+$tax = get_taxonomy("collection_type");
+if (!$tax || !$tax->show_in_rest || !$tax->hierarchical) {
+    echo "FAIL: Taxonomy collection_type not registered properly\n";
+    exit(1);
+}
+$counts = (array) wp_count_posts("library_collection");
+$total = (int)($counts["publish"] ?? 0);
+if ($total < 15) {
+    echo "FAIL: Seeder expected at least 15 items, got $total\n";
+    exit(1);
+}
+$meta_keys = get_registered_meta_keys("post", "library_collection");
+$expected_meta = ["_umm_author", "_umm_year", "_umm_call_number", "_umm_availability", "_umm_location", "_umm_link"];
+foreach ($expected_meta as $mk) {
+    if (!isset($meta_keys[$mk]) || empty($meta_keys[$mk]["show_in_rest"])) {
+        echo "FAIL: Meta key $mk not registered with show_in_rest\n";
+        exit(1);
+    }
+}
+echo "PASS: CPT library_collection, Taxonomy collection_type, 6 meta keys & Seeder verified ($total items)\n";
+'
+echo "✓ CPT library_collection, Taxonomy collection_type, dan Seeder valid."
+
+echo "=== 9. Validasi Seeder Idempotency ==="
+docker compose run --rm wpcli wp eval '
+$initial = UMM_CPT_Collections::get_collection_count();
+for ($i = 0; $i < 5; $i++) {
+    UMM_CPT_Collections::maybe_seed();
+}
+$after = UMM_CPT_Collections::get_collection_count();
+if ($after !== 15 || $initial !== 15) {
+    echo "FAIL: Expected collection count to stay 15, got initial=$initial, after=$after\n";
+    exit(1);
+}
+echo "PASS: Seeder idempotency verified ($after items unchanged)\n";
+'
+echo "✓ Seeder idempotency valid."
+
+echo "=== 10. Validasi Dynamic Lifecycle (Create, Update Metadata, Trash, Delete) ==="
+python3 -c "
+import subprocess, os, json, urllib.request
+
+BASE_URL = 'http://localhost:48823'
+WORKTREE = '/home/dokbakar/Projects/perpustakaan-umm-wt/cpt-collections'
+
+def run_eval(php):
+    cmd = ['docker', 'compose', 'run', '--rm', 'wpcli', 'wp', 'eval', php]
+    env = os.environ.copy()
+    env['COMPOSE_PROJECT_NAME'] = 'perpustakaan-umm'
+    return subprocess.run(cmd, cwd=WORKTREE, capture_output=True, text=True, env=env, check=True).stdout.strip()
+
+token = 'ACCLIFE_999'
+php_create = f'''
+\$pid = wp_insert_post([
+    \"post_title\"   => \"Koleksi Lifecycle {token}\",
+    \"post_status\"  => \"publish\",
+    \"post_type\"    => \"library_collection\",
+]);
+wp_set_object_terms(\$pid, \"journal\", \"collection_type\");
+update_post_meta(\$pid, \"_umm_author\", \"Prof. Lifecycle {token}\");
+update_post_meta(\$pid, \"_umm_year\", 2026);
+update_post_meta(\$pid, \"_umm_call_number\", \"JRN-{token}\");
+update_post_meta(\$pid, \"_umm_availability\", \"Tersedia (Rak J)\");
+update_post_meta(\$pid, \"_umm_location\", \"Lantai 2 - Jurnal\");
+update_post_meta(\$pid, \"_umm_link\", \"https://ejournal.umm.ac.id/life\");
+echo \$pid;
+'''
+pid = int(run_eval(php_create))
+
+try:
+    # 1. Immediate search presence
+    url = f\"{BASE_URL}/wp-json/umm-lib/v1/search?q={token}\"
+    data = json.loads(urllib.request.urlopen(url).read().decode('utf-8'))
+    assert data['total'] == 1, 'New post not found in search'
+    item = data['results'][0]
+    assert item['type'] == 'journal'
+    assert item['availability'] == 'Tersedia (Rak J)'
+    assert item['location'] == 'Lantai 2 - Jurnal'
+
+    # 2. Immediate metadata update
+    php_update = f'''
+    update_post_meta({pid}, \"_umm_availability\", \"Dipinjam Dosen\");
+    update_post_meta({pid}, \"_umm_location\", \"Lantai 1 - Meja Pinjam\");
+    '''
+    run_eval(php_update)
+    data_up = json.loads(urllib.request.urlopen(url).read().decode('utf-8'))
+    assert data_up['results'][0]['availability'] == 'Dipinjam Dosen'
+    assert data_up['results'][0]['location'] == 'Lantai 1 - Meja Pinjam'
+
+    # 3. Trashing removes immediately from search
+    run_eval(f'wp_trash_post({pid});')
+    data_trash = json.loads(urllib.request.urlopen(url).read().decode('utf-8'))
+    assert data_trash['total'] == 0, 'Trashed post still in search'
+
+    # 4. Permanent delete
+    run_eval(f'wp_delete_post({pid}, true);')
+    data_del = json.loads(urllib.request.urlopen(url).read().decode('utf-8'))
+    assert data_del['total'] == 0, 'Deleted post still in search'
+
+    print('PASS: Dynamic lifecycle verified (create, update metadata, trash, delete)')
+finally:
+    run_eval(f'if (get_post({pid})) {{ wp_delete_post({pid}, true); }}')
+"
+echo "✓ Dynamic lifecycle valid."
+
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="
