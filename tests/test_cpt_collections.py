@@ -22,7 +22,7 @@ import urllib.request
 
 BASE_URL = os.environ.get("WP_URL", "http://localhost:48823")
 COMPOSE_PROJECT = os.environ.get("COMPOSE_PROJECT_NAME", "perpustakaan-umm")
-WORKTREE_DIR = "/home/dokbakar/Projects/perpustakaan-umm-wt/cpt-collections"
+WORKTREE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
 def run_wp_eval(php_code: str) -> str:

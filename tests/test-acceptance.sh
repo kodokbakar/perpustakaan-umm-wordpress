@@ -157,7 +157,7 @@ python3 -c "
 import subprocess, os, json, urllib.request
 
 BASE_URL = 'http://localhost:48823'
-WORKTREE = '/home/dokbakar/Projects/perpustakaan-umm-wt/cpt-collections'
+WORKTREE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..')) if '__file__' in locals() else os.getcwd()
 
 def run_eval(php):
     cmd = ['docker', 'compose', 'run', '--rm', 'wpcli', 'wp', 'eval', php]
