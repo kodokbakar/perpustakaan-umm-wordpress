@@ -61,3 +61,64 @@ add_action('wp_enqueue_scripts', function() {
     ";
     wp_add_inline_script('tailwind-cdn', $tailwind_config);
 });
+
+/**
+ * Configure search query for library collections:
+ * - Exactly 10 results per page for library_collection searches.
+ * - Taxonomy filter collection_type (book, repository, journal, thesis).
+ * - Support empty query search (browse all / by category).
+ */
+add_action('pre_get_posts', function($query) {
+    if (is_admin() || !$query->is_main_query()) {
+        return;
+    }
+
+    $post_type = $query->get('post_type');
+    $is_search = $query->is_search() || isset($_GET['s']);
+
+    if ($is_search && (empty($post_type) || $post_type === 'library_collection')) {
+        $query->is_search = true;
+        $query->set('post_type', 'library_collection');
+        $query->set('posts_per_page', 10);
+
+        if (!empty($_GET['collection_type']) && $_GET['collection_type'] !== 'all') {
+            $term_slug = sanitize_text_field($_GET['collection_type']);
+            $query->set('tax_query', [
+                [
+                    'taxonomy' => 'collection_type',
+                    'field'    => 'slug',
+                    'terms'    => $term_slug,
+                ],
+            ]);
+        }
+    }
+});
+
+/**
+ * Extend search query to match title, author (_umm_author), and call number (_umm_call_number)
+ */
+add_filter('posts_join', function($join, $q) {
+    if ($q->is_main_query() && $q->is_search() && $q->get('post_type') === 'library_collection' && !empty($q->get('s'))) {
+        global $wpdb;
+        $join .= " LEFT JOIN {$wpdb->postmeta} AS pm_umm_s ON ({$wpdb->posts}.ID = pm_umm_s.post_id AND pm_umm_s.meta_key IN ('_umm_author', '_umm_call_number'))";
+    }
+    return $join;
+}, 10, 2);
+
+add_filter('posts_distinct', function($distinct, $q) {
+    if ($q->is_main_query() && $q->is_search() && $q->get('post_type') === 'library_collection' && !empty($q->get('s'))) {
+        return 'DISTINCT';
+    }
+    return $distinct;
+}, 10, 2);
+
+add_filter('posts_search', function($search, $q) {
+    if (empty($search) || !$q->is_main_query() || !$q->is_search() || $q->get('post_type') !== 'library_collection') {
+        return $search;
+    }
+    global $wpdb;
+    $s = $q->get('s');
+    $like = '%' . $wpdb->esc_like($s) . '%';
+    $extra = $wpdb->prepare(" OR (pm_umm_s.meta_value LIKE %s)", $like);
+    return preg_replace('/\)\)\)/', $extra . ')))', $search, 1);
+}, 10, 2);

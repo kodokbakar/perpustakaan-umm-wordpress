@@ -32,5 +32,11 @@ python3 "$SCRIPT_DIR/test_cpt_collections.py"
 echo ""
 
 echo "=========================================="
+echo "5. Validasi Header Search Popover & Search Page"
+echo "=========================================="
+python3 "$SCRIPT_DIR/test_search_page_and_header.py"
+echo ""
+
+echo "=========================================="
 echo "✓ Seluruh pengujian berhasil (PASS)!"
 echo "=========================================="

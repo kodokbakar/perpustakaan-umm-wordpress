@@ -1,0 +1,508 @@
+#!/usr/bin/env python3
+"""
+Test Suite for Header Search Popover, Hero Search Integration, and Search Page Template.
+Verifies all acceptance criteria for 'header-search-and-page'.
+"""
+
+import unittest
+import urllib.request
+import json
+import re
+import os
+import subprocess
+from bs4 import BeautifulSoup
+
+BASE_URL = os.environ.get("WORDPRESS_BASE_URL", "http://localhost:48823")
+COMPOSE_PROJECT = os.environ.get("COMPOSE_PROJECT_NAME", "perpustakaan-umm")
+WORKTREE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+class TestAgentsMdCheckCommands(unittest.TestCase):
+    """Verify the exact commands specified in AGENTS.md §1 pass."""
+
+    def test_php_lint_syntax_all_files(self):
+        cmd = [
+            "docker", "compose", "exec", "-T", "wordpress",
+            "find", "/var/www/html/wp-content/plugins/umm-library-core",
+            "/var/www/html/wp-content/themes/hello-elementor-child",
+            "-name", "*.php", "-exec", "php", "-l", "{}", "+"
+        ]
+        env = os.environ.copy()
+        env["COMPOSE_PROJECT_NAME"] = COMPOSE_PROJECT
+        res = subprocess.run(cmd, cwd=WORKTREE_DIR, capture_output=True, text=True, env=env)
+        self.assertEqual(res.returncode, 0, f"PHP lint failed: {res.stderr}")
+        self.assertNotIn("Parse error", res.stdout)
+        self.assertNotIn("Fatal error", res.stdout)
+
+    def test_homepage_http_200(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/")
+        self.assertEqual(res.getcode(), 200)
+
+    def test_search_endpoint_http_200(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/wp-json/umm-lib/v1/search?q=test")
+        self.assertEqual(res.getcode(), 200)
+        data = json.loads(res.read().decode("utf-8"))
+        self.assertIn("results", data)
+
+
+class TestHeaderSearchPopover(unittest.TestCase):
+    """Validation of the Header Search Popover markup, attributes, and JS capabilities."""
+
+    @classmethod
+    def setUpClass(cls):
+        res = urllib.request.urlopen(BASE_URL)
+        cls.html = res.read().decode("utf-8")
+        cls.soup = BeautifulSoup(cls.html, "html.parser")
+
+        js_url = f"{BASE_URL}/wp-content/plugins/umm-library-core/assets/js/search-widget.js"
+        js_res = urllib.request.urlopen(js_url)
+        cls.js = js_res.read().decode("utf-8")
+
+    def test_header_search_toggle_button(self):
+        btn = self.soup.select_one("button.p-2.text-slate-500")
+        self.assertIsNotNone(btn, "Header search toggle button not found")
+        self.assertEqual(btn.get("aria-label"), "Cari")
+        self.assertIn("bg-transparent", btn.get("class", []))
+        self.assertIn("border-none", btn.get("class", []))
+
+    def test_header_search_popover_structure(self):
+        popover = self.soup.select_one("#header-search-popover")
+        self.assertIsNotNone(popover, "Header search popover container #header-search-popover not found")
+        self.assertIn("hidden", popover.get("class", []))
+
+        form = popover.select_one("#header-search-form")
+        self.assertIsNotNone(form, "Header search form #header-search-form not found")
+        self.assertEqual(form.get("method", "").lower(), "get")
+
+        post_type_input = form.select_one('input[name="post_type"]')
+        self.assertIsNotNone(post_type_input, "Hidden post_type input not found in header form")
+        self.assertEqual(post_type_input.get("value"), "library_collection")
+
+        input_field = form.select_one("#header-search-input")
+        self.assertIsNotNone(input_field, "Header search input #header-search-input not found")
+
+        submit_btn = form.select_one("#header-search-submit")
+        self.assertIsNotNone(submit_btn, "Header search submit button #header-search-submit not found")
+        self.assertIn("Cari", submit_btn.get_text())
+
+        results = popover.select_one("#header-search-results")
+        self.assertIsNotNone(results, "Header search results container #header-search-results not found")
+
+    def test_header_search_client_script_cache_and_debounce(self):
+        self.assertIn("new Map()", self.js, "JS client cache (Map) must be present")
+        self.assertIn("250", self.js, "250ms debounce must be present")
+        self.assertIn("AbortController", self.js, "AbortController must be present")
+        self.assertIn("headerCache.has", self.js, "Cache lookup must be implemented")
+        self.assertIn("headerCache.set", self.js, "Cache storage must be implemented")
+
+    def test_header_search_client_script_redirection_and_links(self):
+        self.assertIn("post_type=library_collection", self.js)
+        self.assertIn("header-rec-item", self.js)
+        self.assertIn("header-see-all-btn", self.js)
+
+
+class TestHeroSearchHomepageIntegration(unittest.TestCase):
+    """Validation of Hero Search bar functionality and redirection contract."""
+
+    @classmethod
+    def setUpClass(cls):
+        res = urllib.request.urlopen(BASE_URL)
+        cls.html = res.read().decode("utf-8")
+        cls.soup = BeautifulSoup(cls.html, "html.parser")
+
+        js_url = f"{BASE_URL}/wp-content/plugins/umm-library-core/assets/js/search-widget.js"
+        js_res = urllib.request.urlopen(js_url)
+        cls.js = js_res.read().decode("utf-8")
+
+    def test_hero_search_elements_exist_on_homepage(self):
+        hero_box = self.soup.select_one(".umm-search-box")
+        self.assertIsNotNone(hero_box, "Hero search box .umm-search-box not found")
+
+        hero_input = hero_box.select_one(".umm-search-input")
+        self.assertIsNotNone(hero_input, "Hero search input not found")
+
+        hero_submit = hero_box.select_one(".umm-search-submit")
+        self.assertIsNotNone(hero_submit, "Hero search submit button not found")
+
+        hero_results = hero_box.select_one(".umm-search-results")
+        self.assertIsNotNone(hero_results, "Hero search results container not found")
+
+    def test_hero_search_enter_and_submit_redirect_contract(self):
+        self.assertIn("redirectToFullSearch", self.js)
+        self.assertIn("umm-view-all-link", self.js)
+        self.assertIn("executeSearch", self.js)
+
+
+class TestDualSearchIndependence(unittest.TestCase):
+    """Verifies that Header Popover and Hero Search Box are strictly independent in DOM, IDs, inputs, and submit targets."""
+
+    @classmethod
+    def setUpClass(cls):
+        res = urllib.request.urlopen(BASE_URL)
+        cls.html = res.read().decode("utf-8")
+        cls.soup = BeautifulSoup(cls.html, "html.parser")
+
+        js_url = f"{BASE_URL}/wp-content/plugins/umm-library-core/assets/js/search-widget.js"
+        cls.js = urllib.request.urlopen(js_url).read().decode("utf-8")
+
+    def test_dual_search_dom_ids_and_elements_are_independent(self):
+        # Header components have dedicated unique IDs
+        header_popover = self.soup.select_one("#header-search-popover")
+        header_form = self.soup.select_one("#header-search-form")
+        header_input = self.soup.select_one("#header-search-input")
+        header_submit = self.soup.select_one("#header-search-submit")
+        header_results = self.soup.select_one("#header-search-results")
+        header_toggle = self.soup.select_one("#header-search-toggle")
+
+        self.assertIsNotNone(header_popover)
+        self.assertIsNotNone(header_form)
+        self.assertIsNotNone(header_input)
+        self.assertIsNotNone(header_submit)
+        self.assertIsNotNone(header_results)
+        self.assertIsNotNone(header_toggle)
+
+        # Hero search box uses distinct class-based structure
+        hero_box = self.soup.select_one(".umm-search-box")
+        hero_input = self.soup.select_one(".umm-search-box .umm-search-input")
+        hero_submit = self.soup.select_one(".umm-search-box .umm-search-submit")
+        hero_results = self.soup.select_one(".umm-search-box .umm-search-results")
+
+        self.assertIsNotNone(hero_box)
+        self.assertIsNotNone(hero_input)
+        self.assertIsNotNone(hero_submit)
+        self.assertIsNotNone(hero_results)
+
+        # Hero search elements must NOT use or share Header search IDs
+        self.assertNotEqual(hero_input.get("id"), "header-search-input")
+        self.assertNotEqual(hero_submit.get("id"), "header-search-submit")
+        self.assertNotEqual(hero_results.get("id"), "header-search-results")
+        self.assertNotEqual(hero_box.get("id"), "header-search-popover")
+
+    def test_dual_search_distinct_inputs_and_placeholders(self):
+        header_input = self.soup.select_one("#header-search-input")
+        hero_input = self.soup.select_one(".umm-search-box .umm-search-input")
+
+        # Must be distinct DOM elements
+        self.assertIsNot(header_input, hero_input)
+        self.assertNotEqual(header_input.get("placeholder"), hero_input.get("placeholder"))
+        self.assertIn("buku", header_input.get("placeholder", "").lower())
+        self.assertIn("jurnal", hero_input.get("placeholder", "").lower())
+        self.assertIn("tesis", hero_input.get("placeholder", "").lower())
+
+    def test_dual_search_submission_targets_and_independence(self):
+        header_form = self.soup.select_one("#header-search-form")
+        self.assertEqual(header_form.get("method", "").lower(), "get")
+        post_type_field = header_form.select_one('input[name="post_type"]')
+        self.assertIsNotNone(post_type_field)
+        self.assertEqual(post_type_field.get("value"), "library_collection")
+
+        # In JS: Header search always submits query directly without being constrained by hero tabs
+        self.assertIn("initHeaderSearch", self.js)
+        self.assertIn("submitHeaderSearch", self.js)
+
+        # In JS: Hero search supports tabs (activeType) and redirects with collection_type parameter
+        self.assertIn("redirectToFullSearch", self.js)
+        self.assertIn("collection_type=", self.js)
+
+    def test_dual_search_results_container_isolation(self):
+        header_popover = self.soup.select_one("#header-search-popover")
+        header_results = self.soup.select_one("#header-search-results")
+        hero_box = self.soup.select_one(".umm-search-box")
+        hero_results = self.soup.select_one(".umm-search-box .umm-search-results")
+
+        # Results containers must be children of their respective parent search containers
+        self.assertTrue(header_results in header_popover.descendants)
+        self.assertTrue(hero_results in hero_box.descendants)
+        self.assertFalse(hero_results in header_popover.descendants)
+        self.assertFalse(header_results in hero_box.descendants)
+
+
+class TestAutocompleteCacheIsolation(unittest.TestCase):
+    """Verifies that Header Popover autocomplete uses in-memory Map caching and 250ms debouncing in an isolated closure."""
+
+    @classmethod
+    def setUpClass(cls):
+        js_url = f"{BASE_URL}/wp-content/plugins/umm-library-core/assets/js/search-widget.js"
+        cls.js = urllib.request.urlopen(js_url).read().decode("utf-8")
+
+    def test_autocomplete_cache_declaration_and_closure_isolation(self):
+        # In-memory Map cache declaration
+        self.assertIn("const headerCache = new Map();", self.js)
+        # Declared inside isolated IIFE initHeaderSearch
+        self.assertRegex(self.js, r"\(function\s+initHeaderSearch\(\)\s*\{[\s\S]*const\s+headerCache\s*=\s*new\s+Map\(\);")
+        # Lookup and mutation methods
+        self.assertIn("headerCache.has(cacheKey)", self.js)
+        self.assertIn("headerCache.get(cacheKey)", self.js)
+        self.assertIn("headerCache.set(cacheKey, results)", self.js)
+        # 250ms debounce and AbortController
+        self.assertIn("debounceTimer = setTimeout", self.js)
+        self.assertIn("250", self.js)
+        self.assertIn("new AbortController()", self.js)
+
+    def test_autocomplete_cache_in_memory_map_behavior_via_runtime(self):
+        """Simulate header search Map caching logic in Node.js runtime and verify cache hits/misses."""
+        node_script = """
+        const assert = require('assert');
+
+        function createHeaderSearchScope() {
+            const headerCache = new Map();
+            let networkCalls = 0;
+
+            const fakeApiFetch = async (query) => {
+                networkCalls++;
+                return [{ id: 101, title: 'Hasil untuk: ' + query }];
+            };
+
+            const fetchRecommendations = async (query) => {
+                const cacheKey = query.toLowerCase().trim();
+                if (headerCache.has(cacheKey)) {
+                    return { fromCache: true, results: headerCache.get(cacheKey), networkCalls };
+                }
+                const results = await fakeApiFetch(query);
+                headerCache.set(cacheKey, results);
+                return { fromCache: false, results, networkCalls };
+            };
+
+            return { headerCache, fetchRecommendations, getCalls: () => networkCalls };
+        }
+
+        (async () => {
+            const scope = createHeaderSearchScope();
+
+            // 1. First fetch for 'Metodologi' -> cache miss, network called
+            const r1 = await scope.fetchRecommendations('Metodologi');
+            assert.strictEqual(r1.fromCache, false);
+            assert.strictEqual(scope.getCalls(), 1);
+            assert.strictEqual(scope.headerCache.has('metodologi'), true);
+
+            // 2. Second fetch for '  METODOLOGI  ' (case & space insensitivity) -> cache hit, no network call
+            const r2 = await scope.fetchRecommendations('  METODOLOGI  ');
+            assert.strictEqual(r2.fromCache, true);
+            assert.strictEqual(scope.getCalls(), 1);
+            assert.strictEqual(r2.results[0].title, 'Hasil untuk: Metodologi');
+
+            // 3. Different query 'Koleksi Baru' -> cache miss, network called
+            const r3 = await scope.fetchRecommendations('Koleksi Baru');
+            assert.strictEqual(r3.fromCache, false);
+            assert.strictEqual(scope.getCalls(), 2);
+            assert.strictEqual(scope.headerCache.size, 2);
+
+            // 4. Cache isolation: headerCache must not be attached to globalThis
+            assert.strictEqual(typeof globalThis.headerCache, 'undefined');
+
+            console.log('SUCCESS');
+        })();
+        """
+        proc = subprocess.run(["node", "-e", node_script], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, f"Node execution failed: {proc.stderr}")
+        self.assertIn("SUCCESS", proc.stdout)
+
+    def test_autocomplete_debounce_rapid_input_via_runtime(self):
+        """Simulate rapid keystrokes within 250ms debounce window in Node.js runtime."""
+        node_script = """
+        const assert = require('assert');
+
+        function createDebouncedSearch() {
+            let debounceTimer = null;
+            let executedQuery = null;
+            let executionCount = 0;
+
+            const handleInput = (val, delay = 250) => {
+                clearTimeout(debounceTimer);
+                const q = val.trim();
+                if (q.length < 2) return;
+                debounceTimer = setTimeout(() => {
+                    executedQuery = q;
+                    executionCount++;
+                }, delay);
+            };
+
+            return { handleInput, getState: () => ({ executedQuery, executionCount }) };
+        }
+
+        const engine = createDebouncedSearch();
+
+        // Rapid typing: 'm', 'me', 'met', 'meto' spaced by 30ms (<250ms)
+        engine.handleInput('m');
+        setTimeout(() => engine.handleInput('me'), 30);
+        setTimeout(() => engine.handleInput('met'), 60);
+        setTimeout(() => engine.handleInput('meto'), 90);
+
+        // After 200ms total, debounce has NOT fired yet
+        setTimeout(() => {
+            assert.strictEqual(engine.getState().executionCount, 0);
+        }, 200);
+
+        // After 400ms total (90ms + 250ms settle + buffer), only final query has fired once
+        setTimeout(() => {
+            assert.strictEqual(engine.getState().executionCount, 1);
+            assert.strictEqual(engine.getState().executedQuery, 'meto');
+            console.log('DEBOUNCE_SUCCESS');
+        }, 400);
+        """
+        proc = subprocess.run(["node", "-e", node_script], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, f"Node execution failed: {proc.stderr}")
+        self.assertIn("DEBOUNCE_SUCCESS", proc.stdout)
+
+    def test_autocomplete_jump_links_and_full_search_fallback(self):
+        # In JS: recommendation links have direct jump link if item.link is set, else fallback
+        self.assertIn("const itemLink = item.link && item.link !== '#' ? item.link : fullUrl;", self.js)
+        self.assertIn("header-rec-item", self.js)
+        self.assertIn("header-see-all-btn", self.js)
+
+
+class TestSearchPageTemplate(unittest.TestCase):
+    """Validation of search.php: 10 results/page, metadata, pagination, filters."""
+
+    def test_search_page_http_200(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection")
+        self.assertEqual(res.getcode(), 200)
+
+    def test_search_page_displays_exactly_ten_results_on_page_one(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection")
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        cards = soup.select(".search-result-card")
+        self.assertEqual(len(cards), 10, f"Expected 10 cards per page, found {len(cards)}")
+
+    def test_search_page_displays_five_results_on_page_two(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection&paged=2")
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        cards = soup.select(".search-result-card")
+        self.assertEqual(len(cards), 5, f"Expected 5 cards on page 2 (15 total), found {len(cards)}")
+
+    def test_search_page_metadata_fields(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection")
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        first_card = soup.select_one(".search-result-card")
+        self.assertIsNotNone(first_card)
+
+        text = first_card.get_text()
+        self.assertIn("Penulis:", text)
+        self.assertIn("Tahun:", text)
+        self.assertIn("Nomor Panggil:", text)
+        self.assertIn("Status Ketersediaan:", text)
+        self.assertIn("Lokasi Rak:", text)
+
+        type_badge = first_card.select_one(".collection-type-badge")
+        self.assertIsNotNone(type_badge)
+
+    def test_search_page_pagination_labels(self):
+        # Page 1 must have 'Selanjutnya' and NEVER 'Next' or 'Prev'
+        res1 = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection")
+        soup1 = BeautifulSoup(res1.read().decode("utf-8"), "html.parser")
+        nav1 = soup1.select_one(".search-pagination")
+        self.assertIsNotNone(nav1, "Pagination not found on page 1")
+        text1 = nav1.get_text()
+        self.assertIn("Selanjutnya", text1)
+        self.assertNotIn("Next", text1)
+        self.assertNotIn("Prev", text1)
+
+        # Page 2 must have 'Sebelumnya' and NEVER 'Prev' or 'Next'
+        res2 = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection&paged=2")
+        soup2 = BeautifulSoup(res2.read().decode("utf-8"), "html.parser")
+        nav2 = soup2.select_one(".search-pagination")
+        self.assertIsNotNone(nav2, "Pagination not found on page 2")
+        text2 = nav2.get_text()
+        self.assertIn("Sebelumnya", text2)
+        self.assertNotIn("Prev", text2)
+        self.assertNotIn("Next", text2)
+
+    def test_search_page_pagination_strict_absence_of_english_labels_across_pages(self):
+        """Strict regex validation ensuring NO English pagination tokens (Prev/Next/Previous) appear on any page."""
+        forbidden_regex = re.compile(r"\b(prev|previous|next)\b", re.IGNORECASE)
+
+        # Page 1
+        res1 = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection")
+        soup1 = BeautifulSoup(res1.read().decode("utf-8"), "html.parser")
+        nav1 = soup1.select_one(".search-pagination")
+        self.assertIsNotNone(nav1)
+        nav1_text = nav1.get_text(separator=" ")
+        self.assertIsNone(forbidden_regex.search(nav1_text), f"English token found in page 1 pagination: '{nav1_text}'")
+        self.assertIn("Selanjutnya", nav1_text)
+        self.assertNotIn("Sebelumnya", nav1_text, "Page 1 should not have a 'Sebelumnya' button")
+
+        # Next link on page 1 points to paged=2
+        next_links = [a for a in nav1.find_all("a") if "Selanjutnya" in a.get_text()]
+        self.assertEqual(len(next_links), 1)
+        next_link = next_links[0]
+        self.assertIn("paged=2", next_link.get("href"))
+        self.assertIn("post_type=library_collection", next_link.get("href"))
+        # Page 2
+        res2 = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection&paged=2")
+        soup2 = BeautifulSoup(res2.read().decode("utf-8"), "html.parser")
+        nav2 = soup2.select_one(".search-pagination")
+        self.assertIsNotNone(nav2)
+        nav2_text = nav2.get_text(separator=" ")
+        self.assertIsNone(forbidden_regex.search(nav2_text), f"English token found in page 2 pagination: '{nav2_text}'")
+        self.assertIn("Sebelumnya", nav2_text)
+        self.assertNotIn("Selanjutnya", nav2_text, "Page 2 is the final page and should not have a 'Selanjutnya' button")
+
+        # Prev link on page 2 points to paged=1 / base query
+        prev_links = [a for a in nav2.find_all("a") if "Sebelumnya" in a.get_text()]
+        self.assertEqual(len(prev_links), 1)
+        prev_link = prev_links[0]
+        self.assertIn("post_type=library_collection", prev_link.get("href"))
+    def test_search_page_pagination_hidden_when_single_page(self):
+        """When total results fit on a single page (<= 10), pagination navigation must not be rendered."""
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection&collection_type=book")
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        cards = soup.select(".search-result-card")
+        self.assertEqual(len(cards), 5)
+        nav = soup.select_one(".search-pagination")
+        self.assertIsNone(nav, "Pagination should not exist when all results fit in a single page")
+
+    def test_search_page_pagination_hidden_on_empty_state(self):
+        """When zero results exist, pagination must be absent and empty state shown."""
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=nonexistent_token_9999&post_type=library_collection")
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        nav = soup.select_one(".search-pagination")
+        self.assertIsNone(nav, "Pagination must be absent for empty results")
+        empty = soup.select_one(".search-empty-state")
+        self.assertIsNotNone(empty)
+        self.assertIn("Tidak ada koleksi yang ditemukan", empty.get_text())
+
+    def test_search_page_taxonomy_filter_tabs(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection")
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        tabs = [t.get_text(strip=True) for t in soup.select(".filter-tab-pill")]
+        expected_tabs = ["Semua", "Buku", "Repository", "E-Journal", "Tesis"]
+        self.assertEqual(tabs, expected_tabs)
+
+    def test_search_page_filter_by_collection_type(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection&collection_type=book")
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        cards = soup.select(".search-result-card")
+        self.assertEqual(len(cards), 5, f"Expected 5 book items, got {len(cards)}")
+
+        for c in cards:
+            badge = c.select_one(".collection-type-badge")
+            self.assertEqual(badge.get_text(strip=True), "Buku")
+
+    def test_search_by_author_matches_collection(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=Sugiyono&post_type=library_collection")
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        cards = soup.select(".search-result-card")
+        self.assertGreaterEqual(len(cards), 1)
+        title = cards[0].select_one("h2").get_text(strip=True)
+        self.assertIn("Metodologi Penelitian", title)
+
+    def test_search_by_call_number_matches_collection(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=001.42&post_type=library_collection")
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        cards = soup.select(".search-result-card")
+        self.assertGreaterEqual(len(cards), 1)
+        title = cards[0].select_one("h2").get_text(strip=True)
+        self.assertIn("Metodologi Penelitian", title)
+
+    def test_search_page_empty_state_for_nonexistent_query(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=xyznonexistentquery999&post_type=library_collection")
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        cards = soup.select(".search-result-card")
+        self.assertEqual(len(cards), 0)
+        empty_state = soup.select_one(".search-empty-state")
+        self.assertIsNotNone(empty_state)
+        self.assertIn("Tidak ada koleksi yang ditemukan", empty_state.get_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

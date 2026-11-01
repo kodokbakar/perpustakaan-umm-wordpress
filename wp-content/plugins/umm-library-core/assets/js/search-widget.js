@@ -1,4 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
+  // ==========================================
+  // 1. Hero Search Box (.umm-search-box)
+  // ==========================================
   const containers = document.querySelectorAll('.umm-search-box');
 
   containers.forEach(box => {
@@ -53,6 +56,24 @@ document.addEventListener('DOMContentLoaded', function () {
       const div = document.createElement('div');
       div.textContent = str;
       return div.innerHTML;
+    };
+
+    const getFullSearchUrl = (q) => {
+      let url = `/?s=${encodeURIComponent(q)}&post_type=library_collection`;
+      if (activeType && activeType !== 'all') {
+        url += `&collection_type=${encodeURIComponent(activeType)}`;
+      }
+      return url;
+    };
+
+    const redirectToFullSearch = () => {
+      if (!input) return;
+      const q = input.value.trim();
+      if (q) {
+        window.location.href = getFullSearchUrl(q);
+      } else {
+        input.focus();
+      }
     };
 
     const executeSearch = async () => {
@@ -114,6 +135,17 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
           `;
         });
+
+        // "Lihat semua" link in quick results
+        const fullUrl = getFullSearchUrl(q);
+        html += `
+          <div class="p-3 bg-slate-50 border-t border-slate-100 text-center">
+            <a href="${fullUrl}" class="umm-view-all-link inline-flex items-center text-xs font-semibold text-brand-crimson hover:text-brand-red transition-colors">
+              <span>Lihat semua hasil untuk "${escapeHtml(q)}" &rarr;</span>
+            </a>
+          </div>
+        `;
+
         resultsContainer.innerHTML = html;
       } catch (err) {
         if (err.name === 'AbortError') return;
@@ -124,7 +156,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (submitBtn) {
       submitBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        executeSearch();
+        redirectToFullSearch();
       });
     }
 
@@ -132,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function () {
       input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          executeSearch();
+          redirectToFullSearch();
         } else if (e.key === 'Escape') {
           resultsContainer.classList.add('hidden');
           resultsContainer.style.display = 'none';
@@ -149,7 +181,7 @@ document.addEventListener('DOMContentLoaded', function () {
             resultsContainer.style.display = 'none';
             resultsContainer.innerHTML = '';
           }
-        }, 350);
+        }, 250);
       });
     }
 
@@ -161,4 +193,213 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   });
+
+  // ==========================================
+  // 2. Header Search Popover & Autocomplete
+  // ==========================================
+  (function initHeaderSearch() {
+    const toggleBtn = document.getElementById('header-search-toggle') || document.querySelector('button.p-2.text-slate-500');
+    const popover = document.getElementById('header-search-popover');
+    if (!toggleBtn || !popover) return;
+
+    const form = document.getElementById('header-search-form');
+    const input = document.getElementById('header-search-input');
+    const submitBtn = document.getElementById('header-search-submit');
+    const resultsContainer = document.getElementById('header-search-results');
+
+    // In-memory client cache (Map) + Debounce + AbortController
+    const headerCache = new Map();
+    let debounceTimer = null;
+    let abortController = null;
+
+    const escapeHtml = (str) => {
+      if (!str) return '';
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    };
+
+    const getFullSearchUrl = (q) => {
+      return `/?s=${encodeURIComponent(q)}&post_type=library_collection`;
+    };
+
+    const openPopover = () => {
+      popover.classList.remove('hidden');
+      popover.style.display = 'block';
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      setTimeout(() => {
+        if (input) input.focus();
+      }, 50);
+    };
+
+    const closePopover = () => {
+      popover.classList.add('hidden');
+      popover.style.display = 'none';
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      if (resultsContainer) {
+        resultsContainer.classList.add('hidden');
+        resultsContainer.innerHTML = '';
+      }
+    };
+
+    const isPopoverOpen = () => !popover.classList.contains('hidden') && popover.style.display !== 'none';
+
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isPopoverOpen()) {
+        closePopover();
+      } else {
+        openPopover();
+      }
+    });
+
+    popover.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    // Dismiss on click outside
+    document.addEventListener('click', (e) => {
+      if (isPopoverOpen() && !popover.contains(e.target) && !toggleBtn.contains(e.target)) {
+        closePopover();
+      }
+    });
+
+    // Dismiss on Esc key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isPopoverOpen()) {
+        closePopover();
+        toggleBtn.focus();
+      }
+    });
+
+    const renderRecommendations = (query, items) => {
+      if (!resultsContainer) return;
+      const fullUrl = getFullSearchUrl(query);
+
+      if (!items || items.length === 0) {
+        resultsContainer.classList.remove('hidden');
+        resultsContainer.innerHTML = `
+          <div class="p-3 text-center text-xs text-slate-500">
+            Koleksi tidak ditemukan untuk "<strong>${escapeHtml(query)}</strong>".
+          </div>
+          <div class="p-2 bg-slate-50 border-t border-slate-100 text-center">
+            <a href="${fullUrl}" class="inline-flex items-center text-xs font-semibold text-brand-crimson hover:underline">
+              <span>Buka halaman pencarian lengkap &rarr;</span>
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '<div class="divide-y divide-slate-100">';
+      items.slice(0, 5).forEach((item) => {
+        const title = escapeHtml(item.title || '');
+        const author = escapeHtml(item.author || '-');
+        const year = escapeHtml(String(item.year || '-'));
+        const availability = escapeHtml(item.availability || '');
+        const itemLink = item.link && item.link !== '#' ? item.link : fullUrl;
+
+        html += `
+          <a href="${itemLink}" class="header-rec-item block p-2.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer">
+            <div class="text-xs font-semibold text-slate-800 group-hover:text-brand-crimson transition-colors line-clamp-1">
+              ${title}
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5 flex items-center space-x-2">
+              <span>${author}</span>
+              <span>•</span>
+              <span>${year}</span>
+              ${availability ? `<span class="text-emerald-600 font-medium">• ${availability}</span>` : ''}
+            </div>
+          </a>
+        `;
+      });
+      html += '</div>';
+
+      // "Lihat semua" footer link
+      html += `
+        <div class="p-2.5 bg-slate-50 border-t border-slate-100 text-center">
+          <a href="${fullUrl}" class="header-see-all-btn inline-flex items-center text-xs font-semibold text-brand-crimson hover:text-brand-red transition-colors">
+            <span>Lihat semua hasil untuk "${escapeHtml(query)}" &rarr;</span>
+          </a>
+        </div>
+      `;
+
+      resultsContainer.innerHTML = html;
+      resultsContainer.classList.remove('hidden');
+    };
+
+    const fetchRecommendations = async (query) => {
+      const cacheKey = query.toLowerCase().trim();
+      // Check in-memory cache
+      if (headerCache.has(cacheKey)) {
+        renderRecommendations(query, headerCache.get(cacheKey));
+        return;
+      }
+
+      if (abortController) {
+        abortController.abort();
+      }
+      abortController = new AbortController();
+
+      resultsContainer.classList.remove('hidden');
+      resultsContainer.innerHTML = `
+        <div class="p-3 text-center text-xs text-slate-400">
+          <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Mencari rekomendasi...
+        </div>
+      `;
+
+      try {
+        const res = await fetch(`/wp-json/umm-lib/v1/search?q=${encodeURIComponent(query)}&type=all`, {
+          signal: abortController.signal
+        });
+        if (!res.ok) throw new Error('API error');
+        const data = await res.json();
+        const results = data.results || [];
+        // Store in in-memory cache
+        headerCache.set(cacheKey, results);
+        renderRecommendations(query, results);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        resultsContainer.innerHTML = `
+          <div class="p-3 text-center text-xs text-slate-400">Gagal memuat rekomendasi.</div>
+        `;
+      }
+    };
+
+    if (input) {
+      input.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        const q = input.value.trim();
+        if (q.length < 2) {
+          if (resultsContainer) {
+            resultsContainer.classList.add('hidden');
+            resultsContainer.innerHTML = '';
+          }
+          return;
+        }
+        // 250ms debounce
+        debounceTimer = setTimeout(() => {
+          fetchRecommendations(q);
+        }, 250);
+      });
+    }
+
+    const submitHeaderSearch = (e) => {
+      if (e) e.preventDefault();
+      if (!input) return;
+      const q = input.value.trim();
+      if (q) {
+        window.location.href = getFullSearchUrl(q);
+      } else {
+        input.focus();
+      }
+    };
+
+    if (form) {
+      form.addEventListener('submit', submitHeaderSearch);
+    }
+    if (submitBtn) {
+      submitBtn.addEventListener('click', submitHeaderSearch);
+    }
+  })();
 });
