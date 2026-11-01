@@ -107,4 +107,34 @@ print('PASS: Seluruh marker dan komentar Stitch terverifikasi.')
 "
 echo "✓ Seluruh marker dan section Stitch ter-render dengan benar."
 
+echo "=== 8. Validasi CPT library_collection, Taxonomy collection_type & Seeder ==="
+docker compose run --rm wpcli wp eval '
+$cpt = get_post_type_object("library_collection");
+if (!$cpt || !$cpt->show_in_rest || !$cpt->show_in_menu) {
+    echo "FAIL: CPT library_collection not registered properly\n";
+    exit(1);
+}
+$tax = get_taxonomy("collection_type");
+if (!$tax || !$tax->show_in_rest || !$tax->hierarchical) {
+    echo "FAIL: Taxonomy collection_type not registered properly\n";
+    exit(1);
+}
+$counts = (array) wp_count_posts("library_collection");
+$total = (int)($counts["publish"] ?? 0);
+if ($total < 15) {
+    echo "FAIL: Seeder expected at least 15 items, got $total\n";
+    exit(1);
+}
+$meta_keys = get_registered_meta_keys("post", "library_collection");
+$expected_meta = ["_umm_author", "_umm_year", "_umm_call_number", "_umm_availability", "_umm_location", "_umm_link"];
+foreach ($expected_meta as $mk) {
+    if (!isset($meta_keys[$mk]) || empty($meta_keys[$mk]["show_in_rest"])) {
+        echo "FAIL: Meta key $mk not registered with show_in_rest\n";
+        exit(1);
+    }
+}
+echo "PASS: CPT library_collection, Taxonomy collection_type, 6 meta keys & Seeder verified ($total items)\n";
+'
+echo "✓ CPT library_collection, Taxonomy collection_type, dan Seeder valid."
+
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="
