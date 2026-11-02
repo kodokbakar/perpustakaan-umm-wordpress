@@ -789,5 +789,121 @@ class TestRound4FooterRevisions(unittest.TestCase):
             self.assertIn("noreferrer", rel_tokens, f"rel noreferrer missing on maps link on {path}")
             self.assertIn("Lihat di Google Maps", maps_link.get_text(), f"Maps button text missing on {path}")
 
+
+class TestRound4TesterFooterVerification(unittest.TestCase):
+    """Independent tester verification of Round 4 footer revisions across views and code."""
+
+    def fetch_soup(self, path):
+        url = f"{BASE_URL}{path}"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Tester-Verification)"})
+        res = urllib.request.urlopen(req, timeout=10)
+        self.assertEqual(res.getcode(), 200, f"Failed to fetch {url}")
+        return BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+
+    def test_independent_footer_logo_umm_svg_attributes_and_removal_of_sun(self):
+        """Verify footer renders logo-umm.svg with proper dimension and alt attributes, without fa-sun icon."""
+        test_paths = ["/", "/?s=&post_type=library_collection", "/?s=sains&post_type=library_collection"]
+        for path in test_paths:
+            soup = self.fetch_soup(path)
+            footer = soup.find("footer", {"data-purpose": "site-footer"})
+            self.assertIsNotNone(footer, f"Footer missing on {path}")
+
+            # Verify logo image
+            img = footer.find("img")
+            self.assertIsNotNone(img, f"Footer logo img tag not found on {path}")
+            src = img.get("src", "")
+            self.assertTrue(src.endswith("/assets/images/logo-umm.svg"), f"Unexpected logo src '{src}' on {path}")
+            alt = img.get("alt", "")
+            self.assertIn("Logo Perpustakaan Universitas Muhammadiyah Malang", alt, f"Unexpected alt '{alt}' on {path}")
+            self.assertEqual(img.get("width"), "32", f"Width attribute not 32 on {path}")
+            self.assertEqual(img.get("height"), "32", f"Height attribute not 32 on {path}")
+            classes = img.get("class", [])
+            if isinstance(classes, str):
+                classes = classes.split()
+            self.assertIn("w-8", classes)
+            self.assertIn("h-8", classes)
+            self.assertIn("object-contain", classes)
+
+            # fa-sun icon must be absent
+            sun_icons = footer.find_all("i", class_=lambda c: c and "fa-sun" in c)
+            self.assertEqual(len(sun_icons), 0, f"Found unexpected fa-sun icon in footer on {path}")
+
+    def test_independent_footer_operational_hours_structure(self):
+        """Verify exact operational schedule entries for weekdays, Saturday, Sunday/Holidays."""
+        test_paths = ["/", "/?s=&post_type=library_collection"]
+        for path in test_paths:
+            soup = self.fetch_soup(path)
+            footer = soup.find("footer", {"data-purpose": "site-footer"})
+            self.assertIsNotNone(footer, f"Footer missing on {path}")
+            footer_text = footer.get_text()
+
+            # Required schedule lines
+            self.assertIn("Senin - Jumat", footer_text)
+            self.assertIn("08.00 – 18.00 WIB", footer_text)
+            self.assertIn("Sabtu", footer_text)
+            self.assertIn("08.00 – 12.00 WIB", footer_text)
+            self.assertIn("Minggu & Hari Libur Nasional", footer_text)
+            self.assertIn("Tutup", footer_text)
+
+            # Disallowed obsolete schedule lines
+            self.assertNotIn("07.30 - 21.00", footer_text)
+            self.assertNotIn("08.00 - 15.00", footer_text)
+
+    def test_independent_footer_whatsapp_contact_link_and_attributes(self):
+        """Verify WhatsApp link points to https://wa.me/6282143777735 with +62 821 4377 7735 and fa-whatsapp."""
+        test_paths = ["/", "/?s=&post_type=library_collection"]
+        for path in test_paths:
+            soup = self.fetch_soup(path)
+            footer = soup.find("footer", {"data-purpose": "site-footer"})
+            self.assertIsNotNone(footer, f"Footer missing on {path}")
+
+            wa_anchor = footer.find("a", href="https://wa.me/6282143777735")
+            self.assertIsNotNone(wa_anchor, f"WhatsApp anchor href missing on {path}")
+            self.assertIn("+62 821 4377 7735", wa_anchor.get_text())
+            self.assertEqual(wa_anchor.get("target"), "_blank")
+            rel = wa_anchor.get("rel", [])
+            if isinstance(rel, str):
+                rel = rel.split()
+            self.assertIn("noopener", rel)
+            self.assertIn("noreferrer", rel)
+
+            wa_icon = footer.find("i", class_=lambda c: c and "fa-whatsapp" in c)
+            self.assertIsNotNone(wa_icon, f"fa-whatsapp icon missing on {path}")
+
+            # Obsolete phone number absent
+            self.assertNotIn("(0341) 464318", footer.get_text())
+
+    def test_independent_footer_google_maps_link_and_security(self):
+        """Verify Google Maps link target points to https://share.google/SJ0TMT4hWGZQZVL6m."""
+        test_paths = ["/", "/?s=&post_type=library_collection"]
+        for path in test_paths:
+            soup = self.fetch_soup(path)
+            footer = soup.find("footer", {"data-purpose": "site-footer"})
+            self.assertIsNotNone(footer, f"Footer missing on {path}")
+
+            maps_anchor = footer.find("a", href="https://share.google/SJ0TMT4hWGZQZVL6m")
+            self.assertIsNotNone(maps_anchor, f"Google Maps anchor href missing on {path}")
+            self.assertIn("Lihat di Google Maps", maps_anchor.get_text())
+            self.assertEqual(maps_anchor.get("target"), "_blank")
+            rel = maps_anchor.get("rel", [])
+            if isinstance(rel, str):
+                rel = rel.split()
+            self.assertIn("noopener", rel)
+            self.assertIn("noreferrer", rel)
+
+    def test_independent_footer_php_template_security_and_escaping(self):
+        """Verify footer.php template uses WordPress esc_url and esc_attr_e for logo asset."""
+        footer_template_path = os.path.join(WORKTREE_DIR, "wp-content", "themes", "hello-elementor-child", "footer.php")
+        self.assertTrue(os.path.exists(footer_template_path), f"footer.php not found at {footer_template_path}")
+        with open(footer_template_path, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        self.assertIn("esc_url(get_stylesheet_directory_uri() . '/assets/images/logo-umm.svg')", content)
+        self.assertIn("esc_attr_e('Logo Perpustakaan Universitas Muhammadiyah Malang', 'hello-elementor-child')", content)
+        self.assertIn("https://wa.me/6282143777735", content)
+        self.assertIn("https://share.google/SJ0TMT4hWGZQZVL6m", content)
+        self.assertNotIn("fa-sun", content)
+        self.assertNotIn("464318", content)
+
 if __name__ == "__main__":
     unittest.main()
