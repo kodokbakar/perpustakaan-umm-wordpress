@@ -152,6 +152,14 @@ class TestHeroSearchHomepageIntegration(unittest.TestCase):
         self.assertIn("umm-view-all-link", self.js)
         self.assertIn("executeSearch", self.js)
 
+    def test_hero_overlay_gradient_40_percent_red(self):
+        overlay = self.soup.select_one(".hero-bg-overlay")
+        self.assertIsNotNone(overlay, "Hero bg overlay element not found")
+        style = overlay.get("style", "")
+        self.assertIn("linear-gradient", style)
+        self.assertIn("rgb(88, 4, 13) 40%", style)
+        self.assertIn("rgba(20, 20, 20, 0) 100%", style)
+
 
 class TestDualSearchIndependence(unittest.TestCase):
     """Verifies that Header Popover and Hero Search Box are strictly independent in DOM, IDs, inputs, and submit targets."""
@@ -535,6 +543,175 @@ class TestSearchPageTemplate(unittest.TestCase):
         self.assertEqual(res_logo.getcode(), 200)
         self.assertIn("image/svg+xml", res_logo.headers.get("Content-Type", ""))
 
+    def test_search_page_input_borderless_styling_and_css_resets(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection")
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        search_input = soup.select_one("main#content form[role=\"search\"] input[name=\"s\"]")
+        self.assertIsNotNone(search_input, "Search page input not found")
+        classes = search_input.get("class", [])
+        self.assertIn("umm-search-page-input", classes)
+        self.assertIn("w-full", classes)
+        self.assertIn("py-2.5", classes)
+        self.assertIn("border-0", classes)
+        self.assertIn("border-none", classes)
+        self.assertIn("outline-none", classes)
+        self.assertIn("focus:outline-none", classes)
+        self.assertIn("focus:border-none", classes)
+        self.assertIn("focus:ring-0", classes)
+        self.assertIn("shadow-none", classes)
+        self.assertIn("focus:shadow-none", classes)
+        self.assertIn("border: none !important", search_input.get("style", ""))
 
+        tokens_css = urllib.request.urlopen(
+            f"{BASE_URL}/wp-content/themes/hello-elementor-child/assets/css/umm-tokens.css"
+        ).read().decode("utf-8")
+        widget_css = urllib.request.urlopen(
+            f"{BASE_URL}/wp-content/plugins/umm-library-core/assets/css/search-widget.css"
+        ).read().decode("utf-8")
+
+        for css in [tokens_css, widget_css]:
+            self.assertIn(".umm-search-page-input", css)
+            self.assertIn("main#content input[type=\"text\"]", css)
+            self.assertIn("form[role=\"search\"] input[type=\"text\"]", css)
+            self.assertIn("border: none !important;", css)
+            self.assertIn("outline: none !important;", css)
+            self.assertIn("box-shadow: none !important;", css)
+            self.assertIn(".umm-search-page-input:focus", css)
+            self.assertIn(".umm-search-page-input:focus-visible", css)
+            self.assertIn(".umm-search-page-input:hover", css)
+
+
+
+class TestRound3TesterVerification(unittest.TestCase):
+    """Independent verification of Round 3 requirements: 40% red hero gradient & borderless search page input."""
+
+    @classmethod
+    def setUpClass(cls):
+        res = urllib.request.urlopen(f"{BASE_URL}/")
+        cls.homepage_html = res.read().decode("utf-8")
+        cls.soup = BeautifulSoup(cls.homepage_html, "html.parser")
+
+        cls.tokens_css = urllib.request.urlopen(
+            f"{BASE_URL}/wp-content/themes/hello-elementor-child/assets/css/umm-tokens.css"
+        ).read().decode("utf-8")
+
+        cls.widget_css = urllib.request.urlopen(
+            f"{BASE_URL}/wp-content/plugins/umm-library-core/assets/css/search-widget.css"
+        ).read().decode("utf-8")
+
+    def test_hero_overlay_gradient_40_percent_coverage_and_transparency(self):
+        """Verify hero overlay gradient: solid red 0%-40%, transition 40%-70%, clear transparent at 100%."""
+        expected_gradient = "linear-gradient(90deg, rgb(88, 4, 13) 0%, rgb(88, 4, 13) 40%, rgba(20, 20, 20, 0.4) 70%, rgba(20, 20, 20, 0) 100%)"
+
+        # 1. Homepage rendered overlay
+        overlay = self.soup.select_one(".hero-bg-overlay")
+        self.assertIsNotNone(overlay, "Hero bg overlay element not found on homepage")
+        self.assertIn(expected_gradient, overlay.get("style", ""))
+
+        # 2. Hero background image sibling under overlay
+        parent_div = overlay.parent
+        self.assertIsNotNone(parent_div)
+        hero_img = parent_div.select_one("img")
+        self.assertIsNotNone(hero_img, "Hero background image element not found beside overlay")
+        self.assertIn("perpus-front.jpg", hero_img.get("src", ""))
+
+        # 3. CSS declarations in both stylesheets
+        for css_name, css_content in [("umm-tokens.css", self.tokens_css), ("search-widget.css", self.widget_css)]:
+            self.assertIn(".hero-bg-overlay", css_content, f".hero-bg-overlay missing in {css_name}")
+            self.assertIn(expected_gradient, css_content, f"Expected gradient missing in {css_name}")
+
+        # 4. Color stop specifics
+        self.assertIn("rgb(88, 4, 13) 0%", expected_gradient)
+        self.assertIn("rgb(88, 4, 13) 40%", expected_gradient)
+        self.assertIn("rgba(20, 20, 20, 0.4) 70%", expected_gradient)
+        self.assertIn("rgba(20, 20, 20, 0) 100%", expected_gradient)
+
+    def test_search_page_input_borderless_all_interaction_states(self):
+        """Verify search page input has border/outline/shadow none across default, hover, focus, focus-visible, active states."""
+        required_selectors = [
+            ".umm-search-page-input",
+            "input.umm-search-page-input",
+            "input[name=\"s\"].umm-search-page-input",
+            "main#content input[type=\"text\"]",
+            "main#content input[name=\"s\"]",
+            "main#content form[role=\"search\"] input[type=\"text\"]",
+            "main#content form[role=\"search\"] input[name=\"s\"]",
+            "form[role=\"search\"] input[type=\"text\"]",
+            "form[role=\"search\"] input[name=\"s\"]",
+            "body.search main#content input[type=\"text\"]",
+            "body.search form[role=\"search\"] input[type=\"text\"]",
+            "body main#content input.w-full.py-2\\.5",
+            "main#content input.w-full.py-2\\.5",
+        ]
+
+        # Brief requirement: default, hover, focus, and focus-visible states
+        states = [":focus", ":focus-visible", ":hover"]
+
+        for css_name, css_content in [("umm-tokens.css", self.tokens_css), ("search-widget.css", self.widget_css)]:
+            # Check default state selectors and rules
+            for sel in required_selectors:
+                self.assertIn(sel, css_content, f"Selector {sel} missing in {css_name}")
+
+            # Check all interaction states across selectors
+            for state in states:
+                self.assertIn(f".umm-search-page-input{state}", css_content, f".umm-search-page-input{state} missing in {css_name}")
+                self.assertIn(f"main#content input.w-full.py-2\\.5{state}", css_content, f"main#content input.w-full.py-2\\.5{state} missing in {css_name}")
+                self.assertIn(f"body main#content input.w-full.py-2\\.5{state}", css_content, f"body main#content input.w-full.py-2\\.5{state} missing in {css_name}")
+
+            # Also check active state for primary search page class
+            self.assertIn(".umm-search-page-input:active", css_content, f".umm-search-page-input:active missing in {css_name}")
+            # Check strict reset declarations
+            self.assertIn("border: none !important;", css_content)
+            self.assertIn("border-width: 0 !important;", css_content)
+            self.assertIn("outline: none !important;", css_content)
+            self.assertIn("box-shadow: none !important;", css_content)
+
+    def test_search_page_input_rendered_markup_across_multiple_queries(self):
+        """Verify rendered input element in search.php maintains borderless styling across empty, term, and filtered queries."""
+        test_queries = [
+            f"{BASE_URL}/?s=&post_type=library_collection",
+            f"{BASE_URL}/?s=Metodologi&post_type=library_collection",
+            f"{BASE_URL}/?s=Informatika&post_type=library_collection&collection_type=repository",
+            f"{BASE_URL}/?s=%23%40%24%25&post_type=library_collection",
+        ]
+
+        for query_url in test_queries:
+            res = urllib.request.urlopen(query_url)
+            self.assertEqual(res.getcode(), 200)
+            soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+
+            form = soup.select_one("main#content form[role=\"search\"]")
+            self.assertIsNotNone(form, f"Search form not found for query {query_url}")
+
+            # The container wrapper retains the outer card border
+            wrapper = form.select_one("div.relative.flex.items-center")
+            self.assertIsNotNone(wrapper, f"Search input wrapper not found for {query_url}")
+            wrapper_classes = wrapper.get("class", [])
+            self.assertIn("border", wrapper_classes)
+            self.assertIn("border-slate-200", wrapper_classes)
+
+            # The inner input element is strictly borderless, outline-free, and shadow-free
+            search_input = form.select_one("input[name=\"s\"]")
+            self.assertIsNotNone(search_input, f"Search input not found for {query_url}")
+            classes = search_input.get("class", [])
+            for expected_class in [
+                "umm-search-page-input",
+                "w-full",
+                "py-2.5",
+                "border-0",
+                "border-none",
+                "outline-none",
+                "focus:border-none",
+                "focus:outline-none",
+                "focus:ring-0",
+                "shadow-none",
+                "focus:shadow-none",
+            ]:
+                self.assertIn(expected_class, classes, f"Class {expected_class} missing on search input for {query_url}")
+
+            style = search_input.get("style", "")
+            self.assertIn("border: none !important", style, f"Inline border: none !important missing for {query_url}")
+            self.assertIn("outline: none !important", style, f"Inline outline: none !important missing for {query_url}")
+            self.assertIn("box-shadow: none !important", style, f"Inline box-shadow: none !important missing for {query_url}")
 if __name__ == "__main__":
     unittest.main()

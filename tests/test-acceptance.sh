@@ -256,4 +256,40 @@ print('PASS: logo-umm.svg dan perpus-front.jpg ter-render di homepage dan mengem
 "
 echo "✓ Logo UMM dan background hero image valid."
 
+echo "=== 12. Validasi Hero Overlay Gradient & Search Page Borderless Input ==="
+python3 -c "
+import urllib.request
+from bs4 import BeautifulSoup
+
+# Homepage Hero Gradient
+home_html = urllib.request.urlopen('http://localhost:48823/').read().decode('utf-8')
+soup_home = BeautifulSoup(home_html, 'html.parser')
+overlay = soup_home.select_one('.hero-bg-overlay')
+assert overlay is not None, 'Hero overlay element .hero-bg-overlay not found'
+assert 'rgb(88, 4, 13) 40%' in overlay.get('style', ''), 'Hero overlay does not have 40% red coverage'
+assert 'rgba(20, 20, 20, 0) 100%' in overlay.get('style', ''), 'Hero overlay does not fade to transparent at 100%'
+
+# CSS Tokens Gradient
+tokens_css = urllib.request.urlopen('http://localhost:48823/wp-content/themes/hello-elementor-child/assets/css/umm-tokens.css').read().decode('utf-8')
+assert 'rgb(88, 4, 13) 40%' in tokens_css, 'umm-tokens.css missing 40% red hero gradient'
+assert 'rgba(20, 20, 20, 0) 100%' in tokens_css, 'umm-tokens.css missing transparent end stop'
+
+# Search Page Input Borderless Check
+search_html = urllib.request.urlopen('http://localhost:48823/?s=&post_type=library_collection').read().decode('utf-8')
+soup_search = BeautifulSoup(search_html, 'html.parser')
+s_input = soup_search.select_one('main#content form[role=\"search\"] input[name=\"s\"]')
+assert s_input is not None, 'Search page input not found'
+classes = s_input.get('class', [])
+assert 'umm-search-page-input' in classes, 'Missing umm-search-page-input class'
+assert 'border-none' in classes or 'border-0' in classes, 'Missing border-none/border-0 class'
+assert 'border: none !important' in s_input.get('style', ''), 'Missing border: none !important inline style'
+
+# High specificity resets in tokens & widget css
+assert 'main#content input[type=\"text\"]' in tokens_css, 'Missing main#content reset in umm-tokens.css'
+assert 'form[role=\"search\"] input[type=\"text\"]' in tokens_css, 'Missing form reset in umm-tokens.css'
+
+print('PASS: Hero overlay gradient (40% red) dan search page input borderless verified.')
+"
+echo "✓ Hero overlay gradient dan search page input borderless valid."
+
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="
