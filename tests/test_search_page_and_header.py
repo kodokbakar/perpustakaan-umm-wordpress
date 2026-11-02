@@ -789,6 +789,26 @@ class TestRound4FooterRevisions(unittest.TestCase):
             self.assertIn("noreferrer", rel_tokens, f"rel noreferrer missing on maps link on {path}")
             self.assertIn("Lihat di Google Maps", maps_link.get_text(), f"Maps button text missing on {path}")
 
+    def test_footer_google_maps_iframe_embed(self):
+        """Verify footer renders Google Maps embed iframe with the exact src URL and styling."""
+        expected_src = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3951.7547493208476!2d112.5970919!3d-7.920666199999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7881f52488b62f%3A0x8497ab01269f607b!2sPerpustakaan%20Pusat%20UMM!5e0!3m2!1sid!2sid!4v1793623818597!5m2!1sid!2sid"
+        for path in ["/", "/?s=&post_type=library_collection"]:
+            footer = self.get_footer(path)
+            iframe = footer.find("iframe")
+            self.assertIsNotNone(iframe, f"Google Maps iframe missing on {path}")
+            self.assertEqual(iframe.get("src"), expected_src, f"Iframe src mismatch on {path}")
+            self.assertEqual(iframe.get("width"), "100%", f"Iframe width mismatch on {path}")
+            self.assertEqual(iframe.get("height"), "120", f"Iframe height mismatch on {path}")
+            self.assertEqual(iframe.get("loading"), "lazy", f"Iframe loading attribute mismatch on {path}")
+            self.assertEqual(iframe.get("referrerpolicy"), "strict-origin-when-cross-origin", f"Iframe referrerpolicy mismatch on {path}")
+            self.assertEqual(iframe.get("title"), "Peta Lokasi Perpustakaan Pusat UMM", f"Iframe title mismatch on {path}")
+            classes = iframe.get("class", [])
+            if isinstance(classes, str):
+                classes = classes.split()
+            self.assertIn("w-full", classes, f"w-full missing in iframe classes on {path}")
+            self.assertIn("rounded", classes, f"rounded missing in iframe classes on {path}")
+            self.assertIn("border-0", classes, f"border-0 missing in iframe classes on {path}")
+
 
 class TestRound4TesterFooterVerification(unittest.TestCase):
     """Independent tester verification of Round 4 footer revisions across views and code."""
@@ -891,6 +911,23 @@ class TestRound4TesterFooterVerification(unittest.TestCase):
             self.assertIn("noopener", rel)
             self.assertIn("noreferrer", rel)
 
+
+    def test_independent_footer_google_maps_iframe_embed(self):
+        """Verify Google Maps embed iframe attributes, src, and title across views."""
+        expected_src = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3951.7547493208476!2d112.5970919!3d-7.920666199999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7881f52488b62f%3A0x8497ab01269f607b!2sPerpustakaan%20Pusat%20UMM!5e0!3m2!1sid!2sid!4v1793623818597!5m2!1sid!2sid"
+        test_paths = ["/", "/?s=&post_type=library_collection", "/?s=sains&post_type=library_collection"]
+        for path in test_paths:
+            soup = self.fetch_soup(path)
+            footer = soup.find("footer", {"data-purpose": "site-footer"})
+            self.assertIsNotNone(footer, f"Footer missing on {path}")
+            iframe = footer.find("iframe")
+            self.assertIsNotNone(iframe, f"Iframe missing in footer on {path}")
+            self.assertEqual(iframe.get("src"), expected_src)
+            self.assertEqual(iframe.get("width"), "100%")
+            self.assertEqual(iframe.get("height"), "120")
+            self.assertEqual(iframe.get("loading"), "lazy")
+            self.assertEqual(iframe.get("referrerpolicy"), "strict-origin-when-cross-origin")
+            self.assertEqual(iframe.get("title"), "Peta Lokasi Perpustakaan Pusat UMM")
     def test_independent_footer_php_template_security_and_escaping(self):
         """Verify footer.php template uses WordPress esc_url and esc_attr_e for logo asset."""
         footer_template_path = os.path.join(WORKTREE_DIR, "wp-content", "themes", "hello-elementor-child", "footer.php")
@@ -902,8 +939,136 @@ class TestRound4TesterFooterVerification(unittest.TestCase):
         self.assertIn("esc_attr_e('Logo Perpustakaan Universitas Muhammadiyah Malang', 'hello-elementor-child')", content)
         self.assertIn("https://wa.me/6282143777735", content)
         self.assertIn("https://share.google/SJ0TMT4hWGZQZVL6m", content)
+        self.assertIn("esc_attr_e('Peta Lokasi Perpustakaan Pusat UMM', 'hello-elementor-child')", content)
+        self.assertIn("https://www.google.com/maps/embed?pb=", content)
         self.assertNotIn("fa-sun", content)
         self.assertNotIn("464318", content)
+
+
+class TestRound5TesterFooterMapsEmbedVerification(unittest.TestCase):
+    """Independent tester verification of Round 5 Google Maps embed iframe requirements."""
+
+    EXPECTED_EMBED_URL = (
+        "https://www.google.com/maps/embed?pb="
+        "!1m18!1m12!1m3!1d3951.7547493208476!2d112.5970919!3d-7.920666199999999"
+        "!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7881f52488b62f"
+        "%3A0x8497ab01269f607b!2sPerpustakaan%20Pusat%20UMM!5e0!3m2!1sid!2sid"
+        "!4v1793623818597!5m2!1sid!2sid"
+    )
+    EXPECTED_MAPS_LINK = "https://share.google/SJ0TMT4hWGZQZVL6m"
+    TEST_PATHS = ["/", "/?s=&post_type=library_collection", "/?s=metodologi&post_type=library_collection"]
+
+    def fetch_soup(self, path):
+        url = f"{BASE_URL}{path}"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Tester-Round5-Verification)"})
+        res = urllib.request.urlopen(req, timeout=10)
+        self.assertEqual(res.getcode(), 200, f"Failed to fetch {url}")
+        return BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+
+    def test_maps_iframe_present_with_exact_embed_url(self):
+        """Criterion 1: Google Maps iframe exists with exact Perpustakaan Pusat UMM embed URL across views."""
+        for path in self.TEST_PATHS:
+            soup = self.fetch_soup(path)
+            footer = soup.find("footer", {"data-purpose": "site-footer"})
+            self.assertIsNotNone(footer, f"Footer missing on {path}")
+            iframe = footer.find("iframe")
+            self.assertIsNotNone(iframe, f"Iframe missing on {path}")
+            self.assertEqual(iframe.get("src"), self.EXPECTED_EMBED_URL, f"Iframe src mismatch on {path}")
+
+    def test_maps_iframe_attributes_and_security(self):
+        """Criterion 2: Iframe contains lazy loading, strict-origin referrerpolicy, border:0, and title."""
+        for path in self.TEST_PATHS:
+            soup = self.fetch_soup(path)
+            footer = soup.find("footer", {"data-purpose": "site-footer"})
+            iframe = footer.find("iframe")
+            self.assertIsNotNone(iframe, f"Iframe missing on {path}")
+
+            self.assertEqual(iframe.get("loading"), "lazy", f"loading!=lazy on {path}")
+            self.assertEqual(
+                iframe.get("referrerpolicy"),
+                "strict-origin-when-cross-origin",
+                f"referrerpolicy mismatch on {path}",
+            )
+            style = iframe.get("style", "").replace(" ", "").rstrip(";")
+            self.assertIn("border:0", style, f"style border:0 missing on {path}")
+            self.assertTrue(iframe.has_attr("allowfullscreen"), f"allowfullscreen missing on {path}")
+            self.assertEqual(
+                iframe.get("title"),
+                "Peta Lokasi Perpustakaan Pusat UMM",
+                f"title mismatch on {path}",
+            )
+
+    def test_maps_iframe_responsive_sizing(self):
+        """Criterion 2: Iframe width, height, and responsive classes (w-full, h-28, sm:h-32, rounded, border-0)."""
+        for path in self.TEST_PATHS:
+            soup = self.fetch_soup(path)
+            footer = soup.find("footer", {"data-purpose": "site-footer"})
+            iframe = footer.find("iframe")
+            self.assertIsNotNone(iframe, f"Iframe missing on {path}")
+
+            self.assertEqual(iframe.get("width"), "100%", f"width!=100% on {path}")
+            self.assertEqual(iframe.get("height"), "120", f"height!=120 on {path}")
+
+            classes = iframe.get("class", [])
+            if isinstance(classes, str):
+                classes = classes.split()
+            self.assertIn("w-full", classes, f"w-full class missing on {path}")
+            self.assertIn("h-28", classes, f"h-28 class missing on {path}")
+            self.assertIn("sm:h-32", classes, f"sm:h-32 class missing on {path}")
+            self.assertIn("rounded", classes, f"rounded class missing on {path}")
+            self.assertIn("border-0", classes, f"border-0 class missing on {path}")
+
+    def test_maps_link_button_underneath_iframe(self):
+        """Criterion 3: 'Lihat di Google Maps' link button points to share link and is placed underneath iframe."""
+        for path in self.TEST_PATHS:
+            soup = self.fetch_soup(path)
+            footer = soup.find("footer", {"data-purpose": "site-footer"})
+            iframe = footer.find("iframe")
+            self.assertIsNotNone(iframe, f"Iframe missing on {path}")
+
+            container = iframe.parent
+            self.assertIsNotNone(container, f"Iframe container missing on {path}")
+
+            link = container.find("a", href=self.EXPECTED_MAPS_LINK)
+            self.assertIsNotNone(link, f"Google Maps link button missing in container on {path}")
+            self.assertIn("Lihat di Google Maps", link.get_text(), f"Link text mismatch on {path}")
+            self.assertEqual(link.get("target"), "_blank", f"target!=_blank on {path}")
+
+            rel = link.get("rel", [])
+            if isinstance(rel, str):
+                rel = rel.split()
+            self.assertIn("noopener", rel, f"noopener missing on {path}")
+            self.assertIn("noreferrer", rel, f"noreferrer missing on {path}")
+
+            link_classes = link.get("class", [])
+            if isinstance(link_classes, str):
+                link_classes = link_classes.split()
+            self.assertIn("mt-2", link_classes, f"mt-2 class missing on button under iframe on {path}")
+
+    def test_maps_old_placeholder_removed(self):
+        """Ensure previous map placeholder icon and styling are absent from map container."""
+        for path in self.TEST_PATHS:
+            soup = self.fetch_soup(path)
+            footer = soup.find("footer", {"data-purpose": "site-footer"})
+            self.assertIsNotNone(footer, f"Footer missing on {path}")
+            iframe = footer.find("iframe")
+            self.assertIsNotNone(iframe, f"Iframe missing on {path}")
+
+            map_box = iframe.parent
+            self.assertEqual(len(map_box.find_all("i")), 0, f"Found unexpected icon inside map container on {path}")
+            self.assertNotIn("e5e3df", str(map_box), f"Found legacy placeholder color in map box on {path}")
+            self.assertNotIn("radial-gradient", str(map_box), f"Found legacy radial gradient in map box on {path}")
+
+    def test_footer_php_template_security_and_escaping(self):
+        """Verify footer.php template escapes iframe title with esc_attr_e and contains exact embed URL."""
+        footer_template_path = os.path.join(WORKTREE_DIR, "wp-content", "themes", "hello-elementor-child", "footer.php")
+        self.assertTrue(os.path.exists(footer_template_path), f"footer.php not found at {footer_template_path}")
+        with open(footer_template_path, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        self.assertIn("esc_attr_e('Peta Lokasi Perpustakaan Pusat UMM', 'hello-elementor-child')", content)
+        self.assertIn(self.EXPECTED_EMBED_URL, content)
+        self.assertIn(self.EXPECTED_MAPS_LINK, content)
 
 if __name__ == "__main__":
     unittest.main()

@@ -321,14 +321,36 @@ for path in ['/', '/?s=&post_type=library_collection']:
     assert wa_link is not None, f'WhatsApp link missing on {path}'
     assert '+62 821 4377 7735' in wa_link.get_text(), f'WhatsApp phone text missing on {path}'
 
-    # 4. Google Maps link
+    # 4. Google Maps embed iframe & link
+    iframe = footer.find('iframe')
+    assert iframe is not None, f'Google Maps iframe missing on {path}'
+    expected_embed_url = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3951.7547493208476!2d112.5970919!3d-7.920666199999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7881f52488b62f%3A0x8497ab01269f607b!2sPerpustakaan%20Pusat%20UMM!5e0!3m2!1sid!2sid!4v1793623818597!5m2!1sid!2sid'
+    assert iframe.get('src') == expected_embed_url, f'Google Maps embed src mismatch on {path}: {iframe.get(\"src\")}'
+    assert iframe.get('width') == '100%', f'Google Maps iframe width mismatch on {path}'
+    assert iframe.get('height') == '120', f'Google Maps iframe height mismatch on {path}'
+    classes = iframe.get('class', [])
+    if isinstance(classes, str):
+        classes = classes.split()
+    assert 'w-full' in classes, f'w-full missing in iframe classes on {path}'
+    assert 'h-28' in classes, f'h-28 missing in iframe classes on {path}'
+    assert 'sm:h-32' in classes, f'sm:h-32 missing in iframe classes on {path}'
+    assert 'rounded' in classes, f'rounded missing in iframe classes on {path}'
+    assert 'border-0' in classes, f'border-0 missing in iframe classes on {path}'
+    assert 'border:0' in iframe.get('style', '').replace(' ', ''), f'style border:0 missing on iframe on {path}'
+    assert iframe.has_attr('allowfullscreen'), f'allowfullscreen attribute missing on iframe on {path}'
+    assert iframe.get('loading') == 'lazy', f'lazy loading missing on iframe on {path}'
+    assert iframe.get('referrerpolicy') == 'strict-origin-when-cross-origin', f'referrerpolicy missing on {path}'
+    assert iframe.get('title') == 'Peta Lokasi Perpustakaan Pusat UMM', f'iframe title mismatch on {path}'
+    assert iframe.parent.find('i') is None, f'unexpected icon in map box on {path}'
+    assert 'e5e3df' not in str(footer), f'legacy map placeholder styles found on {path}'
+
     maps_link = footer.find('a', href='https://share.google/SJ0TMT4hWGZQZVL6m')
     assert maps_link is not None, f'Google Maps link missing on {path}'
     assert maps_link.get('target') == '_blank', f'target=_blank missing on maps link on {path}'
     assert 'noopener' in maps_link.get('rel', []), f'noopener missing on maps link on {path}'
     assert 'noreferrer' in maps_link.get('rel', []), f'noreferrer missing on maps link on {path}'
 
-print('PASS: Footer revisions verified (Logo UMM SVG, Jam Layanan, WhatsApp contact, Google Maps link).')
+print('PASS: Footer revisions verified (Logo UMM SVG, Jam Layanan, WhatsApp contact, Google Maps embed & link).')
 "
 echo "✓ Footer revisions valid."
 
