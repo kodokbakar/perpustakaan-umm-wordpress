@@ -19,9 +19,7 @@ if (!defined('ABSPATH')) {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         <!-- Brand Logo & Identity -->
         <a class="flex items-center space-x-3 group" href="<?php echo esc_url(home_url('/')); ?>" title="UMM Library Home">
-            <div class="w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-full bg-brand-lightRed text-brand-red">
-                <i class="fa-solid fa-sun text-2xl group-hover:rotate-45 transition-transform duration-500"></i>
-            </div>
+            <img class="w-11 h-11 flex-shrink-0 object-contain" src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/images/logo-umm.svg'); ?>" alt="<?php esc_attr_e('Logo Perpustakaan Universitas Muhammadiyah Malang', 'hello-elementor-child'); ?>" width="44" height="44">
             <div class="flex flex-col">
                 <span class="text-xl font-black tracking-tight text-brand-red uppercase leading-none">PERPUSTAKAAN</span>
                 <span class="text-[10px] font-bold tracking-wider text-slate-700 uppercase mt-1">UNIVERSITAS MUHAMMADIYAH MALANG</span>

@@ -43,10 +43,11 @@ class UMM_Search_Hero_Widget extends \Elementor\Widget_Base {
             'default' => __('Supporting Learning, Research and Innovation', 'umm-library-core'),
         ]);
 
+        $default_bg = get_stylesheet_directory_uri() . '/assets/images/perpus-front.jpg';
         $this->add_control('bg_image_url', [
             'label'   => __('URL Gambar Latar Belakang', 'umm-library-core'),
             'type'    => \Elementor\Controls_Manager::TEXT,
-            'default' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuBbDPyPSW6eGVq8y33RsDEKZCol9e79VI0Lie6RWn53cOonYyhM89bfaYXNfGmBKe98yywcuv3fF7HoJKOYpXW7MBeJa0XfEUIrCEySn2uUV0c8SFnNtgjAlw6vNx5oIYl5mSpEfkd5Vge8BFt95krhhzKnkfAm2yGj-iZnG5Qo99I8CWIgQ5XjQbbpdnIgGf70GhQYKNp_-vDYnafqv3vdSm0JYjs5jFazD-Y2OlEYdPcoMZzVp40eq8lwhuleh81TqGk',
+            'default' => $default_bg,
         ]);
 
         $this->add_control('placeholder_text', [
@@ -69,7 +70,8 @@ class UMM_Search_Hero_Widget extends \Elementor\Widget_Base {
         $settings = $this->get_settings_for_display();
         $hero_title = !empty($settings['hero_title']) ? $settings['hero_title'] : "Perpustakaan<br>Universitas Muhammadiyah Malang";
         $hero_subtitle = !empty($settings['hero_subtitle']) ? $settings['hero_subtitle'] : __('Supporting Learning, Research and Innovation', 'umm-library-core');
-        $bg_image_url = !empty($settings['bg_image_url']) ? $settings['bg_image_url'] : 'https://lh3.googleusercontent.com/aida-public/AB6AXuBbDPyPSW6eGVq8y33RsDEKZCol9e79VI0Lie6RWn53cOonYyhM89bfaYXNfGmBKe98yywcuv3fF7HoJKOYpXW7MBeJa0XfEUIrCEySn2uUV0c8SFnNtgjAlw6vNx5oIYl5mSpEfkd5Vge8BFt95krhhzKnkfAm2yGj-iZnG5Qo99I8CWIgQ5XjQbbpdnIgGf70GhQYKNp_-vDYnafqv3vdSm0JYjs5jFazD-Y2OlEYdPcoMZzVp40eq8lwhuleh81TqGk';
+        $default_bg = get_stylesheet_directory_uri() . '/assets/images/perpus-front.jpg';
+        $bg_image_url = (!empty($settings['bg_image_url']) && strpos($settings['bg_image_url'], 'googleusercontent.com') === false) ? $settings['bg_image_url'] : $default_bg;
         $placeholder = !empty($settings['placeholder_text']) ? $settings['placeholder_text'] : __('Cari buku, e-book, jurnal, repository, tesis, dan lainnya...', 'umm-library-core');
         $popular_kw_raw = !empty($settings['popular_keywords']) ? $settings['popular_keywords'] : 'Manajemen, Teknologi, Pendidikan, Kesehatan, Hukum';
         $keywords = array_filter(array_map('trim', explode(',', $popular_kw_raw)));

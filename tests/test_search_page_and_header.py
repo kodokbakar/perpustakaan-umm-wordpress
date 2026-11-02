@@ -100,6 +100,16 @@ class TestHeaderSearchPopover(unittest.TestCase):
         self.assertIn("header-rec-item", self.js)
         self.assertIn("header-see-all-btn", self.js)
 
+    def test_header_brand_logo_renders_svg(self):
+        brand_a = self.soup.find("a", {"title": "UMM Library Home"})
+        self.assertIsNotNone(brand_a, "Brand link not found")
+        logo_img = brand_a.find("img")
+        self.assertIsNotNone(logo_img, "Brand logo img tag not found")
+        self.assertIn("logo-umm.svg", logo_img.get("src", ""))
+        self.assertTrue(bool(logo_img.get("alt", "").strip()), "Logo alt attribute must not be empty")
+        res = urllib.request.urlopen(logo_img["src"])
+        self.assertEqual(res.getcode(), 200)
+        self.assertIn("image/svg+xml", res.headers.get("Content-Type", ""))
 
 class TestHeroSearchHomepageIntegration(unittest.TestCase):
     """Validation of Hero Search bar functionality and redirection contract."""
@@ -127,6 +137,16 @@ class TestHeroSearchHomepageIntegration(unittest.TestCase):
         hero_results = hero_box.select_one(".umm-search-results")
         self.assertIsNotNone(hero_results, "Hero search results container not found")
 
+    def test_hero_background_image_renders_jpg(self):
+        hero_section = self.soup.find("section", {"data-purpose": "hero-search"})
+        self.assertIsNotNone(hero_section, "Hero search section not found")
+        hero_img = hero_section.find("img")
+        self.assertIsNotNone(hero_img, "Hero background img tag not found")
+        self.assertIn("perpus-front.jpg", hero_img.get("src", ""))
+        self.assertTrue(bool(hero_img.get("alt", "").strip()), "Hero img alt attribute must not be empty")
+        res = urllib.request.urlopen(hero_img["src"])
+        self.assertEqual(res.getcode(), 200)
+        self.assertIn("image/jpeg", res.headers.get("Content-Type", ""))
     def test_hero_search_enter_and_submit_redirect_contract(self):
         self.assertIn("redirectToFullSearch", self.js)
         self.assertIn("umm-view-all-link", self.js)
@@ -502,6 +522,18 @@ class TestSearchPageTemplate(unittest.TestCase):
         empty_state = soup.select_one(".search-empty-state")
         self.assertIsNotNone(empty_state)
         self.assertIn("Tidak ada koleksi yang ditemukan", empty_state.get_text())
+
+    def test_search_page_header_brand_logo_renders_svg(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/?s=&post_type=library_collection")
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        brand_a = soup.find("a", {"title": "UMM Library Home"})
+        self.assertIsNotNone(brand_a, "Brand link not found on search page")
+        logo_img = brand_a.find("img")
+        self.assertIsNotNone(logo_img, "Brand logo img tag not found on search page")
+        self.assertIn("logo-umm.svg", logo_img.get("src", ""))
+        res_logo = urllib.request.urlopen(logo_img["src"])
+        self.assertEqual(res_logo.getcode(), 200)
+        self.assertIn("image/svg+xml", res_logo.headers.get("Content-Type", ""))
 
 
 if __name__ == "__main__":
