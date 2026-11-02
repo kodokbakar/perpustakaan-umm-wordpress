@@ -233,18 +233,24 @@ assert header_a is not None, 'Brand anchor not found'
 logo_img = header_a.find('img')
 assert logo_img is not None, 'Header logo img not found'
 assert 'logo-umm.svg' in logo_img['src'], 'logo-umm.svg not in header logo src'
-assert urllib.request.urlopen(logo_img['src']).getcode() == 200, 'Header logo URL did not return 200'
-
+logo_res = urllib.request.urlopen(logo_img['src'])
+assert logo_res.getcode() == 200, 'Header logo URL did not return 200'
+assert 'image/svg+xml' in logo_res.headers.get('Content-Type', ''), 'Header logo Content-Type is not image/svg+xml'
 hero_section = soup.find('section', {'data-purpose': 'hero-search'})
 assert hero_section is not None, 'Hero section not found'
 hero_img = hero_section.find('img')
 assert hero_img is not None, 'Hero img not found'
 assert 'perpus-front.jpg' in hero_img['src'], 'perpus-front.jpg not in hero background src'
-assert urllib.request.urlopen(hero_img['src']).getcode() == 200, 'Hero background URL did not return 200'
-
+hero_res = urllib.request.urlopen(hero_img['src'])
+assert hero_res.getcode() == 200, 'Hero background URL did not return 200'
+assert 'image/jpeg' in hero_res.headers.get('Content-Type', ''), 'Hero background Content-Type is not image/jpeg'
 # Root asset URLs
-assert urllib.request.urlopen('http://localhost:48823/assets/logo-umm.svg').getcode() == 200
-assert urllib.request.urlopen('http://localhost:48823/assets/perpus-front.jpg').getcode() == 200
+root_logo_res = urllib.request.urlopen('http://localhost:48823/assets/logo-umm.svg')
+assert root_logo_res.getcode() == 200
+assert 'image/svg+xml' in root_logo_res.headers.get('Content-Type', '')
+root_hero_res = urllib.request.urlopen('http://localhost:48823/assets/perpus-front.jpg')
+assert root_hero_res.getcode() == 200
+assert 'image/jpeg' in root_hero_res.headers.get('Content-Type', '')
 
 print('PASS: logo-umm.svg dan perpus-front.jpg ter-render di homepage dan mengembalikan HTTP 200.')
 "

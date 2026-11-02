@@ -250,6 +250,7 @@ class TestAssetAccessibility(unittest.TestCase):
         url = f"{BASE_URL}/wp-content/themes/hello-elementor-child/assets/images/logo-umm.svg"
         res = urllib.request.urlopen(url)
         self.assertEqual(res.getcode(), 200)
+        self.assertIn("image/svg+xml", res.headers.get("Content-Type", ""))
         content = res.read()
         self.assertTrue(len(content) > 0)
         self.assertIn(b"<svg", content)
@@ -258,6 +259,7 @@ class TestAssetAccessibility(unittest.TestCase):
         url = f"{BASE_URL}/wp-content/themes/hello-elementor-child/assets/images/perpus-front.jpg"
         res = urllib.request.urlopen(url)
         self.assertEqual(res.getcode(), 200)
+        self.assertIn("image/jpeg", res.headers.get("Content-Type", ""))
         content = res.read()
         self.assertTrue(len(content) > 0)
 
@@ -265,6 +267,7 @@ class TestAssetAccessibility(unittest.TestCase):
         url = f"{BASE_URL}/assets/logo-umm.svg"
         res = urllib.request.urlopen(url)
         self.assertEqual(res.getcode(), 200)
+        self.assertIn("image/svg+xml", res.headers.get("Content-Type", ""))
         content = res.read()
         self.assertTrue(len(content) > 0)
         self.assertIn(b"<svg", content)
@@ -273,9 +276,9 @@ class TestAssetAccessibility(unittest.TestCase):
         url = f"{BASE_URL}/assets/perpus-front.jpg"
         res = urllib.request.urlopen(url)
         self.assertEqual(res.getcode(), 200)
+        self.assertIn("image/jpeg", res.headers.get("Content-Type", ""))
         content = res.read()
         self.assertTrue(len(content) > 0)
-
 
 class TestSearchQueryMatching(unittest.TestCase):
     """Search query matching accuracy and normalization."""
