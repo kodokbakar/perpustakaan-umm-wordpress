@@ -713,5 +713,81 @@ class TestRound3TesterVerification(unittest.TestCase):
             self.assertIn("border: none !important", style, f"Inline border: none !important missing for {query_url}")
             self.assertIn("outline: none !important", style, f"Inline outline: none !important missing for {query_url}")
             self.assertIn("box-shadow: none !important", style, f"Inline box-shadow: none !important missing for {query_url}")
+
+class TestRound4FooterRevisions(unittest.TestCase):
+    """Verification of Round 4 requirements: footer logo, operational hours, WhatsApp contact, Google Maps link."""
+
+    def get_footer(self, path="/"):
+        url = f"{BASE_URL}{path}"
+        res = urllib.request.urlopen(url)
+        self.assertEqual(res.getcode(), 200)
+        soup = BeautifulSoup(res.read().decode("utf-8"), "html.parser")
+        footer = soup.find("footer", {"data-purpose": "site-footer"})
+        self.assertIsNotNone(footer, f"Footer missing on {url}")
+        return footer
+
+    def test_footer_logo_svg_rendered_and_accessible(self):
+        """Verify footer renders logo-umm.svg on both homepage and search page, and sun icon is removed."""
+        for path in ["/", "/?s=&post_type=library_collection", "/?s=test&post_type=library_collection"]:
+            footer = self.get_footer(path)
+            logo_img = footer.find("img")
+            self.assertIsNotNone(logo_img, f"Footer logo img missing on {path}")
+            self.assertIn("logo-umm.svg", logo_img["src"], f"logo-umm.svg not in footer img src on {path}")
+
+            # Verify asset is accessible via HTTP 200 and is SVG
+            logo_url = logo_img["src"]
+            if logo_url.startswith("/"):
+                logo_url = f"{BASE_URL}{logo_url}"
+            res = urllib.request.urlopen(logo_url)
+            self.assertEqual(res.getcode(), 200)
+            self.assertIn("image/svg+xml", res.headers.get("Content-Type", ""))
+
+            # Sun icon must be removed
+            sun_icon = footer.find("i", class_=lambda c: c and "fa-sun" in c)
+            self.assertIsNone(sun_icon, f"fa-sun icon still present in footer on {path}")
+
+    def test_footer_operational_hours(self):
+        """Verify footer displays updated operational hours: Senin-Jumat, Sabtu, Minggu & Hari Libur Nasional."""
+        for path in ["/", "/?s=&post_type=library_collection"]:
+            footer = self.get_footer(path)
+            text = footer.get_text()
+
+            self.assertIn("08.00 – 18.00", text, f"Senin-Jumat hours missing on {path}")
+            self.assertIn("08.00 – 12.00", text, f"Sabtu hours missing on {path}")
+            self.assertIn("Minggu & Hari Libur Nasional", text, f"Minggu label missing on {path}")
+            self.assertIn("Tutup", text, f"Tutup status missing on {path}")
+
+            # Old hours should not be present
+            self.assertNotIn("07.30 - 21.00", text, f"Old hours 07.30 - 21.00 still in footer on {path}")
+            self.assertNotIn("08.00 - 15.00", text, f"Old hours 08.00 - 15.00 still in footer on {path}")
+
+    def test_footer_whatsapp_contact(self):
+        """Verify footer renders WhatsApp link with +62 821 4377 7735 and fa-whatsapp icon."""
+        for path in ["/", "/?s=&post_type=library_collection"]:
+            footer = self.get_footer(path)
+            wa_link = footer.find("a", href="https://wa.me/6282143777735")
+            self.assertIsNotNone(wa_link, f"WhatsApp link missing on {path}")
+            self.assertIn("+62 821 4377 7735", wa_link.get_text(), f"WhatsApp number missing in link text on {path}")
+
+            wa_icon = footer.find("i", class_=lambda c: c and "fa-whatsapp" in c)
+            self.assertIsNotNone(wa_icon, f"fa-whatsapp icon missing on {path}")
+
+            # Old phone number should not be present
+            self.assertNotIn("464318", footer.get_text(), f"Old phone number still present on {path}")
+
+    def test_footer_google_maps_link(self):
+        """Verify footer Google Maps button points to https://share.google/SJ0TMT4hWGZQZVL6m."""
+        for path in ["/", "/?s=&post_type=library_collection"]:
+            footer = self.get_footer(path)
+            maps_link = footer.find("a", href="https://share.google/SJ0TMT4hWGZQZVL6m")
+            self.assertIsNotNone(maps_link, f"Google Maps link missing on {path}")
+            self.assertEqual(maps_link.get("target"), "_blank", f"target=_blank missing on maps link on {path}")
+            rel_tokens = maps_link.get("rel", [])
+            if isinstance(rel_tokens, str):
+                rel_tokens = rel_tokens.split()
+            self.assertIn("noopener", rel_tokens, f"rel noopener missing on maps link on {path}")
+            self.assertIn("noreferrer", rel_tokens, f"rel noreferrer missing on maps link on {path}")
+            self.assertIn("Lihat di Google Maps", maps_link.get_text(), f"Maps button text missing on {path}")
+
 if __name__ == "__main__":
     unittest.main()

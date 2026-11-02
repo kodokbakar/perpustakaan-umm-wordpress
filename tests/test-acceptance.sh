@@ -292,4 +292,44 @@ print('PASS: Hero overlay gradient (40% red) dan search page input borderless ve
 "
 echo "✓ Hero overlay gradient dan search page input borderless valid."
 
+echo "=== 13. Validasi Footer Revisions (Logo, Jam Layanan, WhatsApp, Maps) ==="
+python3 -c "
+import urllib.request
+from bs4 import BeautifulSoup
+
+for path in ['/', '/?s=&post_type=library_collection']:
+    html = urllib.request.urlopen(f'http://localhost:48823{path}').read().decode('utf-8')
+    soup = BeautifulSoup(html, 'html.parser')
+    footer = soup.find('footer', {'data-purpose': 'site-footer'})
+    assert footer is not None, f'Footer missing on {path}'
+
+    # 1. Logo UMM svg in footer
+    logo_img = footer.find('img')
+    assert logo_img is not None, f'Footer logo img missing on {path}'
+    assert 'logo-umm.svg' in logo_img['src'], f'logo-umm.svg missing in footer src on {path}'
+    assert not footer.find('i', class_=lambda c: c and 'fa-sun' in c), f'fa-sun still in footer on {path}'
+
+    # 2. Jam Layanan
+    text = footer.get_text()
+    assert '08.00 – 18.00' in text, f'Senin-Jumat hours missing on {path}'
+    assert '08.00 – 12.00' in text, f'Sabtu hours missing on {path}'
+    assert 'Minggu & Hari Libur Nasional' in text, f'Minggu label missing on {path}'
+    assert 'Tutup' in text, f'Tutup missing on {path}'
+
+    # 3. WhatsApp contact
+    wa_link = footer.find('a', href='https://wa.me/6282143777735')
+    assert wa_link is not None, f'WhatsApp link missing on {path}'
+    assert '+62 821 4377 7735' in wa_link.get_text(), f'WhatsApp phone text missing on {path}'
+
+    # 4. Google Maps link
+    maps_link = footer.find('a', href='https://share.google/SJ0TMT4hWGZQZVL6m')
+    assert maps_link is not None, f'Google Maps link missing on {path}'
+    assert maps_link.get('target') == '_blank', f'target=_blank missing on maps link on {path}'
+    assert 'noopener' in maps_link.get('rel', []), f'noopener missing on maps link on {path}'
+    assert 'noreferrer' in maps_link.get('rel', []), f'noreferrer missing on maps link on {path}'
+
+print('PASS: Footer revisions verified (Logo UMM SVG, Jam Layanan, WhatsApp contact, Google Maps link).')
+"
+echo "✓ Footer revisions valid."
+
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="
