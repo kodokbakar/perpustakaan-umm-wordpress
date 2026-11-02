@@ -11,6 +11,7 @@ import unittest
 import urllib.parse
 import urllib.request
 import urllib.error
+from bs4 import BeautifulSoup
 
 BASE_URL = os.environ.get("WP_URL", "http://localhost:48823")
 
@@ -245,6 +246,36 @@ class TestAssetAccessibility(unittest.TestCase):
         content = res.read().decode("utf-8")
         self.assertIn("Theme Name: Hello Elementor Child", content)
 
+    def test_theme_asset_logo_umm_svg(self):
+        url = f"{BASE_URL}/wp-content/themes/hello-elementor-child/assets/images/logo-umm.svg"
+        res = urllib.request.urlopen(url)
+        self.assertEqual(res.getcode(), 200)
+        content = res.read()
+        self.assertTrue(len(content) > 0)
+        self.assertIn(b"<svg", content)
+
+    def test_theme_asset_perpus_front_jpg(self):
+        url = f"{BASE_URL}/wp-content/themes/hello-elementor-child/assets/images/perpus-front.jpg"
+        res = urllib.request.urlopen(url)
+        self.assertEqual(res.getcode(), 200)
+        content = res.read()
+        self.assertTrue(len(content) > 0)
+
+    def test_root_asset_logo_umm_svg(self):
+        url = f"{BASE_URL}/assets/logo-umm.svg"
+        res = urllib.request.urlopen(url)
+        self.assertEqual(res.getcode(), 200)
+        content = res.read()
+        self.assertTrue(len(content) > 0)
+        self.assertIn(b"<svg", content)
+
+    def test_root_asset_perpus_front_jpg(self):
+        url = f"{BASE_URL}/assets/perpus-front.jpg"
+        res = urllib.request.urlopen(url)
+        self.assertEqual(res.getcode(), 200)
+        content = res.read()
+        self.assertTrue(len(content) > 0)
+
 
 class TestSearchQueryMatching(unittest.TestCase):
     """Search query matching accuracy and normalization."""
@@ -357,6 +388,22 @@ class TestMethodBElementorHomepage(unittest.TestCase):
         self.assertIn("Pencarian populer:", self.html)
         for kw in ["Manajemen", "Teknologi", "Pendidikan", "Kesehatan", "Hukum"]:
             self.assertIn(kw, self.html, f"Missing popular keyword: {kw}")
+
+    def test_header_brand_logo_svg(self):
+        soup = BeautifulSoup(self.html, "html.parser")
+        brand_a = soup.find("a", {"title": "UMM Library Home"})
+        self.assertIsNotNone(brand_a, "Brand link not found")
+        logo_img = brand_a.find("img")
+        self.assertIsNotNone(logo_img, "Brand logo img tag not found")
+        self.assertIn("logo-umm.svg", logo_img.get("src", ""))
+
+    def test_hero_background_image(self):
+        soup = BeautifulSoup(self.html, "html.parser")
+        hero_section = soup.find("section", {"data-purpose": "hero-search"})
+        self.assertIsNotNone(hero_section, "Hero search section not found")
+        hero_img = hero_section.find("img")
+        self.assertIsNotNone(hero_img, "Hero background img tag not found")
+        self.assertIn("perpus-front.jpg", hero_img.get("src", ""))
 
     def test_quick_access_items(self):
         expected_items = [

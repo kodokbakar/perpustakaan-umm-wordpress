@@ -100,6 +100,15 @@ class TestHeaderSearchPopover(unittest.TestCase):
         self.assertIn("header-rec-item", self.js)
         self.assertIn("header-see-all-btn", self.js)
 
+    def test_header_brand_logo_renders_svg(self):
+        brand_a = self.soup.find("a", {"title": "UMM Library Home"})
+        self.assertIsNotNone(brand_a, "Brand link not found")
+        logo_img = brand_a.find("img")
+        self.assertIsNotNone(logo_img, "Brand logo img tag not found")
+        self.assertIn("logo-umm.svg", logo_img.get("src", ""))
+        res = urllib.request.urlopen(logo_img["src"])
+        self.assertEqual(res.getcode(), 200)
+
 
 class TestHeroSearchHomepageIntegration(unittest.TestCase):
     """Validation of Hero Search bar functionality and redirection contract."""
@@ -127,6 +136,14 @@ class TestHeroSearchHomepageIntegration(unittest.TestCase):
         hero_results = hero_box.select_one(".umm-search-results")
         self.assertIsNotNone(hero_results, "Hero search results container not found")
 
+    def test_hero_background_image_renders_jpg(self):
+        hero_section = self.soup.find("section", {"data-purpose": "hero-search"})
+        self.assertIsNotNone(hero_section, "Hero search section not found")
+        hero_img = hero_section.find("img")
+        self.assertIsNotNone(hero_img, "Hero background img tag not found")
+        self.assertIn("perpus-front.jpg", hero_img.get("src", ""))
+        res = urllib.request.urlopen(hero_img["src"])
+        self.assertEqual(res.getcode(), 200)
     def test_hero_search_enter_and_submit_redirect_contract(self):
         self.assertIn("redirectToFullSearch", self.js)
         self.assertIn("umm-view-all-link", self.js)

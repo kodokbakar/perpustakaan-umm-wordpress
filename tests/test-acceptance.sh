@@ -219,4 +219,35 @@ finally:
 "
 echo "✓ Dynamic lifecycle valid."
 
+echo "=== 11. Validasi Logo UMM dan Background Hero Image ==="
+python3 -c "
+import urllib.request
+from bs4 import BeautifulSoup
+
+res = urllib.request.urlopen('http://localhost:48823/')
+html = res.read().decode('utf-8')
+soup = BeautifulSoup(html, 'html.parser')
+
+header_a = soup.find('a', {'title': 'UMM Library Home'})
+assert header_a is not None, 'Brand anchor not found'
+logo_img = header_a.find('img')
+assert logo_img is not None, 'Header logo img not found'
+assert 'logo-umm.svg' in logo_img['src'], 'logo-umm.svg not in header logo src'
+assert urllib.request.urlopen(logo_img['src']).getcode() == 200, 'Header logo URL did not return 200'
+
+hero_section = soup.find('section', {'data-purpose': 'hero-search'})
+assert hero_section is not None, 'Hero section not found'
+hero_img = hero_section.find('img')
+assert hero_img is not None, 'Hero img not found'
+assert 'perpus-front.jpg' in hero_img['src'], 'perpus-front.jpg not in hero background src'
+assert urllib.request.urlopen(hero_img['src']).getcode() == 200, 'Hero background URL did not return 200'
+
+# Root asset URLs
+assert urllib.request.urlopen('http://localhost:48823/assets/logo-umm.svg').getcode() == 200
+assert urllib.request.urlopen('http://localhost:48823/assets/perpus-front.jpg').getcode() == 200
+
+print('PASS: logo-umm.svg dan perpus-front.jpg ter-render di homepage dan mengembalikan HTTP 200.')
+"
+echo "✓ Logo UMM dan background hero image valid."
+
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="
