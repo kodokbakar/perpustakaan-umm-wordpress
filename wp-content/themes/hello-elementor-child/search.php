@@ -53,7 +53,7 @@ $tax_tabs = [
                     <div class="pl-3.5 pr-2.5 text-slate-400">
                         <i class="fa-solid fa-magnifying-glass text-base"></i>
                     </div>
-                    <input type="text" name="s" value="<?php echo esc_attr($search_query); ?>" placeholder="<?php esc_attr_e('Cari judul buku, pengarang, nomor panggil...', 'hello-elementor-child'); ?>" class="w-full py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 bg-transparent border-0 border-none outline-none focus:outline-none focus:ring-0 shadow-none" aria-label="<?php esc_attr_e('Kata kunci pencarian', 'hello-elementor-child'); ?>">
+                    <input type="text" name="s" value="<?php echo esc_attr($search_query); ?>" placeholder="<?php esc_attr_e('Cari judul buku, pengarang, nomor panggil...', 'hello-elementor-child'); ?>" class="umm-search-page-input w-full py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 bg-transparent border-0 border-none outline-none focus:border-none focus:outline-none focus:ring-0 shadow-none focus:shadow-none" style="border: none !important; outline: none !important; box-shadow: none !important;" aria-label="<?php esc_attr_e('Kata kunci pencarian', 'hello-elementor-child'); ?>">
                     <button type="submit" class="bg-brand-crimson hover:bg-brand-red text-white text-xs sm:text-sm font-semibold px-5 sm:px-6 py-2.5 rounded-xl transition-all shadow-sm flex-shrink-0">
                         <?php esc_html_e('Cari', 'hello-elementor-child'); ?>
                     </button>

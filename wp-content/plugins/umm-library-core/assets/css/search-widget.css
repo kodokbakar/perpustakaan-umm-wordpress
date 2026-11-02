@@ -19,6 +19,10 @@
   padding: 0;
 }
 
+.hero-bg-overlay {
+  background: linear-gradient(90deg, rgb(88, 4, 13) 0%, rgb(88, 4, 13) 40%, rgba(20, 20, 20, 0.4) 70%, rgba(20, 20, 20, 0) 100%);
+}
+
 .umm-search-tab {
   cursor: pointer;
   user-select: none;
@@ -115,6 +119,75 @@ header button.p-2.text-slate-500:active {
 #header-search-input:focus-visible,
 #header-search-input:active {
   border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Search Page Input Border & Outline Reset */
+.umm-search-page-input,
+input.umm-search-page-input,
+input[name="s"].umm-search-page-input,
+main#content input[type="text"],
+main#content input[name="s"],
+main#content form[role="search"] input[type="text"],
+main#content form[role="search"] input[name="s"],
+form[role="search"] input[type="text"],
+form[role="search"] input[name="s"],
+body.search main#content input[type="text"],
+body.search form[role="search"] input[type="text"],
+body main#content input.w-full.py-2\.5,
+main#content input.w-full.py-2\.5 {
+  border: none !important;
+  border-width: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+
+.umm-search-page-input:focus,
+.umm-search-page-input:focus-visible,
+.umm-search-page-input:hover,
+.umm-search-page-input:active,
+input.umm-search-page-input:focus,
+input.umm-search-page-input:focus-visible,
+input.umm-search-page-input:hover,
+input.umm-search-page-input:active,
+input[name="s"].umm-search-page-input:focus,
+input[name="s"].umm-search-page-input:focus-visible,
+main#content input[type="text"]:focus,
+main#content input[type="text"]:focus-visible,
+main#content input[type="text"]:hover,
+main#content input[type="text"]:active,
+main#content input[name="s"]:focus,
+main#content input[name="s"]:focus-visible,
+main#content input[name="s"]:hover,
+main#content input[name="s"]:active,
+main#content form[role="search"] input[type="text"]:focus,
+main#content form[role="search"] input[type="text"]:focus-visible,
+main#content form[role="search"] input[type="text"]:hover,
+main#content form[role="search"] input[type="text"]:active,
+form[role="search"] input[type="text"]:focus,
+form[role="search"] input[type="text"]:focus-visible,
+form[role="search"] input[type="text"]:hover,
+form[role="search"] input[type="text"]:active,
+form[role="search"] input[name="s"]:focus,
+form[role="search"] input[name="s"]:focus-visible,
+form[role="search"] input[name="s"]:hover,
+form[role="search"] input[name="s"]:active,
+body.search main#content input[type="text"]:focus,
+body.search main#content input[type="text"]:focus-visible,
+body.search main#content input[type="text"]:hover,
+body.search form[role="search"] input[type="text"]:focus,
+body.search form[role="search"] input[type="text"]:focus-visible,
+body.search form[role="search"] input[type="text"]:hover,
+body main#content input.w-full.py-2\.5:focus,
+body main#content input.w-full.py-2\.5:focus-visible,
+body main#content input.w-full.py-2\.5:hover,
+main#content input.w-full.py-2\.5:focus,
+main#content input.w-full.py-2\.5:focus-visible,
+main#content input.w-full.py-2\.5:hover {
+  border: none !important;
+  border-width: 0 !important;
   outline: none !important;
   box-shadow: none !important;
 }

@@ -81,7 +81,7 @@ class UMM_Search_Hero_Widget extends \Elementor\Widget_Base {
             <!-- Background Library Image with Overlay -->
             <div class="absolute inset-0 z-0">
                 <img alt="<?php esc_attr_e('Gedung Perpustakaan UMM', 'umm-library-core'); ?>" class="w-full h-full object-cover object-center" src="<?php echo esc_url($bg_image_url); ?>">
-                <div class="absolute inset-0 hero-bg-overlay" style="background: linear-gradient(90deg, rgb(88, 4, 13) 0%, rgb(88, 4, 13) 45%, rgba(136, 8, 22, 0.95) 65%, rgba(20, 20, 20, 0.7) 100%);"></div>
+                <div class="absolute inset-0 hero-bg-overlay" style="background: linear-gradient(90deg, rgb(88, 4, 13) 0%, rgb(88, 4, 13) 40%, rgba(20, 20, 20, 0.4) 70%, rgba(20, 20, 20, 0) 100%);"></div>
             </div>
 
             <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full pb-28">
