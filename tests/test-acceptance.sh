@@ -332,11 +332,17 @@ for path in ['/', '/?s=&post_type=library_collection']:
     if isinstance(classes, str):
         classes = classes.split()
     assert 'w-full' in classes, f'w-full missing in iframe classes on {path}'
+    assert 'h-28' in classes, f'h-28 missing in iframe classes on {path}'
+    assert 'sm:h-32' in classes, f'sm:h-32 missing in iframe classes on {path}'
     assert 'rounded' in classes, f'rounded missing in iframe classes on {path}'
     assert 'border-0' in classes, f'border-0 missing in iframe classes on {path}'
+    assert 'border:0' in iframe.get('style', '').replace(' ', ''), f'style border:0 missing on iframe on {path}'
+    assert iframe.has_attr('allowfullscreen'), f'allowfullscreen attribute missing on iframe on {path}'
     assert iframe.get('loading') == 'lazy', f'lazy loading missing on iframe on {path}'
     assert iframe.get('referrerpolicy') == 'strict-origin-when-cross-origin', f'referrerpolicy missing on {path}'
     assert iframe.get('title') == 'Peta Lokasi Perpustakaan Pusat UMM', f'iframe title mismatch on {path}'
+    assert iframe.parent.find('i') is None, f'unexpected icon in map box on {path}'
+    assert 'e5e3df' not in str(footer), f'legacy map placeholder styles found on {path}'
 
     maps_link = footer.find('a', href='https://share.google/SJ0TMT4hWGZQZVL6m')
     assert maps_link is not None, f'Google Maps link missing on {path}'
