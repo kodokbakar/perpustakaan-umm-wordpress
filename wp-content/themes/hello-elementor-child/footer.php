@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
             <!-- Column 1: Institution Info & Socials -->
             <div class="lg:col-span-1">
                 <div class="flex items-center space-x-2">
-                    <i class="fa-solid fa-sun text-2xl text-amber-300"></i>
+                    <img class="w-8 h-8 flex-shrink-0 object-contain" src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/images/logo-umm.svg'); ?>" alt="<?php esc_attr_e('Logo Perpustakaan Universitas Muhammadiyah Malang', 'hello-elementor-child'); ?>" width="32" height="32">
                     <div>
                         <h5 class="text-sm font-black uppercase leading-none">PERPUSTAKAAN</h5>
                         <p class="text-[9px] font-medium text-red-200 mt-0.5">UNIVERSITAS MUHAMMADIYAH MALANG</p>
@@ -34,11 +34,15 @@ if (!defined('ABSPATH')) {
                 <div class="space-y-2 text-[11px] text-red-100 font-light">
                     <div>
                         <p class="font-medium text-white">Senin - Jumat</p>
-                        <p class="text-red-200">07.30 - 21.00 WIB</p>
+                        <p class="text-red-200">08.00 – 18.00 WIB</p>
                     </div>
                     <div>
                         <p class="font-medium text-white">Sabtu</p>
-                        <p class="text-red-200">08.00 - 15.00 WIB</p>
+                        <p class="text-red-200">08.00 – 12.00 WIB</p>
+                    </div>
+                    <div>
+                        <p class="font-medium text-white">Minggu &amp; Hari Libur Nasional</p>
+                        <p class="text-red-200">Tutup</p>
                     </div>
                 </div>
             </div>
@@ -63,8 +67,8 @@ if (!defined('ABSPATH')) {
                         <span>Jl. Raya Tlogomas No. 246 Malang Jawa Timur 65144</span>
                     </p>
                     <p class="flex items-center space-x-2">
-                        <i class="fa-solid fa-phone text-xs text-red-300"></i>
-                        <span>(0341) 464318 ext. 243</span>
+                        <i class="fa-brands fa-whatsapp text-xs text-red-300"></i>
+                        <a href="https://wa.me/6282143777735" target="_blank" rel="noopener noreferrer" class="hover:underline hover:text-white transition-colors" title="Hubungi via WhatsApp">+62 821 4377 7735</a>
                     </p>
                     <p class="flex items-center space-x-2">
                         <i class="fa-solid fa-envelope text-xs text-red-300"></i>
@@ -83,7 +87,7 @@ if (!defined('ABSPATH')) {
                             <i class="fa-solid fa-location-dot text-brand-red text-2xl relative z-10 drop-shadow"></i>
                         </div>
                     </div>
-                    <a class="mt-2 block w-full py-1.5 text-center bg-brand-dark hover:bg-black/30 rounded text-[10px] font-bold tracking-wide transition-colors" href="#">
+                    <a class="mt-2 block w-full py-1.5 text-center bg-brand-dark hover:bg-black/30 rounded text-[10px] font-bold tracking-wide transition-colors" href="https://share.google/SJ0TMT4hWGZQZVL6m" target="_blank" rel="noopener noreferrer">
                         Lihat di Google Maps
                     </a>
                 </div>
