@@ -81,12 +81,7 @@ if (!defined('ABSPATH')) {
             <div>
                 <h5 class="font-bold text-white text-xs mb-3">Lokasi</h5>
                 <div class="rounded-lg overflow-hidden bg-white/10 border border-white/20 p-1 group">
-                    <div class="h-20 bg-slate-200 rounded relative overflow-hidden flex items-center justify-center">
-                        <div class="absolute inset-0 bg-[#e5e3df] flex items-center justify-center">
-                            <div class="w-full h-full opacity-40 bg-[radial-gradient(#94a3b8_1px,transparent_1px)] [background-size:8px_8px]"></div>
-                            <i class="fa-solid fa-location-dot text-brand-red text-2xl relative z-10 drop-shadow"></i>
-                        </div>
-                    </div>
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3951.7547493208476!2d112.5970919!3d-7.920666199999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7881f52488b62f%3A0x8497ab01269f607b!2sPerpustakaan%20Pusat%20UMM!5e0!3m2!1sid!2sid!4v1793623818597!5m2!1sid!2sid" width="100%" height="120" style="border:0;" class="w-full h-28 sm:h-32 rounded border-0" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="<?php esc_attr_e('Peta Lokasi Perpustakaan Pusat UMM', 'hello-elementor-child'); ?>"></iframe>
                     <a class="mt-2 block w-full py-1.5 text-center bg-brand-dark hover:bg-black/30 rounded text-[10px] font-bold tracking-wide transition-colors" href="https://share.google/SJ0TMT4hWGZQZVL6m" target="_blank" rel="noopener noreferrer">
                         Lihat di Google Maps
                     </a>
