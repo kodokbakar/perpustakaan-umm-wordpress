@@ -41,10 +41,10 @@ if (!$curated_query->have_posts() && class_exists('UMM_CPT_Collections')) {
 }
 ?>
 
-<main id="content" class="site-main bg-[#fcfdfd] min-h-[calc(100vh-280px)]" role="main" data-purpose="koleksi-page">
+<main id="content" class="site-main bg-[#fcfdfd] min-h-[calc(100vh-280px)] w-full max-w-full !max-w-none !p-0 !m-0" role="main" data-purpose="koleksi-page">
 
     <!-- BEGIN: KoleksiHero -->
-    <section class="relative bg-gradient-to-r from-[#58040d] via-[#880816] to-[#58040d] py-14 sm:py-16 overflow-hidden" data-purpose="koleksi-hero">
+    <section class="relative w-full max-w-full bg-gradient-to-r from-[#58040d] via-[#880816] to-[#58040d] py-14 sm:py-16 overflow-hidden" data-purpose="koleksi-hero">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
             <h1 class="text-3xl sm:text-[32px] font-bold text-white tracking-tight leading-tight">
                 <?php esc_html_e('Koleksi & Sumber Daya Perpustakaan', 'hello-elementor-child'); ?>
