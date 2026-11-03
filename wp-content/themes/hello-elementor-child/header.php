@@ -26,9 +26,13 @@ if (!defined('ABSPATH')) {
             </div>
         </a>
         <!-- Desktop Navigation Links -->
+        <?php
+        $is_koleksi = is_post_type_archive('library_collection') || is_page('koleksi') || is_page_template('page-koleksi.php') || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/koleksi') === 0);
+        $is_home    = (is_front_page() || is_home()) && !$is_koleksi;
+        ?>
         <nav class="hidden lg:flex items-center space-x-6 text-[13px] font-medium text-slate-600">
-            <a class="text-brand-red font-bold border-b-2 border-brand-red pb-1" href="<?php echo esc_url(home_url('/')); ?>">Beranda</a>
-            <a class="hover:text-brand-red transition-colors" href="#">Koleksi</a>
+            <a class="<?php echo $is_home ? 'text-brand-red font-bold border-b-2 border-brand-red pb-1' : 'hover:text-brand-red transition-colors'; ?>" href="<?php echo esc_url(home_url('/')); ?>">Beranda</a>
+            <a class="<?php echo $is_koleksi ? 'text-brand-red font-bold border-b-2 border-brand-red pb-1' : 'hover:text-brand-red transition-colors'; ?>" href="<?php echo esc_url(home_url('/koleksi/')); ?>">Koleksi</a>
             <a class="hover:text-brand-red transition-colors" href="#">Layanan</a>
             <a class="hover:text-brand-red transition-colors" href="#">Research Support</a>
             <a class="hover:text-brand-red transition-colors" href="#">AI Library</a>
