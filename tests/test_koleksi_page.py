@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""
+Test Suite: Koleksi Page & Navigation Validation
+Verifies the Koleksi page (http://localhost:48823/koleksi/) implementation
+according to FigCraft node 674 design and specification.
+"""
+
+import os
+import unittest
+import urllib.request
+from bs4 import BeautifulSoup
+
+BASE_URL = os.environ.get("WORDPRESS_BASE_URL", "http://localhost:48823")
+KOLEKSI_URL = f"{BASE_URL}/koleksi/"
+
+
+class TestKoleksiPageRouting(unittest.TestCase):
+    """Validation of routing and HTTP response status."""
+
+    def test_koleksi_url_returns_http_200(self):
+        res = urllib.request.urlopen(KOLEKSI_URL)
+        self.assertEqual(res.getcode(), 200, f"Expected 200 from {KOLEKSI_URL}, got {res.getcode()}")
+        self.assertIn("text/html", res.headers.get("Content-Type", ""))
+
+
+class TestHeaderNavigationState(unittest.TestCase):
+    """Validation of active/inactive menu states on both /koleksi/ and homepage /."""
+
+    def setUp(self):
+        self.koleksi_html = urllib.request.urlopen(KOLEKSI_URL).read().decode('utf-8')
+        self.koleksi_soup = BeautifulSoup(self.koleksi_html, 'html.parser')
+
+        self.home_html = urllib.request.urlopen(BASE_URL + '/').read().decode('utf-8')
+        self.home_soup = BeautifulSoup(self.home_html, 'html.parser')
+
+    def test_koleksi_menu_active_on_koleksi_page(self):
+        nav = self.koleksi_soup.find('header', {'data-purpose': 'navigation-header'}).find('nav')
+        self.assertIsNotNone(nav, "Navigation element not found in header")
+
+        koleksi_link = nav.find('a', string=lambda s: s and 'Koleksi' in s)
+        self.assertIsNotNone(koleksi_link, "Menu link 'Koleksi' not found")
+        classes = koleksi_link.get('class', [])
+        self.assertIn("text-brand-red", classes)
+        self.assertIn("font-bold", classes)
+        self.assertIn("border-b-2", classes)
+        self.assertIn("border-brand-red", classes)
+        self.assertIn("pb-1", classes)
+        self.assertTrue(koleksi_link['href'].endswith('/koleksi/'))
+
+        beranda_link = nav.find('a', string=lambda s: s and 'Beranda' in s)
+        self.assertIsNotNone(beranda_link, "Menu link 'Beranda' not found")
+        b_classes = beranda_link.get('class', [])
+        self.assertNotIn("border-b-2", b_classes)
+        self.assertIn("hover:text-brand-red", b_classes)
+
+    def test_beranda_menu_active_on_homepage(self):
+        nav = self.home_soup.find('header', {'data-purpose': 'navigation-header'}).find('nav')
+        self.assertIsNotNone(nav, "Navigation element not found in header")
+
+        beranda_link = nav.find('a', string=lambda s: s and 'Beranda' in s)
+        self.assertIsNotNone(beranda_link, "Menu link 'Beranda' not found")
+        b_classes = beranda_link.get('class', [])
+        self.assertIn("text-brand-red", b_classes)
+        self.assertIn("font-bold", b_classes)
+        self.assertIn("border-b-2", b_classes)
+        self.assertIn("border-brand-red", b_classes)
+
+        koleksi_link = nav.find('a', string=lambda s: s and 'Koleksi' in s)
+        self.assertIsNotNone(koleksi_link, "Menu link 'Koleksi' not found")
+        k_classes = koleksi_link.get('class', [])
+        self.assertNotIn("border-b-2", k_classes)
+        self.assertIn("hover:text-brand-red", k_classes)
+        self.assertTrue(koleksi_link['href'].endswith('/koleksi/'))
+
+
+class TestKoleksiHeroSection(unittest.TestCase):
+    """Validation of Hero Banner on /koleksi/."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(KOLEKSI_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+        self.hero = self.soup.find('section', {'data-purpose': 'koleksi-hero'})
+
+    def test_hero_marker_and_headings(self):
+        self.assertIsNotNone(self.hero, "Hero section with data-purpose='koleksi-hero' not found")
+        title = self.hero.find('h1')
+        self.assertIsNotNone(title, "Hero h1 title not found")
+        self.assertIn("Koleksi & Sumber Daya Perpustakaan", title.get_text())
+
+        subtitle = self.hero.find('p')
+        self.assertIsNotNone(subtitle, "Hero subtitle not found")
+        self.assertIn("Jelajahi lebih dari 200.000 judul buku, karya ilmiah repository, e-journal, dan database internasional.", subtitle.get_text())
+
+    def test_hero_search_box(self):
+        form = self.hero.find('form', {'role': 'search'})
+        self.assertIsNotNone(form, "Search form not found in hero")
+        self.assertEqual(form.get('method', '').lower(), 'get')
+        self.assertTrue(form.get('action', '').startswith(BASE_URL))
+
+        hidden = form.find('input', {'name': 'post_type'})
+        self.assertIsNotNone(hidden, "Hidden input 'post_type' not found")
+        self.assertEqual(hidden.get('value'), 'library_collection')
+
+        s_input = form.find('input', {'name': 's'})
+        self.assertIsNotNone(s_input, "Search text input 's' not found")
+        self.assertIn("Cari judul buku, topik karya ilmiah, jurnal...", s_input.get('placeholder', ''))
+
+        submit_btn = form.find('button', {'type': 'submit'})
+        self.assertIsNotNone(submit_btn, "Submit button not found")
+        self.assertIn("Cari", submit_btn.get_text())
+
+
+class TestMajorCategoriesSection(unittest.TestCase):
+    """Validation of Major Categories 4-card grid."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(KOLEKSI_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+        self.sec = self.soup.find('section', {'data-purpose': 'major-categories'})
+
+    def test_major_categories_cards_count_and_content(self):
+        self.assertIsNotNone(self.sec, "Major categories section not found")
+        cards = self.sec.find_all(class_='category-card')
+        self.assertEqual(len(cards), 4, f"Expected 4 category cards, got {len(cards)}")
+
+        expected_cards = [
+            {
+                "title": "Koleksi Buku & Cetak",
+                "badge": "150.000+ Judul",
+                "desc": "Buku teks, referensi umum, dan tandon di perpustakaan fisik.",
+                "cta": "Buka OPAC",
+                "icon": "fa-book-open",
+            },
+            {
+                "title": "UMM Repository",
+                "badge": "25.000+ Karya",
+                "desc": "Skripsi, tesis, disertasi, dan laporan penelitian dosen & mahasiswa.",
+                "cta": "Buka Repository",
+                "icon": "fa-file-lines",
+            },
+            {
+                "title": "E-Journal & Database",
+                "badge": "70+ Database",
+                "desc": "Jurnal terakreditasi SINTA, Scopus, dan database langganan resmi.",
+                "cta": "Akses E-Resources",
+                "icon": "fa-globe",
+            },
+            {
+                "title": "e-Thesis & Tugas Akhir",
+                "badge": "Fulltext Digital",
+                "desc": "Katalog tugas akhir dan naskah publikasi program diploma hingga doktor.",
+                "cta": "Cari e-Thesis",
+                "icon": "fa-graduation-cap",
+            },
+        ]
+
+        for idx, exp in enumerate(expected_cards):
+            card = cards[idx]
+            card_text = card.get_text()
+            self.assertIn(exp["title"], card_text, f"Card {idx} title mismatch")
+            self.assertIn(exp["badge"], card_text, f"Card {idx} badge mismatch")
+            self.assertIn(exp["desc"], card_text, f"Card {idx} description mismatch")
+            self.assertIn(exp["cta"], card_text, f"Card {idx} CTA mismatch")
+
+            icon = card.find('i', class_=lambda c: c and exp["icon"] in c)
+            self.assertIsNotNone(icon, f"Card {idx} missing icon {exp['icon']}")
+
+            cta_a = card.find('a')
+            self.assertIsNotNone(cta_a, f"Card {idx} missing CTA link")
+            self.assertIn("post_type=library_collection", cta_a['href'])
+
+
+class TestCuratedCollectionsSection(unittest.TestCase):
+    """Validation of Curated Collections section with filter pills and 8 CPT cards."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(KOLEKSI_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+        self.sec = self.soup.find('section', {'data-purpose': 'curated-collections'})
+
+    def test_curated_header_and_filter_pills(self):
+        self.assertIsNotNone(self.sec, "Curated collections section not found")
+        h2 = self.sec.find('h2')
+        self.assertIsNotNone(h2, "Section h2 heading not found")
+        self.assertIn("Koleksi Terpopuler & Terbaru", h2.get_text())
+
+        pills = self.sec.find_all(class_='curated-filter-pill')
+        self.assertEqual(len(pills), 4, f"Expected 4 filter pills, got {len(pills)}")
+
+        pills_dict = {p.get('data-filter'): p.get_text().strip() for p in pills}
+        self.assertIn('all', pills_dict)
+        self.assertEqual(pills_dict['all'], 'Semua')
+        self.assertIn('book', pills_dict)
+        self.assertEqual(pills_dict['book'], 'Buku Teks')
+        self.assertIn('repository', pills_dict)
+        self.assertEqual(pills_dict['repository'], 'Repository')
+        self.assertIn('journal', pills_dict)
+        self.assertEqual(pills_dict['journal'], 'E-Journal')
+
+    def test_curated_cards_count_and_cpt_data(self):
+        cards = self.sec.find_all(class_='curated-collection-card')
+        self.assertEqual(len(cards), 8, f"Expected exactly 8 curated cards, got {len(cards)}")
+
+        for idx, card in enumerate(cards):
+            title_el = card.find('h3')
+            self.assertIsNotNone(title_el, f"Card {idx} missing h3 title")
+            self.assertTrue(len(title_el.get_text().strip()) > 3, f"Card {idx} title is too short")
+
+            badge = card.find(class_='collection-badge')
+            self.assertIsNotNone(badge, f"Card {idx} missing collection-badge")
+            self.assertTrue(len(badge.get_text().strip()) > 0, f"Card {idx} empty badge")
+
+            author_span = card.find('span', {'title': True})
+            self.assertIsNotNone(author_span, f"Card {idx} missing author span")
+            self.assertTrue(len(author_span.get_text().strip()) > 0, f"Card {idx} empty author")
+
+            avail_span = card.find(class_=lambda c: c and 'text-emerald-700' in c)
+            self.assertIsNotNone(avail_span, f"Card {idx} missing availability span")
+            self.assertTrue(len(avail_span.get_text().strip()) > 0, f"Card {idx} empty availability")
+
+
+class TestAccessGuidesSection(unittest.TestCase):
+    """Validation of Access Guides section with 3 cards."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(KOLEKSI_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+        self.sec = self.soup.find('section', {'data-purpose': 'access-guides'})
+
+    def test_access_guides_cards(self):
+        self.assertIsNotNone(self.sec, "Access guides section not found")
+        cards = self.sec.find_all(class_='guide-card')
+        self.assertEqual(len(cards), 3, f"Expected 3 guide cards, got {len(cards)}")
+
+        expected_guides = [
+            {
+                "title": "Peminjaman Mandiri",
+                "desc": "Layanan sirkulasi lantai 2 dengan kuota hingga 5 buku dan masa pinjam 14 hari kerja.",
+                "icon": "fa-bookmark",
+            },
+            {
+                "title": "Akses E-Resources Remote",
+                "desc": "Gunakan autentikasi SSO MyUMM atau konfigurasi proxy kampus untuk akses luar jaringan.",
+                "icon": "fa-shield-halved",
+            },
+            {
+                "title": "Unggah Mandiri Karya Ilmiah",
+                "desc": "Prosedur serah simpan digital skripsi/tesis untuk keperluan bebas pustaka dan wisuda.",
+                "icon": "fa-cloud-arrow-up",
+            },
+        ]
+
+        for idx, exp in enumerate(expected_guides):
+            card = cards[idx]
+            card_text = card.get_text()
+            self.assertIn(exp["title"], card_text, f"Guide {idx} title mismatch")
+            self.assertIn(exp["desc"], card_text, f"Guide {idx} description mismatch")
+
+            icon = card.find('i', class_=lambda c: c and exp["icon"] in c)
+            self.assertIsNotNone(icon, f"Guide {idx} missing icon {exp['icon']}")
+
+
+class TestFooterIntegration(unittest.TestCase):
+    """Validation of standard footer integration on /koleksi/."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(KOLEKSI_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+        self.footer = self.soup.find('footer', {'data-purpose': 'site-footer'})
+
+    def test_footer_present_and_complete(self):
+        self.assertIsNotNone(self.footer, "Site footer with data-purpose='site-footer' not found")
+        footer_text = self.footer.get_text()
+        self.assertIn("08.00 – 18.00", footer_text)
+        self.assertIn("+62 821 4377 7735", footer_text)
+        self.assertIsNotNone(self.footer.find('iframe'), "Maps iframe missing in footer")
+
+
+if __name__ == "__main__":
+    unittest.main()
