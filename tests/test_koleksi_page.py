@@ -396,6 +396,32 @@ class TestKoleksiHeroFullWidth(unittest.TestCase):
         self.assertIsNotNone(hero)
         self.assertIn("w-full", hero.get('class', []))
 
+    def test_koleksi_hero_inner_container_centering(self):
+        html = urllib.request.urlopen(KOLEKSI_URL).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        hero = soup.find('section', {'data-purpose': 'koleksi-hero'})
+        self.assertIsNotNone(hero)
+        inner = hero.find('div', class_=lambda c: c and 'max-w-4xl' in c and 'mx-auto' in c)
+        self.assertIsNotNone(inner, "Inner container in koleksi-hero must be max-w-4xl mx-auto for centered content")
+        h1 = inner.find('h1')
+        self.assertIsNotNone(h1)
+        self.assertIn('Koleksi & Sumber Daya Perpustakaan', h1.get_text())
+
+    def test_koleksi_tokens_css_specific_selectors(self):
+        css_url = f"{BASE_URL}/wp-content/themes/hello-elementor-child/assets/css/umm-tokens.css"
+        css = urllib.request.urlopen(css_url).read().decode('utf-8')
+        selectors = [
+            'body:not([class*="elementor-page-"]) .site-main',
+            'body.post-type-archive-library_collection .site-main',
+            'body.page-template-page-koleksi .site-main',
+            'main.site-main[data-purpose="koleksi-page"]',
+            'main#content[data-purpose="koleksi-page"]',
+        ]
+        for sel in selectors:
+            self.assertIn(sel, css, f"Selector {sel} missing in umm-tokens.css")
+        self.assertIn("padding-left: 0 !important;", css)
+        self.assertIn("margin-left: 0 !important;", css)
+
 
 class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
     """Validation of synchronized navbar links and mobile hamburger menu."""
@@ -475,6 +501,56 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
         self.assertIn("fa-xmark", self.html)
         self.assertIn("fa-bars", self.html)
 
+    def test_koleksi_page_desktop_and_mobile_links_synchronized(self):
+        html = urllib.request.urlopen(KOLEKSI_URL).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        header = soup.find('header', {'data-purpose': 'navigation-header'})
+        nav = header.find('nav', class_=lambda c: c and 'lg:flex' in c)
+        self.assertIsNotNone(nav)
+
+        expected_links = {
+            'Beranda': '/',
+            'Koleksi': '/koleksi/',
+            'Layanan': '/#layanan',
+            'Research Support': '/#research-support',
+            'AI Library': '/#ai-library',
+            'Berita': '/#berita',
+            'Tentang Kami': '/#tentang-kami',
+            'Kontak': '/#kontak',
+        }
+
+        for text, path in expected_links.items():
+            link = nav.find('a', string=lambda s: s and text in s)
+            self.assertIsNotNone(link, f"Desktop link for '{text}' on /koleksi/ not found")
+            self.assertTrue(link.get('href', '').endswith(path), f"Desktop link '{text}' on /koleksi/ href mismatch: {link.get('href')}")
+
+        drawer = soup.find('div', id='mobile-menu')
+        self.assertIsNotNone(drawer)
+        mobile_nav = drawer.find('nav')
+        for text, path in expected_links.items():
+            link = mobile_nav.find('a', string=lambda s: s and text in s)
+            self.assertIsNotNone(link, f"Mobile link for '{text}' on /koleksi/ not found")
+            self.assertTrue(link.get('href', '').endswith(path), f"Mobile link '{text}' on /koleksi/ href mismatch: {link.get('href')}")
+
+    def test_brand_logo_links_to_homepage(self):
+        for url in [BASE_URL + '/', KOLEKSI_URL]:
+            html = urllib.request.urlopen(url).read().decode('utf-8')
+            soup = BeautifulSoup(html, 'html.parser')
+            header = soup.find('header', {'data-purpose': 'navigation-header'})
+            brand_link = header.find('a', class_=lambda c: c and 'group' in c)
+            self.assertIsNotNone(brand_link, f"Brand link not found at {url}")
+            self.assertEqual(brand_link.get('href'), f"{BASE_URL}/")
+            logo_img = brand_link.find('img')
+            self.assertIsNotNone(logo_img, f"Logo image not found in brand link at {url}")
+            self.assertTrue(logo_img.get('src', '').endswith('logo-umm.svg'))
+
+    def test_mobile_menu_script_interaction_rules(self):
+        self.assertIn("e.stopPropagation()", self.html)
+        self.assertIn("!menu.contains(e.target)", self.html)
+        self.assertIn("e.key === 'Escape'", self.html)
+        self.assertIn("closeMenu()", self.html)
+        self.assertIn("openMenu()", self.html)
+
 
 class TestHomepageSectionAnchorsAndWidgets(unittest.TestCase):
     """Validation of section anchor IDs and synchronized widget links on homepage."""
@@ -550,6 +626,31 @@ class TestHomepageSectionAnchorsAndWidgets(unittest.TestCase):
             href = card.get('href', '')
             self.assertNotEqual(href, '#', f"Card href must not be '#': {card.get_text(strip=True)}")
             self.assertTrue(href.startswith(BASE_URL), f"Card href should point to local collection URL, got: {href}")
+
+    def test_quick_access_local_links_http_200(self):
+        bar = self.soup.find('div', {'data-purpose': 'quick-access-bar'})
+        self.assertIsNotNone(bar)
+        checked_count = 0
+        for a in bar.find_all('a'):
+            href = a.get('href', '')
+            if href.startswith(BASE_URL):
+                req = urllib.request.Request(href, headers={'User-Agent': 'Mozilla/5.0'})
+                resp = urllib.request.urlopen(req)
+                self.assertEqual(resp.getcode(), 200, f"Quick access link {href} failed")
+                checked_count += 1
+        self.assertGreaterEqual(checked_count, 6, "Expected at least 6 local quick access links to return 200")
+
+    def test_featured_collections_card_links_http_200(self):
+        fc = self.soup.find('section', {'data-purpose': 'featured-collections'})
+        self.assertIsNotNone(fc)
+        cards = fc.find_all('a', class_=lambda c: c and 'group' in c)
+        self.assertGreaterEqual(len(cards), 5)
+        for card in cards:
+            href = card.get('href', '')
+            if href.startswith(BASE_URL):
+                req = urllib.request.Request(href, headers={'User-Agent': 'Mozilla/5.0'})
+                resp = urllib.request.urlopen(req)
+                self.assertEqual(resp.getcode(), 200, f"Featured collection card {href} failed")
 
 
 if __name__ == "__main__":
