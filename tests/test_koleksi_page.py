@@ -22,6 +22,29 @@ class TestKoleksiPageRouting(unittest.TestCase):
         self.assertEqual(res.getcode(), 200, f"Expected 200 from {KOLEKSI_URL}, got {res.getcode()}")
         self.assertIn("text/html", res.headers.get("Content-Type", ""))
 
+    def test_koleksi_url_without_trailing_slash_resolves(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/koleksi")
+        self.assertEqual(res.getcode(), 200, f"Expected 200 from {BASE_URL}/koleksi, got {res.getcode()}")
+        self.assertTrue(res.geturl().endswith('/koleksi/'), f"Expected redirect to /koleksi/, got {res.geturl()}")
+
+    def test_library_collection_cpt_archive_url_resolves(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/?post_type=library_collection")
+        self.assertEqual(res.getcode(), 200, f"Expected 200 from archive URL, got {res.getcode()}")
+        html = res.read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        self.assertIsNotNone(soup.find('main', {'data-purpose': 'koleksi-page'}))
+
+    def test_archive_url_header_navigation_active(self):
+        html = urllib.request.urlopen(f"{BASE_URL}/?post_type=library_collection").read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        nav = soup.find('header', {'data-purpose': 'navigation-header'}).find('nav')
+        koleksi_link = nav.find('a', string=lambda s: s and 'Koleksi' in s)
+        self.assertIn("text-brand-red", koleksi_link.get('class', []))
+        self.assertIn("border-b-2", koleksi_link.get('class', []))
+        self.assertIn("border-brand-red", koleksi_link.get('class', []))
+        beranda_link = nav.find('a', string=lambda s: s and 'Beranda' in s)
+        self.assertNotIn("border-b-2", beranda_link.get('class', []))
+
 
 class TestHeaderNavigationState(unittest.TestCase):
     """Validation of active/inactive menu states on both /koleksi/ and homepage /."""
@@ -109,6 +132,18 @@ class TestKoleksiHeroSection(unittest.TestCase):
         self.assertIsNotNone(submit_btn, "Submit button not found")
         self.assertIn("Cari", submit_btn.get_text())
 
+    def test_hero_search_submission_finds_results(self):
+        search_url = f"{BASE_URL}/?s=Metodologi&post_type=library_collection"
+        res = urllib.request.urlopen(search_url)
+        self.assertEqual(res.getcode(), 200)
+        html = res.read().decode('utf-8')
+        self.assertIn("Metodologi Penelitian", html)
+
+    def test_hero_search_empty_query(self):
+        search_url = f"{BASE_URL}/?s=&post_type=library_collection"
+        res = urllib.request.urlopen(search_url)
+        self.assertEqual(res.getcode(), 200)
+
 
 class TestMajorCategoriesSection(unittest.TestCase):
     """Validation of Major Categories 4-card grid."""
@@ -170,6 +205,22 @@ class TestMajorCategoriesSection(unittest.TestCase):
             self.assertIn("post_type=library_collection", cta_a['href'])
 
 
+    def test_major_categories_cta_links_resolve_http_200(self):
+        types = ['book', 'repository', 'journal', 'thesis']
+        for ctype in types:
+            url = f"{BASE_URL}/?s=&post_type=library_collection&collection_type={ctype}"
+            res = urllib.request.urlopen(url)
+            self.assertEqual(res.getcode(), 200, f"CTA for {ctype} failed to return 200")
+
+    def test_major_categories_layout_and_card_structure(self):
+        grid = self.sec.find('div', class_=lambda c: c and 'grid' in c)
+        self.assertIsNotNone(grid, "Grid container not found in major categories")
+        classes = grid.get('class', [])
+        self.assertIn('lg:grid-cols-4', classes)
+        for card in self.sec.find_all(class_='category-card'):
+            self.assertIn('rounded-2xl', card.get('class', []))
+            self.assertIn('border-slate-200', card.get('class', []))
+
 class TestCuratedCollectionsSection(unittest.TestCase):
     """Validation of Curated Collections section with filter pills and 8 CPT cards."""
 
@@ -218,6 +269,33 @@ class TestCuratedCollectionsSection(unittest.TestCase):
             self.assertIsNotNone(avail_span, f"Card {idx} missing availability span")
             self.assertTrue(len(avail_span.get_text().strip()) > 0, f"Card {idx} empty availability")
 
+    def test_curated_cards_cover_styling_and_links(self):
+        cards = self.sec.find_all(class_='curated-collection-card')
+        for idx, card in enumerate(cards):
+            cover = card.find('div', class_=lambda c: c and 'h-[90px]' in c)
+            self.assertIsNotNone(cover, f"Card {idx} missing 90px cover container")
+            self.assertIn("bg-gradient-to-br", cover.get('class', []))
+
+            h3 = card.find('h3')
+            link = h3.find('a')
+            self.assertIsNotNone(link, f"Card {idx} missing title anchor")
+            self.assertTrue(len(link.get('href', '').strip()) > 0, f"Card {idx} has empty href")
+
+    def test_curated_cards_have_valid_data_type_slugs(self):
+        cards = self.sec.find_all(class_='curated-collection-card')
+        for idx, card in enumerate(cards):
+            dtype = card.get('data-type')
+            self.assertIsNotNone(dtype, f"Card {idx} missing data-type")
+            self.assertTrue(len(dtype.strip()) > 0, f"Card {idx} has empty data-type")
+
+    def test_curated_filter_client_script_present(self):
+        scripts = [s.get_text() for s in self.soup.find_all('script') if s.get_text()]
+        filter_scripts = [s for s in scripts if 'curated-filter-pill' in s]
+        self.assertTrue(len(filter_scripts) > 0, "Curated collections filtering script not found")
+        script_text = filter_scripts[0]
+        self.assertIn("curated-collection-card", script_text)
+        self.assertIn("data-filter", script_text)
+
 
 class TestAccessGuidesSection(unittest.TestCase):
     """Validation of Access Guides section with 3 cards."""
@@ -260,6 +338,14 @@ class TestAccessGuidesSection(unittest.TestCase):
             self.assertIsNotNone(icon, f"Guide {idx} missing icon {exp['icon']}")
 
 
+    def test_access_guides_layout_tokens(self):
+        grid = self.sec.find('div', class_=lambda c: c and 'grid' in c)
+        self.assertIsNotNone(grid, "Grid container not found in access guides")
+        self.assertIn('md:grid-cols-3', grid.get('class', []))
+        for card in self.sec.find_all(class_='guide-card'):
+            self.assertIn('rounded-2xl', card.get('class', []))
+            self.assertIn('bg-slate-50', card.get('class', []))
+
 class TestFooterIntegration(unittest.TestCase):
     """Validation of standard footer integration on /koleksi/."""
 
@@ -274,6 +360,17 @@ class TestFooterIntegration(unittest.TestCase):
         self.assertIn("08.00 – 18.00", footer_text)
         self.assertIn("+62 821 4377 7735", footer_text)
         self.assertIsNotNone(self.footer.find('iframe'), "Maps iframe missing in footer")
+
+    def test_footer_logo_svg_and_links(self):
+        logo_img = self.footer.find('img')
+        self.assertIsNotNone(logo_img, "Footer logo image missing")
+        self.assertIn("logo-umm.svg", logo_img.get('src', ''))
+
+        wa_link = self.footer.find('a', href='https://wa.me/6282143777735')
+        self.assertIsNotNone(wa_link, "WhatsApp link missing in footer")
+
+        maps_link = self.footer.find('a', href='https://share.google/SJ0TMT4hWGZQZVL6m')
+        self.assertIsNotNone(maps_link, "Google Maps link missing in footer")
 
 
 if __name__ == "__main__":
