@@ -353,5 +353,8 @@ for path in ['/', '/?s=&post_type=library_collection']:
 print('PASS: Footer revisions verified (Logo UMM SVG, Jam Layanan, WhatsApp contact, Google Maps embed & link).')
 "
 echo "✓ Footer revisions valid."
+echo "=== 14. Validasi Halaman Koleksi (Routing, Header State, Hero, 4 Kategori, 8 Kurasi, 3 Panduan) ==="
+python3 "$SCRIPT_DIR/test_koleksi_page.py"
+echo "✓ Halaman Koleksi dan seluruh komponennya valid."
 
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="
