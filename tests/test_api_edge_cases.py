@@ -417,7 +417,7 @@ class TestMethodBElementorHomepage(unittest.TestCase):
             "AI Library",
             "Ask Librarian",
             "Booking Room",
-            "My Library",
+            "Turnitin",
         ]
         for item in expected_items:
             self.assertIn(item, self.html, f"Missing quick access item: {item}")
