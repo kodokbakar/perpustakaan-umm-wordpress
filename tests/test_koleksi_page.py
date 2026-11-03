@@ -373,5 +373,285 @@ class TestFooterIntegration(unittest.TestCase):
         self.assertIsNotNone(maps_link, "Google Maps link missing in footer")
 
 
+class TestKoleksiHeroFullWidth(unittest.TestCase):
+    """Validation of full-width reset for /koleksi/ and Hello Elementor .site-main."""
+
+    def test_umm_tokens_css_contains_full_width_resets(self):
+        css_url = f"{BASE_URL}/wp-content/themes/hello-elementor-child/assets/css/umm-tokens.css"
+        css = urllib.request.urlopen(css_url).read().decode('utf-8')
+        self.assertIn('body:not([class*="elementor-page-"]) .site-main', css)
+        self.assertIn("max-width: 100% !important;", css)
+        self.assertIn("width: 100% !important;", css)
+        self.assertIn('section[data-purpose="koleksi-hero"]', css)
+
+    def test_koleksi_page_html_full_width_structure(self):
+        html = urllib.request.urlopen(KOLEKSI_URL).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        main = soup.find('main', {'data-purpose': 'koleksi-page'})
+        self.assertIsNotNone(main)
+        self.assertIn("site-main", main.get('class', []))
+        self.assertIn("w-full", main.get('class', []))
+
+        hero = main.find('section', {'data-purpose': 'koleksi-hero'})
+        self.assertIsNotNone(hero)
+        self.assertIn("w-full", hero.get('class', []))
+
+    def test_koleksi_hero_inner_container_centering(self):
+        html = urllib.request.urlopen(KOLEKSI_URL).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        hero = soup.find('section', {'data-purpose': 'koleksi-hero'})
+        self.assertIsNotNone(hero)
+        inner = hero.find('div', class_=lambda c: c and 'max-w-4xl' in c and 'mx-auto' in c)
+        self.assertIsNotNone(inner, "Inner container in koleksi-hero must be max-w-4xl mx-auto for centered content")
+        h1 = inner.find('h1')
+        self.assertIsNotNone(h1)
+        self.assertIn('Koleksi & Sumber Daya Perpustakaan', h1.get_text())
+
+    def test_koleksi_tokens_css_specific_selectors(self):
+        css_url = f"{BASE_URL}/wp-content/themes/hello-elementor-child/assets/css/umm-tokens.css"
+        css = urllib.request.urlopen(css_url).read().decode('utf-8')
+        selectors = [
+            'body:not([class*="elementor-page-"]) .site-main',
+            'body.post-type-archive-library_collection .site-main',
+            'body.page-template-page-koleksi .site-main',
+            'main.site-main[data-purpose="koleksi-page"]',
+            'main#content[data-purpose="koleksi-page"]',
+        ]
+        for sel in selectors:
+            self.assertIn(sel, css, f"Selector {sel} missing in umm-tokens.css")
+        self.assertIn("padding-left: 0 !important;", css)
+        self.assertIn("margin-left: 0 !important;", css)
+
+
+class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
+    """Validation of synchronized navbar links and mobile hamburger menu."""
+
+    def setUp(self):
+        self.html = urllib.request.urlopen(BASE_URL + '/').read().decode('utf-8')
+        self.soup = BeautifulSoup(self.html, 'html.parser')
+        self.header = self.soup.find('header', {'data-purpose': 'navigation-header'})
+
+    def test_desktop_nav_synchronized_links(self):
+        nav = self.header.find('nav', class_=lambda c: c and 'lg:flex' in c)
+        self.assertIsNotNone(nav, "Desktop nav not found")
+
+        expected_links = {
+            'Beranda': '/',
+            'Koleksi': '/koleksi/',
+            'Layanan': '/#layanan',
+            'Research Support': '/#research-support',
+            'AI Library': '/#ai-library',
+            'Berita': '/#berita',
+            'Tentang Kami': '/#tentang-kami',
+            'Kontak': '/#kontak',
+        }
+
+        for text, path in expected_links.items():
+            link = nav.find('a', string=lambda s: s and text in s)
+            self.assertIsNotNone(link, f"Desktop link for '{text}' not found")
+            self.assertTrue(link.get('href', '').endswith(path), f"Link '{text}' href mismatch: {link.get('href')}")
+
+    def test_mobile_menu_toggle_button(self):
+        btn = self.header.find('button', id='mobile-menu-toggle')
+        self.assertIsNotNone(btn, "Button #mobile-menu-toggle not found in header")
+        classes = btn.get('class', [])
+        self.assertIn('lg:hidden', classes)
+        self.assertEqual(btn.get('aria-controls'), 'mobile-menu')
+        self.assertEqual(btn.get('aria-expanded'), 'false')
+
+        icon = btn.find('i', id='mobile-menu-icon')
+        self.assertIsNotNone(icon, "Icon #mobile-menu-icon not found in toggle button")
+        self.assertIn('fa-bars', icon.get('class', []))
+
+    def test_mobile_menu_drawer_and_links(self):
+        drawer = self.soup.find('div', id='mobile-menu')
+        self.assertIsNotNone(drawer, "Mobile menu #mobile-menu not found")
+        classes = drawer.get('class', [])
+        self.assertIn('hidden', classes)
+        self.assertIn('lg:hidden', classes)
+
+        nav = drawer.find('nav')
+        self.assertIsNotNone(nav, "Nav element inside mobile-menu not found")
+
+        expected_links = {
+            'Beranda': '/',
+            'Koleksi': '/koleksi/',
+            'Layanan': '/#layanan',
+            'Research Support': '/#research-support',
+            'AI Library': '/#ai-library',
+            'Berita': '/#berita',
+            'Tentang Kami': '/#tentang-kami',
+            'Kontak': '/#kontak',
+        }
+
+        for text, path in expected_links.items():
+            link = nav.find('a', string=lambda s: s and text in s)
+            self.assertIsNotNone(link, f"Mobile menu link for '{text}' not found")
+            self.assertTrue(link.get('href', '').endswith(path), f"Mobile link '{text}' href mismatch: {link.get('href')}")
+
+    def test_login_links_point_to_wp_login(self):
+        login_links = self.soup.find_all('a', string=lambda s: s and 'Login' in s)
+        self.assertGreaterEqual(len(login_links), 1, "At least one Login link expected in header")
+        for link in login_links:
+            self.assertIn('wp-login.php', link.get('href', ''), f"Login link should point to wp_login_url, got: {link.get('href')}")
+
+    def test_mobile_menu_toggle_script_present(self):
+        self.assertIn("mobile-menu-toggle", self.html)
+        self.assertIn("mobile-menu-icon", self.html)
+        self.assertIn("fa-xmark", self.html)
+        self.assertIn("fa-bars", self.html)
+
+    def test_koleksi_page_desktop_and_mobile_links_synchronized(self):
+        html = urllib.request.urlopen(KOLEKSI_URL).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        header = soup.find('header', {'data-purpose': 'navigation-header'})
+        nav = header.find('nav', class_=lambda c: c and 'lg:flex' in c)
+        self.assertIsNotNone(nav)
+
+        expected_links = {
+            'Beranda': '/',
+            'Koleksi': '/koleksi/',
+            'Layanan': '/#layanan',
+            'Research Support': '/#research-support',
+            'AI Library': '/#ai-library',
+            'Berita': '/#berita',
+            'Tentang Kami': '/#tentang-kami',
+            'Kontak': '/#kontak',
+        }
+
+        for text, path in expected_links.items():
+            link = nav.find('a', string=lambda s: s and text in s)
+            self.assertIsNotNone(link, f"Desktop link for '{text}' on /koleksi/ not found")
+            self.assertTrue(link.get('href', '').endswith(path), f"Desktop link '{text}' on /koleksi/ href mismatch: {link.get('href')}")
+
+        drawer = soup.find('div', id='mobile-menu')
+        self.assertIsNotNone(drawer)
+        mobile_nav = drawer.find('nav')
+        for text, path in expected_links.items():
+            link = mobile_nav.find('a', string=lambda s: s and text in s)
+            self.assertIsNotNone(link, f"Mobile link for '{text}' on /koleksi/ not found")
+            self.assertTrue(link.get('href', '').endswith(path), f"Mobile link '{text}' on /koleksi/ href mismatch: {link.get('href')}")
+
+    def test_brand_logo_links_to_homepage(self):
+        for url in [BASE_URL + '/', KOLEKSI_URL]:
+            html = urllib.request.urlopen(url).read().decode('utf-8')
+            soup = BeautifulSoup(html, 'html.parser')
+            header = soup.find('header', {'data-purpose': 'navigation-header'})
+            brand_link = header.find('a', class_=lambda c: c and 'group' in c)
+            self.assertIsNotNone(brand_link, f"Brand link not found at {url}")
+            self.assertEqual(brand_link.get('href'), f"{BASE_URL}/")
+            logo_img = brand_link.find('img')
+            self.assertIsNotNone(logo_img, f"Logo image not found in brand link at {url}")
+            self.assertTrue(logo_img.get('src', '').endswith('logo-umm.svg'))
+
+    def test_mobile_menu_script_interaction_rules(self):
+        self.assertIn("e.stopPropagation()", self.html)
+        self.assertIn("!menu.contains(e.target)", self.html)
+        self.assertIn("e.key === 'Escape'", self.html)
+        self.assertIn("closeMenu()", self.html)
+        self.assertIn("openMenu()", self.html)
+
+
+class TestHomepageSectionAnchorsAndWidgets(unittest.TestCase):
+    """Validation of section anchor IDs and synchronized widget links on homepage."""
+
+    def setUp(self):
+        self.html = urllib.request.urlopen(BASE_URL + '/').read().decode('utf-8')
+        self.soup = BeautifulSoup(self.html, 'html.parser')
+
+    def test_homepage_section_anchor_ids(self):
+        # 1. id="layanan" on LibraryServices section
+        sec_layanan = self.soup.find(id='layanan')
+        self.assertIsNotNone(sec_layanan, "Section id='layanan' not found")
+        self.assertEqual(sec_layanan.get('data-purpose'), 'library-services')
+
+        # 2. id="research-support" on AI & Research section
+        sec_research = self.soup.find(id='research-support')
+        self.assertIsNotNone(sec_research, "Section id='research-support' not found")
+        self.assertEqual(sec_research.get('data-purpose'), 'ai-and-research-support')
+
+        # 3. id="ai-library" on AI card
+        card_ai = self.soup.find(id='ai-library')
+        self.assertIsNotNone(card_ai, "Element id='ai-library' not found")
+
+        # 4. id="berita" on News & Agenda section
+        sec_berita = self.soup.find(id='berita')
+        self.assertIsNotNone(sec_berita, "Section id='berita' not found")
+        self.assertEqual(sec_berita.get('data-purpose'), 'news-and-agenda')
+
+        # 5. id="tentang-kami" in footer column 1
+        col_tentang = self.soup.find(id='tentang-kami')
+        self.assertIsNotNone(col_tentang, "Element id='tentang-kami' not found in footer")
+
+        # 6. id="kontak" in footer column 4
+        col_kontak = self.soup.find(id='kontak')
+        self.assertIsNotNone(col_kontak, "Element id='kontak' not found in footer")
+
+    def test_quick_access_widget_links(self):
+        bar = self.soup.find('div', {'data-purpose': 'quick-access-bar'})
+        self.assertIsNotNone(bar, "Quick access bar not found")
+
+        expected_quick_links = {
+            'OPAC': 'collection_type=book',
+            'Repository': 'collection_type=repository',
+            'e-Thesis': 'collection_type=thesis',
+            'e-Resources': 'collection_type=journal',
+            'AI Library': '#ai-library',
+            'Ask Librarian': 'wa.me/6282143777735',
+            'Booking Room': '#layanan',
+            'Turnitin': 'wa.me/6282143777735',
+        }
+
+        for title_text, substr in expected_quick_links.items():
+            card = None
+            for a in bar.find_all('a'):
+                title_span = a.find(class_='font-bold')
+                if title_span and title_text in title_span.get_text():
+                    card = a
+                    break
+            self.assertIsNotNone(card, f"Quick access card for '{title_text}' not found")
+            self.assertIn(substr, card.get('href', ''), f"Quick access card '{title_text}' href mismatch: {card.get('href')}")
+
+    def test_featured_collections_widget_links(self):
+        fc = self.soup.find('section', {'data-purpose': 'featured-collections'})
+        self.assertIsNotNone(fc, "Featured collections section not found")
+
+        lihat_semua = fc.find('a', string=lambda s: s and 'Lihat Semua' in s)
+        self.assertIsNotNone(lihat_semua, "Button 'Lihat Semua' not found in featured collections")
+        self.assertTrue(lihat_semua.get('href', '').endswith('/koleksi/'), f"Lihat Semua should point to /koleksi/, got: {lihat_semua.get('href')}")
+
+        cards = fc.find_all('a', class_=lambda c: c and 'group' in c)
+        self.assertGreaterEqual(len(cards), 5, "Expected at least 5 collection cards")
+        for card in cards:
+            href = card.get('href', '')
+            self.assertNotEqual(href, '#', f"Card href must not be '#': {card.get_text(strip=True)}")
+            self.assertTrue(href.startswith(BASE_URL), f"Card href should point to local collection URL, got: {href}")
+
+    def test_quick_access_local_links_http_200(self):
+        bar = self.soup.find('div', {'data-purpose': 'quick-access-bar'})
+        self.assertIsNotNone(bar)
+        checked_count = 0
+        for a in bar.find_all('a'):
+            href = a.get('href', '')
+            if href.startswith(BASE_URL):
+                req = urllib.request.Request(href, headers={'User-Agent': 'Mozilla/5.0'})
+                resp = urllib.request.urlopen(req)
+                self.assertEqual(resp.getcode(), 200, f"Quick access link {href} failed")
+                checked_count += 1
+        self.assertGreaterEqual(checked_count, 6, "Expected at least 6 local quick access links to return 200")
+
+    def test_featured_collections_card_links_http_200(self):
+        fc = self.soup.find('section', {'data-purpose': 'featured-collections'})
+        self.assertIsNotNone(fc)
+        cards = fc.find_all('a', class_=lambda c: c and 'group' in c)
+        self.assertGreaterEqual(len(cards), 5)
+        for card in cards:
+            href = card.get('href', '')
+            if href.startswith(BASE_URL):
+                req = urllib.request.Request(href, headers={'User-Agent': 'Mozilla/5.0'})
+                resp = urllib.request.urlopen(req)
+                self.assertEqual(resp.getcode(), 200, f"Featured collection card {href} failed")
+
+
 if __name__ == "__main__":
     unittest.main()

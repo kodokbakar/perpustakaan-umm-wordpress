@@ -33,35 +33,35 @@ class UMM_Featured_Collections_Widget extends \Elementor\Widget_Base {
                 'subtitle'        => 'New Arrival',
                 'image_url'       => $default_image,
                 'object_position' => '15% 15%',
-                'link'            => '#',
+                'link'            => home_url('/koleksi/'),
             ],
             [
                 'title'           => 'Koleksi Terpopuler',
                 'subtitle'        => 'Most Popular',
                 'image_url'       => $default_image,
                 'object_position' => '32% 15%',
-                'link'            => '#',
+                'link'            => home_url('/koleksi/'),
             ],
             [
                 'title'           => 'Koleksi Terbanyak Dipinjam',
                 'subtitle'        => 'Most Borrowed',
                 'image_url'       => $default_image,
                 'object_position' => '50% 15%',
-                'link'            => '#',
+                'link'            => home_url('/?s=&post_type=library_collection&collection_type=book'),
             ],
             [
                 'title'           => 'Koleksi Digital',
                 'subtitle'        => 'Digital Collection',
                 'image_url'       => $default_image,
                 'object_position' => '68% 15%',
-                'link'            => '#',
+                'link'            => home_url('/?s=&post_type=library_collection&collection_type=repository'),
             ],
             [
                 'title'           => 'Koleksi Langka',
                 'subtitle'        => 'Rare Collection',
                 'image_url'       => $default_image,
                 'object_position' => '85% 15%',
-                'link'            => '#',
+                'link'            => home_url('/?s=&post_type=library_collection'),
             ],
         ];
     }
@@ -87,7 +87,7 @@ class UMM_Featured_Collections_Widget extends \Elementor\Widget_Base {
         $this->add_control('button_link', [
             'label'   => __('Tautan Tombol Aksi', 'umm-library-core'),
             'type'    => \Elementor\Controls_Manager::TEXT,
-            'default' => '#',
+            'default' => home_url('/koleksi/'),
         ]);
 
         $this->end_controls_section();
@@ -144,8 +144,15 @@ class UMM_Featured_Collections_Widget extends \Elementor\Widget_Base {
         $settings = $this->get_settings_for_display();
         $title = !empty($settings['title']) ? $settings['title'] : 'Koleksi Unggulan';
         $button_text = !empty($settings['button_text']) ? $settings['button_text'] : 'Lihat Semua';
-        $button_link = !empty($settings['button_link']) ? $settings['button_link'] : '#';
+        $button_link = (!empty($settings['button_link']) && $settings['button_link'] !== '#') ? $settings['button_link'] : home_url('/koleksi/');
         $collections = (!empty($settings['collections']) && is_array($settings['collections'])) ? $settings['collections'] : $this->get_default_collections();
+        $fallback_card_links = [
+            'Koleksi Terbaru'            => home_url('/koleksi/'),
+            'Koleksi Terpopuler'          => home_url('/koleksi/'),
+            'Koleksi Terbanyak Dipinjam'  => home_url('/?s=&post_type=library_collection&collection_type=book'),
+            'Koleksi Digital'            => home_url('/?s=&post_type=library_collection&collection_type=repository'),
+            'Koleksi Langka'             => home_url('/?s=&post_type=library_collection'),
+        ];
         ?>
         <!-- BEGIN: FeaturedCollections -->
         <section class="py-12 bg-slate-50/60" data-purpose="featured-collections">
@@ -171,8 +178,11 @@ class UMM_Featured_Collections_Widget extends \Elementor\Widget_Base {
                 </div>
                 <!-- Collection Cards -->
                 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                    <?php foreach ($collections as $col) : ?>
-                        <a class="group bg-white rounded-xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col" href="<?php echo esc_url($col['link'] ?? '#'); ?>">
+                    <?php foreach ($collections as $col) :
+                        $col_title = $col['title'] ?? '';
+                        $col_link = (!empty($col['link']) && $col['link'] !== '#') ? $col['link'] : ($fallback_card_links[$col_title] ?? home_url('/koleksi/'));
+                    ?>
+                        <a class="group bg-white rounded-xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col" href="<?php echo esc_url($col_link); ?>">
                             <div class="h-32 w-full overflow-hidden bg-slate-200">
                                 <img alt="<?php echo esc_attr($col['title'] ?? ''); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" style="object-position: <?php echo esc_attr($col['object_position'] ?? 'center'); ?>;" src="<?php echo esc_url($col['image_url'] ?? ''); ?>">
                             </div>

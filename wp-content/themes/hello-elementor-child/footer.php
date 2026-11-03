@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
         <!-- Footer Grid: 5 Columns -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-white/10 text-xs">
             <!-- Column 1: Institution Info & Socials -->
-            <div class="lg:col-span-1">
+            <div class="lg:col-span-1" id="tentang-kami">
                 <div class="flex items-center space-x-2">
                     <img class="w-8 h-8 flex-shrink-0 object-contain" src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/images/logo-umm.svg'); ?>" alt="<?php esc_attr_e('Logo Perpustakaan Universitas Muhammadiyah Malang', 'hello-elementor-child'); ?>" width="32" height="32">
                     <div>
@@ -59,7 +59,7 @@ if (!defined('ABSPATH')) {
             </div>
 
             <!-- Column 4: Kontak Kami -->
-            <div>
+            <div id="kontak">
                 <h5 class="font-bold text-white text-xs mb-3">Kontak Kami</h5>
                 <div class="space-y-2.5 text-[11px] text-red-100 font-light">
                     <p class="flex items-start space-x-2">

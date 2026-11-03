@@ -109,11 +109,11 @@ class UMM_AI_Research_Widget extends \Elementor\Widget_Base {
         $res_link_url = !empty($settings['research_link_url']) ? $settings['research_link_url'] : '#';
         ?>
         <!-- BEGIN: AIAndResearchHub -->
-        <section class="py-12 bg-white" data-purpose="ai-and-research-support">
+        <section id="research-support" class="py-12 bg-white" data-purpose="ai-and-research-support">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
                     <!-- Left: AI Library Card -->
-                    <div class="bg-[#fef9f9] border border-red-100/70 rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-sm relative overflow-hidden">
+                    <div id="ai-library" class="bg-[#fef9f9] border border-red-100/70 rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-sm relative overflow-hidden">
                         <div>
                             <div class="flex items-center space-x-2">
                                 <h3 class="text-2xl font-black text-brand-red tracking-tight"><?php echo esc_html($ai_title); ?></h3>
