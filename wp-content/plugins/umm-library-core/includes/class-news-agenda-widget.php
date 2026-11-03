@@ -203,7 +203,7 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
         ]);
         ?>
         <!-- BEGIN: NewsAndAgenda -->
-        <section class="py-12 bg-slate-50/60" data-purpose="news-and-agenda">
+        <section id="berita" class="py-12 bg-slate-50/60" data-purpose="news-and-agenda">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     <!-- Left: Berita Terbaru (8 cols) -->
