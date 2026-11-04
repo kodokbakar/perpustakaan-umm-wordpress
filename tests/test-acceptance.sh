@@ -399,4 +399,13 @@ fi
 python3 "$SCRIPT_DIR/test_layanan_page.py"
 echo "✓ Halaman Layanan dan seluruh komponennya valid."
 
+echo "=== 17. Validasi Halaman Berita & Single Post (Routing HTTP 200 & Suite Test) ==="
+HTTP_CODE=$(python3 -c "import urllib.request; print(urllib.request.urlopen('http://localhost:48823/berita/').getcode())")
+if [ "$HTTP_CODE" != "200" ]; then
+    echo "FAIL: Expected 200 from http://localhost:48823/berita/, got $HTTP_CODE"
+    exit 1
+fi
+python3 "$SCRIPT_DIR/test_berita_page.py"
+echo "✓ Halaman Berita & Single Post dan seluruh komponennya valid."
+
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="
