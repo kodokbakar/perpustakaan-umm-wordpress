@@ -1070,5 +1070,67 @@ class TestRound5TesterFooterMapsEmbedVerification(unittest.TestCase):
         self.assertIn(self.EXPECTED_EMBED_URL, content)
         self.assertIn(self.EXPECTED_MAPS_LINK, content)
 
+
+class TestMobileMenuToggleBorderless(unittest.TestCase):
+    """Verification of borderless styling and CSS resets for button#mobile-menu-toggle."""
+
+    TEST_PATHS = ["/", "/koleksi/", "/?s=&post_type=library_collection"]
+
+    def fetch_soup(self, path):
+        html = urllib.request.urlopen(f"{BASE_URL}{path}").read().decode("utf-8")
+        return BeautifulSoup(html, "html.parser")
+
+    def test_mobile_menu_toggle_attributes_and_classes(self):
+        """Verify button#mobile-menu-toggle has all required borderless utility classes."""
+        expected_classes = [
+            "bg-transparent",
+            "border-0",
+            "border-none",
+            "outline-none",
+            "focus:outline-none",
+            "focus:ring-0",
+            "shadow-none"
+        ]
+        for path in self.TEST_PATHS:
+            soup = self.fetch_soup(path)
+            btn = soup.find("button", {"id": "mobile-menu-toggle"})
+            self.assertIsNotNone(btn, f"mobile-menu-toggle button missing on {path}")
+            self.assertEqual(btn.get("type"), "button", f"type!=button on {path}")
+            self.assertEqual(btn.get("aria-expanded"), "false", f"aria-expanded!=false on {path}")
+            self.assertEqual(btn.get("aria-controls"), "mobile-menu", f"aria-controls!=mobile-menu on {path}")
+
+            btn_classes = btn.get("class", [])
+            if isinstance(btn_classes, str):
+                btn_classes = btn_classes.split()
+            for cls_name in expected_classes:
+                self.assertIn(cls_name, btn_classes, f"Class {cls_name} missing on mobile-menu-toggle on {path}")
+
+    def test_header_php_template_contains_utility_classes(self):
+        """Verify header.php template has borderless utility classes on mobile-menu-toggle."""
+        header_template_path = os.path.join(WORKTREE_DIR, "wp-content", "themes", "hello-elementor-child", "header.php")
+        self.assertTrue(os.path.exists(header_template_path), f"header.php not found at {header_template_path}")
+        with open(header_template_path, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        self.assertIn('id="mobile-menu-toggle"', content)
+        self.assertIn('bg-transparent border-0 border-none outline-none focus:outline-none focus:ring-0 shadow-none', content)
+
+    def test_mobile_menu_toggle_css_resets(self):
+        """Verify high-specificity CSS resets in umm-tokens.css and search-widget.css."""
+        tokens_css = urllib.request.urlopen(f"{BASE_URL}/wp-content/themes/hello-elementor-child/assets/css/umm-tokens.css").read().decode("utf-8")
+        widget_css = urllib.request.urlopen(f"{BASE_URL}/wp-content/plugins/umm-library-core/assets/css/search-widget.css").read().decode("utf-8")
+
+        for css_content, filename in [(tokens_css, "umm-tokens.css"), (widget_css, "search-widget.css")]:
+            self.assertIn("#mobile-menu-toggle", css_content, f"#mobile-menu-toggle selector missing in {filename}")
+            self.assertIn("border: none !important;", css_content, f"border: none !important missing in {filename}")
+            self.assertIn("border-width: 0 !important;", css_content, f"border-width: 0 !important missing in {filename}")
+            self.assertIn("outline: none !important;", css_content, f"outline: none !important missing in {filename}")
+            self.assertIn("box-shadow: none !important;", css_content, f"box-shadow: none !important missing in {filename}")
+            self.assertIn("background: transparent !important;", css_content, f"background: transparent !important missing in {filename}")
+            self.assertIn("#mobile-menu-toggle:focus", css_content, f":focus state missing in {filename}")
+            self.assertIn("#mobile-menu-toggle:focus-visible", css_content, f":focus-visible state missing in {filename}")
+            self.assertIn("#mobile-menu-toggle:hover", css_content, f":hover state missing in {filename}")
+            self.assertIn("#mobile-menu-toggle:active", css_content, f":active state missing in {filename}")
+
 if __name__ == "__main__":
     unittest.main()
