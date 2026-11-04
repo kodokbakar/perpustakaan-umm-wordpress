@@ -408,4 +408,60 @@ fi
 python3 "$SCRIPT_DIR/test_berita_page.py"
 echo "✓ Halaman Berita & Single Post dan seluruh komponennya valid."
 
+echo "=== 18. Validasi News Thumbnails & Homepage News & Agenda ==="
+python3 -c "
+import urllib.request
+from bs4 import BeautifulSoup
+
+# 1. Check Berita page cards thumbnails
+res = urllib.request.urlopen('http://localhost:48823/berita/')
+soup = BeautifulSoup(res.read().decode('utf-8'), 'html.parser')
+cards = soup.find_all(attrs={'data-purpose': 'news-card'})
+assert len(cards) == 10, f'Expected 10 news cards, found {len(cards)}'
+for idx, card in enumerate(cards, 1):
+    img = card.find('img')
+    assert img is not None, f'Card {idx} missing <img> thumbnail'
+    src = img.get('src')
+    assert src, f'Card {idx} missing src'
+    img_res = urllib.request.urlopen(src)
+    assert img_res.getcode() == 200, f'Card {idx} image {src} HTTP {img_res.getcode()}'
+
+# 2. Check Single Post featured banner
+res_single = urllib.request.urlopen('http://localhost:48823/workshop-mendeley-karya-ilmiah/')
+soup_single = BeautifulSoup(res_single.read().decode('utf-8'), 'html.parser')
+fb = soup_single.find('div', {'data-purpose': 'featured-banner'})
+assert fb is not None, 'Featured banner not found'
+img_fb = fb.find('img')
+assert img_fb is not None, 'Featured banner missing <img>'
+src_fb = img_fb.get('src')
+assert src_fb, 'Featured banner missing src'
+assert urllib.request.urlopen(src_fb).getcode() == 200, f'Banner image {src_fb} failed'
+
+# 3. Check Homepage News & Agenda
+res_home = urllib.request.urlopen('http://localhost:48823/')
+soup_home = BeautifulSoup(res_home.read().decode('utf-8'), 'html.parser')
+na = soup_home.find('section', {'data-purpose': 'news-and-agenda'})
+assert na is not None, 'Section news-and-agenda not found'
+
+# Check Lihat Semua buttons
+buttons = na.find_all('a', string=lambda s: s and 'Lihat Semua' in s)
+assert len(buttons) >= 2, 'Expected 2 Lihat Semua buttons'
+hrefs = [b.get('href', '') for b in buttons]
+assert any(h.endswith('/berita/') or h.endswith('/berita') for h in hrefs), 'Lihat Semua berita link missing'
+assert any('/berita/?kategori=agenda' in h or '/berita?kategori=agenda' in h for h in hrefs), 'Lihat Semua agenda link missing'
+
+# Check homepage news cards thumbnails
+articles = na.find_all('article')
+assert len(articles) >= 4, 'Expected at least 4 homepage news cards'
+for idx, art in enumerate(articles, 1):
+    art_img = art.find('img')
+    assert art_img is not None, f'Homepage article {idx} missing <img>'
+    src_art = art_img.get('src')
+    assert src_art, f'Homepage article {idx} missing src'
+    assert urllib.request.urlopen(src_art).getcode() == 200, f'Homepage article {idx} image {src_art} failed'
+
+print('PASS: News thumbnails on /berita/, single post featured banner, and homepage verified with HTTP 200.')
+"
+echo "✓ News thumbnails & Homepage News & Agenda valid."
+
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="

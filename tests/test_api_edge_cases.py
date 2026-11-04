@@ -280,6 +280,27 @@ class TestAssetAccessibility(unittest.TestCase):
         content = res.read()
         self.assertTrue(len(content) > 0)
 
+    def test_news_thumbnail_placeholders_accessibility(self):
+        svg_files = [
+            "news-thumb-workshop.svg",
+            "news-thumb-pengumuman.svg",
+            "news-thumb-agenda.svg",
+            "news-thumb-artikel.svg",
+            "news-placeholder.svg",
+        ]
+        for fn in svg_files:
+            theme_url = f"{BASE_URL}/wp-content/themes/hello-elementor-child/assets/images/{fn}"
+            res_theme = urllib.request.urlopen(theme_url)
+            self.assertEqual(res_theme.getcode(), 200, f"Failed accessing {theme_url}")
+            self.assertIn("image/svg+xml", res_theme.headers.get("Content-Type", ""))
+            self.assertIn(b"<svg", res_theme.read())
+
+            root_url = f"{BASE_URL}/assets/images/{fn}"
+            res_root = urllib.request.urlopen(root_url)
+            self.assertEqual(res_root.getcode(), 200, f"Failed accessing {root_url}")
+            self.assertIn("image/svg+xml", res_root.headers.get("Content-Type", ""))
+            self.assertIn(b"<svg", res_root.read())
+
 class TestSearchQueryMatching(unittest.TestCase):
     """Search query matching accuracy and normalization."""
 

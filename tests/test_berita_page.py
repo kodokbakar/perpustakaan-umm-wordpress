@@ -310,6 +310,19 @@ class TestBeritaCardsGrid(unittest.TestCase):
             # Read more permalink
             read_more = next((a for a in card.find_all('a') if 'Baca Selengkapnya' in a.get_text()), None)
             self.assertIsNotNone(read_more, f"Card {i} missing 'Baca Selengkapnya →' link")
+    def test_news_cards_render_thumbnails_http_200(self):
+        """Verify each of the 10 news cards renders an <img> thumbnail returning HTTP 200."""
+        self.assertEqual(len(self.cards), 10)
+        for i, card in enumerate(self.cards, 1):
+            img = card.find('img')
+            self.assertIsNotNone(img, f"Card {i} missing <img> thumbnail element")
+            src = img.get('src')
+            self.assertTrue(src, f"Card {i} <img> missing src attribute")
+            res = urllib.request.urlopen(src)
+            self.assertEqual(res.getcode(), 200, f"Card {i} thumbnail {src} returned HTTP {res.getcode()}")
+            content_type = res.headers.get("Content-Type", "")
+            self.assertTrue(any(t in content_type for t in ["image/svg", "image/png", "image/jpeg", "image/webp"]),
+                            f"Card {i} thumbnail {src} unexpected content-type {content_type}")
 
 class TestBeritaPagination(unittest.TestCase):
     """Validation of Pagination Bar matching FigCraft Node 1508."""
@@ -383,6 +396,16 @@ class TestBeritaSinglePostView(unittest.TestCase):
         self.assertIsNotNone(caption, "Caption text inside featured banner not found")
         self.assertIn("Dokumentasi Workshop", caption.get_text())
 
+    def test_featured_banner_img_renders_and_returns_http_200(self):
+        """Verify single post featured banner renders <img> and returns HTTP 200."""
+        fb = self.soup.find('div', {'data-purpose': 'featured-banner'})
+        self.assertIsNotNone(fb, "Featured banner container not found")
+        img = fb.find('img')
+        self.assertIsNotNone(img, "Featured banner missing <img> element")
+        src = img.get('src')
+        self.assertTrue(src, "Featured banner <img> missing src")
+        res = urllib.request.urlopen(src)
+        self.assertEqual(res.getcode(), 200, f"Featured banner image {src} returned HTTP {res.getcode()}")
     def test_article_narrative_and_quote_callout(self):
         narrative = self.soup.find('article', {'data-purpose': 'article-narrative'})
         self.assertIsNotNone(narrative, "Article narrative container not found")
@@ -544,6 +567,61 @@ class TestBeritaRegressions(unittest.TestCase):
         html = res.read().decode('utf-8')
         self.assertIn('data-purpose="layanan-page"', html)
 
+
+class TestHomepageNewsAndAgenda(unittest.TestCase):
+    """Validation of Homepage News & Agenda widget updates (thumbnails, links, and real permalinks)."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(f"{BASE_URL}/").read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+        self.section = self.soup.find('section', {'data-purpose': 'news-and-agenda'})
+
+    def test_news_agenda_section_present(self):
+        self.assertIsNotNone(self.section, "Homepage section data-purpose='news-and-agenda' not found")
+
+    def test_lihat_semua_buttons_link_correctly(self):
+        buttons = self.section.find_all('a', string=lambda s: s and 'Lihat Semua' in s)
+        self.assertGreaterEqual(len(buttons), 2, "Expected at least 2 'Lihat Semua' buttons")
+        hrefs = [b.get('href', '') for b in buttons]
+        self.assertTrue(any(h.endswith('/berita/') or h.endswith('/berita') for h in hrefs),
+                        f"Expected button linking to /berita/, found: {hrefs}")
+        self.assertTrue(any('/berita/?kategori=agenda' in h or '/berita?kategori=agenda' in h for h in hrefs),
+                        f"Expected button linking to /berita/?kategori=agenda, found: {hrefs}")
+
+    def test_homepage_news_cards_render_thumbnails_http_200(self):
+        articles = self.section.find_all('article')
+        self.assertGreaterEqual(len(articles), 4, f"Expected at least 4 news articles on homepage, got {len(articles)}")
+        for i, art in enumerate(articles, 1):
+            img = art.find('img')
+            self.assertIsNotNone(img, f"Homepage news article {i} missing <img>")
+            src = img.get('src')
+            self.assertTrue(src, f"Homepage news article {i} <img> missing src")
+            res = urllib.request.urlopen(src)
+            self.assertEqual(res.getcode(), 200, f"Homepage news article {i} image {src} returned HTTP {res.getcode()}")
+
+    def test_homepage_news_cards_link_to_real_posts(self):
+        articles = self.section.find_all('article')
+        for i, art in enumerate(articles, 1):
+            h4 = art.find('h4')
+            self.assertIsNotNone(h4, f"Article {i} missing h4")
+            a = h4.find('a')
+            self.assertIsNotNone(a, f"Article {i} title missing <a> link")
+            href = a.get('href')
+            self.assertNotEqual(href, '#', f"Article {i} has placeholder link '#'")
+            res = urllib.request.urlopen(href)
+            self.assertEqual(res.getcode(), 200, f"Article {i} link {href} returned HTTP {res.getcode()}")
+
+    def test_homepage_agenda_items_link_to_real_posts_or_category(self):
+        agenda_items = [
+            a for a in self.section.find_all('a')
+            if any(k in a.get_text() for k in ['Workshop AI', 'Kelas Literasi', 'Pelatihan Zotero'])
+        ]
+        self.assertGreaterEqual(len(agenda_items), 3, f"Expected 3 agenda items, found {len(agenda_items)}")
+        for ag in agenda_items:
+            href = ag.get('href', '')
+            self.assertNotEqual(href, '#', f"Agenda item has placeholder link '#'")
+            res = urllib.request.urlopen(href)
+            self.assertEqual(res.getcode(), 200, f"Agenda item link {href} returned HTTP {res.getcode()}")
 
 if __name__ == '__main__':
     unittest.main()
