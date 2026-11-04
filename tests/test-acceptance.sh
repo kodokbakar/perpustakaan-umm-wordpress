@@ -362,7 +362,7 @@ python3 -c "
 import urllib.request
 from bs4 import BeautifulSoup
 
-for path in ['/', '/koleksi/', '/?s=&post_type=library_collection']:
+for path in ['/', '/koleksi/', '/layanan/', '/?s=&post_type=library_collection']:
     html = urllib.request.urlopen(f'http://localhost:48823{path}').read().decode('utf-8')
     soup = BeautifulSoup(html, 'html.parser')
     btn = soup.find('button', {'id': 'mobile-menu-toggle'})
@@ -389,5 +389,14 @@ for css, name in [(tokens_css, 'umm-tokens.css'), (widget_css, 'search-widget.cs
 print('PASS: Mobile Menu Toggle borderless classes and CSS resets verified.')
 "
 echo "✓ Mobile Menu Toggle borderless styling valid."
+
+echo "=== 16. Validasi Halaman Layanan (Routing HTTP 200 & Suite Test) ==="
+HTTP_CODE=$(python3 -c "import urllib.request; print(urllib.request.urlopen('http://localhost:48823/layanan/').getcode())")
+if [ "$HTTP_CODE" != "200" ]; then
+    echo "FAIL: Expected 200 from http://localhost:48823/layanan/, got $HTTP_CODE"
+    exit 1
+fi
+python3 "$SCRIPT_DIR/test_layanan_page.py"
+echo "✓ Halaman Layanan dan seluruh komponennya valid."
 
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="

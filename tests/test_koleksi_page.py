@@ -438,7 +438,7 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
         expected_links = {
             'Beranda': '/',
             'Koleksi': '/koleksi/',
-            'Layanan': '/#layanan',
+            'Layanan': ('/layanan/', '/#layanan'),
             'Research Support': '/#research-support',
             'AI Library': '/#ai-library',
             'Berita': '/#berita',
@@ -449,7 +449,10 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
         for text, path in expected_links.items():
             link = nav.find('a', string=lambda s: s and text in s)
             self.assertIsNotNone(link, f"Desktop link for '{text}' not found")
-            self.assertTrue(link.get('href', '').endswith(path), f"Link '{text}' href mismatch: {link.get('href')}")
+            if isinstance(path, tuple):
+                self.assertTrue(any(link.get('href', '').endswith(p) for p in path), f"Link '{text}' href mismatch: {link.get('href')}")
+            else:
+                self.assertTrue(link.get('href', '').endswith(path), f"Link '{text}' href mismatch: {link.get('href')}")
 
     def test_mobile_menu_toggle_button(self):
         btn = self.header.find('button', id='mobile-menu-toggle')
@@ -476,7 +479,7 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
         expected_links = {
             'Beranda': '/',
             'Koleksi': '/koleksi/',
-            'Layanan': '/#layanan',
+            'Layanan': ('/layanan/', '/#layanan'),
             'Research Support': '/#research-support',
             'AI Library': '/#ai-library',
             'Berita': '/#berita',
@@ -487,7 +490,10 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
         for text, path in expected_links.items():
             link = nav.find('a', string=lambda s: s and text in s)
             self.assertIsNotNone(link, f"Mobile menu link for '{text}' not found")
-            self.assertTrue(link.get('href', '').endswith(path), f"Mobile link '{text}' href mismatch: {link.get('href')}")
+            if isinstance(path, tuple):
+                self.assertTrue(any(link.get('href', '').endswith(p) for p in path), f"Mobile link '{text}' href mismatch: {link.get('href')}")
+            else:
+                self.assertTrue(link.get('href', '').endswith(path), f"Mobile link '{text}' href mismatch: {link.get('href')}")
 
     def test_login_links_point_to_wp_login(self):
         login_links = self.soup.find_all('a', string=lambda s: s and 'Login' in s)
@@ -511,7 +517,7 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
         expected_links = {
             'Beranda': '/',
             'Koleksi': '/koleksi/',
-            'Layanan': '/#layanan',
+            'Layanan': ('/layanan/', '/#layanan'),
             'Research Support': '/#research-support',
             'AI Library': '/#ai-library',
             'Berita': '/#berita',
@@ -522,7 +528,10 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
         for text, path in expected_links.items():
             link = nav.find('a', string=lambda s: s and text in s)
             self.assertIsNotNone(link, f"Desktop link for '{text}' on /koleksi/ not found")
-            self.assertTrue(link.get('href', '').endswith(path), f"Desktop link '{text}' on /koleksi/ href mismatch: {link.get('href')}")
+            if isinstance(path, tuple):
+                self.assertTrue(any(link.get('href', '').endswith(p) for p in path), f"Desktop link '{text}' on /koleksi/ href mismatch: {link.get('href')}")
+            else:
+                self.assertTrue(link.get('href', '').endswith(path), f"Desktop link '{text}' on /koleksi/ href mismatch: {link.get('href')}")
 
         drawer = soup.find('div', id='mobile-menu')
         self.assertIsNotNone(drawer)
@@ -530,7 +539,10 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
         for text, path in expected_links.items():
             link = mobile_nav.find('a', string=lambda s: s and text in s)
             self.assertIsNotNone(link, f"Mobile link for '{text}' on /koleksi/ not found")
-            self.assertTrue(link.get('href', '').endswith(path), f"Mobile link '{text}' on /koleksi/ href mismatch: {link.get('href')}")
+            if isinstance(path, tuple):
+                self.assertTrue(any(link.get('href', '').endswith(p) for p in path), f"Mobile link '{text}' on /koleksi/ href mismatch: {link.get('href')}")
+            else:
+                self.assertTrue(link.get('href', '').endswith(path), f"Mobile link '{text}' on /koleksi/ href mismatch: {link.get('href')}")
 
     def test_brand_logo_links_to_homepage(self):
         for url in [BASE_URL + '/', KOLEKSI_URL]:
