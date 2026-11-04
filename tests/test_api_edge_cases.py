@@ -651,6 +651,44 @@ class TestSearchBordersAndOutlines(unittest.TestCase):
         self.assertIn("focus:outline-none", self.homepage_html)
         self.assertIn("shadow-none", self.homepage_html)
 
+
+    def test_mobile_menu_toggle_classes_in_homepage(self):
+        self.assertIn('button id="mobile-menu-toggle"', self.homepage_html)
+        self.assertIn("bg-transparent", self.homepage_html)
+        self.assertIn("border-0", self.homepage_html)
+        self.assertIn("border-none", self.homepage_html)
+        self.assertIn("outline-none", self.homepage_html)
+        self.assertIn("focus:outline-none", self.homepage_html)
+        self.assertIn("focus:ring-0", self.homepage_html)
+        self.assertIn("shadow-none", self.homepage_html)
+
+    def test_mobile_menu_toggle_css_in_umm_tokens(self):
+        self.assertIn("#mobile-menu-toggle", self.tokens_css)
+        self.assertIn("button#mobile-menu-toggle", self.tokens_css)
+        self.assertIn("header #mobile-menu-toggle", self.tokens_css)
+        self.assertIn("border: none !important;", self.tokens_css)
+        self.assertIn("border-width: 0 !important;", self.tokens_css)
+        self.assertIn("outline: none !important;", self.tokens_css)
+        self.assertIn("box-shadow: none !important;", self.tokens_css)
+        self.assertIn("background: transparent !important;", self.tokens_css)
+        self.assertIn("#mobile-menu-toggle:focus", self.tokens_css)
+        self.assertIn("#mobile-menu-toggle:focus-visible", self.tokens_css)
+        self.assertIn("#mobile-menu-toggle:hover", self.tokens_css)
+        self.assertIn("#mobile-menu-toggle:active", self.tokens_css)
+
+    def test_mobile_menu_toggle_css_in_search_widget(self):
+        self.assertIn("#mobile-menu-toggle", self.widget_css)
+        self.assertIn("button#mobile-menu-toggle", self.widget_css)
+        self.assertIn("header #mobile-menu-toggle", self.widget_css)
+        self.assertIn("border: none !important;", self.widget_css)
+        self.assertIn("border-width: 0 !important;", self.widget_css)
+        self.assertIn("outline: none !important;", self.widget_css)
+        self.assertIn("box-shadow: none !important;", self.widget_css)
+        self.assertIn("background: transparent !important;", self.widget_css)
+        self.assertIn("#mobile-menu-toggle:focus", self.widget_css)
+        self.assertIn("#mobile-menu-toggle:focus-visible", self.widget_css)
+        self.assertIn("#mobile-menu-toggle:hover", self.widget_css)
+        self.assertIn("#mobile-menu-toggle:active", self.widget_css)
     def test_hero_search_input_css_in_umm_tokens(self):
         self.assertIn(".umm-search-input", self.tokens_css)
         self.assertIn("input.umm-search-input", self.tokens_css)

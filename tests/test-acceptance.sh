@@ -357,4 +357,37 @@ echo "=== 14. Validasi Halaman Koleksi (Routing, Header State, Hero, 4 Kategori,
 python3 "$SCRIPT_DIR/test_koleksi_page.py"
 echo "✓ Halaman Koleksi dan seluruh komponennya valid."
 
+echo "=== 15. Validasi Mobile Menu Toggle Borderless Styling ==="
+python3 -c "
+import urllib.request
+from bs4 import BeautifulSoup
+
+for path in ['/', '/koleksi/', '/?s=&post_type=library_collection']:
+    html = urllib.request.urlopen(f'http://localhost:48823{path}').read().decode('utf-8')
+    soup = BeautifulSoup(html, 'html.parser')
+    btn = soup.find('button', {'id': 'mobile-menu-toggle'})
+    assert btn is not None, f'mobile-menu-toggle button missing on {path}'
+    classes = btn.get('class', [])
+    for expected in ['bg-transparent', 'border-0', 'border-none', 'outline-none', 'focus:outline-none', 'focus:ring-0', 'shadow-none']:
+        assert expected in classes, f'{expected} class missing on mobile-menu-toggle on {path}'
+
+tokens_css = urllib.request.urlopen('http://localhost:48823/wp-content/themes/hello-elementor-child/assets/css/umm-tokens.css').read().decode('utf-8')
+widget_css = urllib.request.urlopen('http://localhost:48823/wp-content/plugins/umm-library-core/assets/css/search-widget.css').read().decode('utf-8')
+
+for css, name in [(tokens_css, 'umm-tokens.css'), (widget_css, 'search-widget.css')]:
+    assert '#mobile-menu-toggle' in css, f'#mobile-menu-toggle missing in {name}'
+    assert 'border: none !important' in css, f'border: none !important missing in {name}'
+    assert 'border-width: 0 !important' in css, f'border-width: 0 !important missing in {name}'
+    assert 'outline: none !important' in css, f'outline: none !important missing in {name}'
+    assert 'box-shadow: none !important' in css, f'box-shadow: none !important missing in {name}'
+    assert 'background: transparent !important' in css, f'background: transparent !important missing in {name}'
+    assert '#mobile-menu-toggle:focus' in css, f':focus state missing in {name}'
+    assert '#mobile-menu-toggle:focus-visible' in css, f':focus-visible state missing in {name}'
+    assert '#mobile-menu-toggle:hover' in css, f':hover state missing in {name}'
+    assert '#mobile-menu-toggle:active' in css, f':active state missing in {name}'
+
+print('PASS: Mobile Menu Toggle borderless classes and CSS resets verified.')
+"
+echo "✓ Mobile Menu Toggle borderless styling valid."
+
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="
