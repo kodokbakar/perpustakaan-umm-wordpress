@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="bg-pengumuman" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="60%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#880816"/>
+    </linearGradient>
+    <linearGradient id="overlay-peng" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.75"/>
+      <stop offset="60%" stop-color="#000000" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.3"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg-pengumuman)"/>
+  <g opacity="0.07">
+    <circle cx="650" cy="120" r="240" fill="#FFFFFF"/>
+    <circle cx="150" cy="400" r="160" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+    <line x1="0" y1="100" x2="800" y2="400" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+  <!-- Central Icon Graphic: Megaphone / Announcement -->
+  <g transform="translate(340, 110)" fill="#FFFFFF" opacity="0.95">
+    <path d="M20,60 L50,60 L90,95 L90,15 L50,50 L20,50 Z" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M45,60 L45,85 A8,8 0 0,0 53,93 L60,93" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <path d="M100,35 A30,30 0 0,1 100,75" fill="none" stroke="#FECACA" stroke-width="5" stroke-linecap="round"/>
+    <path d="M112,25 A50,50 0 0,1 112,85" fill="none" stroke="#FECACA" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <rect width="800" height="500" fill="url(#overlay-peng)"/>
+  <rect x="50" y="320" width="150" height="30" rx="6" fill="#000000" fill-opacity="0.5"/>
+  <text x="65" y="340" font-family="'Inter', -apple-system, sans-serif" font-size="12" font-weight="700" fill="#93C5FD" letter-spacing="2">PENGUMUMAN</text>
+  <text x="50" y="385" font-family="'Inter', -apple-system, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF">Warta &amp; Pemberitahuan Resmi</text>
+  <text x="50" y="415" font-family="'Inter', -apple-system, sans-serif" font-size="14" font-weight="500" fill="#E2E8F0">UPT Perpustakaan Universitas Muhammadiyah Malang</text>
+  <rect x="50" y="445" width="60" height="4" rx="2" fill="#93C5FD"/>
+</svg>

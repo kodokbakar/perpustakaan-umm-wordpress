@@ -141,8 +141,13 @@ while (have_posts()) :
 
                 <!-- Featured Image Banner (Node 1600) -->
                 <div class="relative w-full h-64 sm:h-96 rounded-2xl overflow-hidden bg-gradient-to-br from-[#880816] via-[#ab1121] to-[#58040d] shadow-sm flex flex-col justify-end p-5 sm:p-6" data-purpose="featured-banner">
-                    <?php if (has_post_thumbnail()) : ?>
-                        <?php the_post_thumbnail('full', ['class' => 'absolute inset-0 w-full h-full object-cover']); ?>
+                    <?php
+                    $featured_thumb_url = function_exists('umm_get_post_thumbnail_url')
+                        ? umm_get_post_thumbnail_url($post_id, 'full')
+                        : get_the_post_thumbnail_url($post_id, 'full');
+                    if (!empty($featured_thumb_url)) :
+                    ?>
+                        <img src="<?php echo esc_url($featured_thumb_url); ?>" alt="<?php echo esc_attr(get_the_title()); ?>" class="absolute inset-0 w-full h-full object-cover">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
                     <?php endif; ?>
                     <p class="relative z-10 text-xs sm:text-sm font-medium text-white/90 leading-snug drop-shadow">
