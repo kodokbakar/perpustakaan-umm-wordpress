@@ -77,3 +77,66 @@ add_action('elementor/widgets/register', function($widgets_manager) {
     $widgets_manager->register(new \UMM_AI_Research_Widget());
     $widgets_manager->register(new \UMM_News_Agenda_Widget());
 });
+
+/**
+ * Auto-provision Layanan page and rewrite rules
+ */
+add_action('init', function() {
+    add_rewrite_rule('^layanan/?$', 'index.php?pagename=layanan', 'top');
+
+    if (!defined('DOING_CRON') && !defined('DOING_AJAX') && is_blog_installed()) {
+        $page = get_page_by_path('layanan');
+        if (!$page) {
+            wp_insert_post([
+                'post_title'    => 'Layanan',
+                'post_name'     => 'layanan',
+                'post_status'   => 'publish',
+                'post_type'     => 'page',
+                'page_template' => 'page-layanan.php',
+            ]);
+        } elseif (get_post_meta($page->ID, '_wp_page_template', true) !== 'page-layanan.php') {
+            update_post_meta($page->ID, '_wp_page_template', 'page-layanan.php');
+        }
+    }
+});
+
+/**
+ * Fallback route handler for /layanan/
+ */
+add_filter('template_include', function($template) {
+    $path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if ($path === 'layanan' || strpos($path, 'layanan/') === 0 || is_page('layanan')) {
+        $layanan_template = locate_template('page-layanan.php');
+        if ($layanan_template) {
+            status_header(200);
+            global $wp_query;
+            if ($wp_query) {
+                $wp_query->is_404 = false;
+            }
+            return $layanan_template;
+        }
+    }
+    return $template;
+});
+
+add_action('template_redirect', function() {
+    $path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if (($path === 'layanan' || strpos($path, 'layanan/') === 0) && is_404()) {
+        status_header(200);
+        global $wp_query;
+        if ($wp_query) {
+            $wp_query->is_404 = false;
+            $wp_query->is_page = true;
+            $page = get_page_by_path('layanan');
+            if ($page) {
+                $wp_query->queried_object = $page;
+                $wp_query->queried_object_id = $page->ID;
+            }
+        }
+        $layanan_template = locate_template('page-layanan.php');
+        if ($layanan_template) {
+            include $layanan_template;
+            exit;
+        }
+    }
+});
