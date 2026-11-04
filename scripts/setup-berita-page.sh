@@ -53,6 +53,7 @@ $posts_data = [
         "slug"         => "workshop-mendeley-karya-ilmiah",
         "cat"          => "berita",
         "badge"        => "WORKSHOP",
+        "thumb"        => "news-thumb-workshop.svg",
         "author"       => "Humas Perpus",
         "date"         => "2024-05-20 12:00:00",
         "display_date" => "20 Mei 2024",
@@ -67,6 +68,7 @@ $posts_data = [
         "slug"         => "perpanjangan-akses-database-proquest-ebsco-2024",
         "cat"          => "pengumuman",
         "badge"        => "PENGUMUMAN",
+        "thumb"        => "news-thumb-pengumuman.svg",
         "author"       => "Divisi E-Resources",
         "date"         => "2024-05-20 11:00:00",
         "display_date" => "18 Mei 2024",
@@ -81,6 +83,7 @@ $posts_data = [
         "slug"         => "bimbingan-teknis-pemanfaatan-ai-riset",
         "cat"          => "agenda",
         "badge"        => "AGENDA",
+        "thumb"        => "news-thumb-agenda.svg",
         "author"       => "Pustakawan AI",
         "date"         => "2024-05-20 10:00:00",
         "display_date" => "25 Mei 2024",
@@ -95,6 +98,7 @@ $posts_data = [
         "slug"         => "strategi-menembus-jurnal-scopus",
         "cat"          => "artikel",
         "badge"        => "ARTIKEL",
+        "thumb"        => "news-thumb-artikel.svg",
         "author"       => "Dr. Sulastri",
         "date"         => "2024-05-20 09:00:00",
         "display_date" => "15 Mei 2024",
@@ -109,6 +113,7 @@ $posts_data = [
         "slug"         => "kunjungan-bimtek-mahasiswa-overseas",
         "cat"          => "berita",
         "badge"        => "BERITA",
+        "thumb"        => "news-thumb-workshop.svg",
         "author"       => "Admin",
         "date"         => "2024-05-20 08:00:00",
         "display_date" => "12 Mei 2024",
@@ -123,6 +128,7 @@ $posts_data = [
         "slug"         => "penyesuaian-jam-layanan-libur-nasional",
         "cat"          => "pengumuman",
         "badge"        => "PENGUMUMAN",
+        "thumb"        => "news-thumb-pengumuman.svg",
         "author"       => "Tata Usaha",
         "date"         => "2024-05-20 07:00:00",
         "display_date" => "10 Mei 2024",
@@ -137,6 +143,7 @@ $posts_data = [
         "slug"         => "kelas-literasi-informasi-zotero",
         "cat"          => "agenda",
         "badge"        => "AGENDA",
+        "thumb"        => "news-thumb-agenda.svg",
         "author"       => "Tim Literasi",
         "date"         => "2024-05-20 06:00:00",
         "display_date" => "27 Mei 2024",
@@ -151,6 +158,7 @@ $posts_data = [
         "slug"         => "etika-penggunaan-ai-skripsi",
         "cat"          => "artikel",
         "badge"        => "ARTIKEL",
+        "thumb"        => "news-thumb-artikel.svg",
         "author"       => "Farhan Ramadhan",
         "date"         => "2024-05-20 05:00:00",
         "display_date" => "08 Mei 2024",
@@ -165,6 +173,7 @@ $posts_data = [
         "slug"         => "pustakawan-umm-pemateri-pesmaba",
         "cat"          => "berita",
         "badge"        => "BERITA",
+        "thumb"        => "news-placeholder.svg",
         "author"       => "Humas Perpus",
         "date"         => "2024-05-20 04:00:00",
         "display_date" => "05 Mei 2024",
@@ -179,6 +188,7 @@ $posts_data = [
         "slug"         => "tata-cara-bebas-pustaka-online-wisuda",
         "cat"          => "pengumuman",
         "badge"        => "PENGUMUMAN",
+        "thumb"        => "news-thumb-pengumuman.svg",
         "author"       => "Layanan Pemustaka",
         "date"         => "2024-05-20 03:00:00",
         "display_date" => "01 Mei 2024",
@@ -211,6 +221,7 @@ foreach ($posts_data as $p) {
                 wp_set_post_tags($post_id, $p["tags"]);
             }
             update_post_meta($post_id, "_umm_news_badge", $p["badge"]);
+            update_post_meta($post_id, "_umm_news_thumbnail", $p["thumb"]);
             update_post_meta($post_id, "_umm_news_author", $p["author"]);
             update_post_meta($post_id, "_umm_display_date", $p["display_date"]);
             update_post_meta($post_id, "_umm_quote_text", $p["quote"]);
@@ -232,6 +243,7 @@ foreach ($posts_data as $p) {
             wp_set_post_tags($existing->ID, $p["tags"]);
         }
         update_post_meta($existing->ID, "_umm_news_badge", $p["badge"]);
+        update_post_meta($existing->ID, "_umm_news_thumbnail", $p["thumb"]);
         update_post_meta($existing->ID, "_umm_news_author", $p["author"]);
         update_post_meta($existing->ID, "_umm_display_date", $p["display_date"]);
         update_post_meta($existing->ID, "_umm_quote_text", $p["quote"]);
