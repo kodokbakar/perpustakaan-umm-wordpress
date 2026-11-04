@@ -104,6 +104,38 @@ class TestHeaderNavigationState(unittest.TestCase):
         layanan_link = nav.find('a', string=lambda s: s and 'Layanan' in s)
         self.assertNotIn("border-b-2", layanan_link.get('class', []))
 
+    def test_layanan_menu_active_with_query_params(self):
+        query_url = f"{LAYANAN_URL}?filter=riset"
+        html = urllib.request.urlopen(query_url).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        nav = soup.find('header', {'data-purpose': 'navigation-header'}).find('nav')
+        layanan_link = nav.find('a', string=lambda s: s and 'Layanan' in s)
+        self.assertIn("border-b-2", layanan_link.get('class', []))
+        self.assertIn("text-brand-red", layanan_link.get('class', []))
+
+        beranda_link = nav.find('a', string=lambda s: s and 'Beranda' in s)
+        self.assertNotIn("border-b-2", beranda_link.get('class', []))
+
+    def test_mobile_menu_inactive_on_homepage(self):
+        mobile_menu = self.home_soup.find('div', {'id': 'mobile-menu'})
+        self.assertIsNotNone(mobile_menu)
+        layanan_link = mobile_menu.find('a', string=lambda s: s and 'Layanan' in s)
+        self.assertIsNotNone(layanan_link)
+        self.assertNotIn("bg-red-50/70", layanan_link.get('class', []))
+
+        beranda_link = mobile_menu.find('a', string=lambda s: s and 'Beranda' in s)
+        self.assertIn("bg-red-50/70", beranda_link.get('class', []))
+
+    def test_mobile_menu_inactive_on_koleksi_page(self):
+        mobile_menu = self.koleksi_soup.find('div', {'id': 'mobile-menu'})
+        self.assertIsNotNone(mobile_menu)
+        layanan_link = mobile_menu.find('a', string=lambda s: s and 'Layanan' in s)
+        self.assertIsNotNone(layanan_link)
+        self.assertNotIn("bg-red-50/70", layanan_link.get('class', []))
+
+        koleksi_link = mobile_menu.find('a', string=lambda s: s and 'Koleksi' in s)
+        self.assertIn("bg-red-50/70", koleksi_link.get('class', []))
+
 
 class TestLayananHeroBanner(unittest.TestCase):
     """Validation of Hero Banner (Node 928) Title, Subtitle, and 3 Status Badges."""
@@ -171,6 +203,19 @@ class TestFilterTabsBar(unittest.TestCase):
         classes = btn_all.get('class', [])
         self.assertIn("bg-[#880816]", classes)
         self.assertIn("text-white", classes)
+
+    def test_filter_tabs_accessibility_attributes(self):
+        tablist = self.tabs_section.find('div', {'role': 'tablist'})
+        self.assertIsNotNone(tablist, "Element with role='tablist' not found")
+        self.assertTrue(tablist.has_attr('aria-label'))
+
+        buttons = tablist.find_all('button', {'role': 'tab'})
+        self.assertEqual(len(buttons), 5, "Expected 5 buttons with role='tab'")
+
+        for btn in buttons:
+            self.assertEqual(btn.get('type'), 'button')
+            self.assertIn(btn.get('aria-selected'), ['true', 'false'])
+            self.assertTrue(btn.has_attr('data-filter'))
 
 
 class TestServicesDirectoryGrid(unittest.TestCase):
@@ -270,6 +315,41 @@ class TestServicesDirectoryGrid(unittest.TestCase):
             self.assertIsNotNone(desc)
             self.assertTrue(len(desc.text.strip()) > 30, f"Description too short for card {exp['id']}")
 
+    def test_services_category_distribution(self):
+        cat_counts = {}
+        for card in self.cards:
+            cat = card.get('data-category')
+            cat_counts[cat] = cat_counts.get(cat, 0) + 1
+
+        self.assertEqual(cat_counts.get('sirkulasi'), 2)
+        self.assertEqual(cat_counts.get('riset'), 4)
+        self.assertEqual(cat_counts.get('bebas-pustaka'), 1)
+        self.assertEqual(cat_counts.get('fasilitas'), 1)
+        self.assertEqual(sum(cat_counts.values()), 8)
+
+    def test_service_cards_icon_styling(self):
+        for card in self.cards:
+            icon_container = card.find('div', {'class': lambda c: c and 'rounded-full' in c and 'bg-[#FAEAEB]' in c})
+            self.assertIsNotNone(icon_container, f"Icon container with #FAEAEB missing in card {card.get('data-card-id')}")
+            icon = icon_container.find('i')
+            self.assertIsNotNone(icon, f"FontAwesome icon <i> missing in card {card.get('data-card-id')}")
+            classes = icon.get('class', [])
+            self.assertTrue(any('fa-' in c for c in classes), f"FontAwesome class missing in card {card.get('data-card-id')}")
+
+    def test_service_cards_cta_buttons(self):
+        for card in self.cards:
+            cta = card.find('a')
+            self.assertIsNotNone(cta, f"CTA link <a> missing in card {card.get('data-card-id')}")
+            classes = cta.get('class', [])
+            self.assertIn("bg-[#FAEAEB]", classes)
+            self.assertIn("text-[#880816]", classes)
+            arrow = cta.find('i', {'class': lambda c: c and 'fa-arrow-right' in c})
+            self.assertIsNotNone(arrow, f"Arrow icon missing in CTA for card {card.get('data-card-id')}")
+
+        ask_card = [c for c in self.cards if c.get('data-card-id') == 'ask-librarian'][0]
+        ask_cta = ask_card.find('a')
+        self.assertEqual(ask_cta['href'], 'https://wa.me/6282143777735')
+
 
 class TestHelpdeskHoursSection(unittest.TestCase):
     """Validation of Helpdesk & Hours Section (Node 1083)."""
@@ -308,6 +388,18 @@ class TestHelpdeskHoursSection(unittest.TestCase):
         self.assertIsNotNone(wa_link, "WhatsApp button link not found")
         self.assertIn("+62 821 4377 7735", wa_link.text)
 
+    def test_whatsapp_button_attributes(self):
+        wa_link = self.section.find('a', href=lambda h: h and 'wa.me/6282143777735' in h)
+        self.assertIsNotNone(wa_link, "WhatsApp button link not found")
+        self.assertEqual(wa_link.get('target'), '_blank')
+        self.assertIn('noopener', wa_link.get('rel', []))
+        self.assertIn('noreferrer', wa_link.get('rel', []))
+        self.assertIsNotNone(wa_link.find('i', {'class': lambda c: c and 'fa-whatsapp' in c}))
+
+    def test_helpdesk_hours_styling_and_classes(self):
+        inner_card = self.section.find('div', {'class': lambda c: c and 'bg-slate-50' in c and 'rounded-2xl' in c})
+        self.assertIsNotNone(inner_card, "Helpdesk inner card container not found")
+
 
 class TestClientSideFilterScript(unittest.TestCase):
     """Validation of Client-Side Filter Script."""
@@ -327,6 +419,37 @@ class TestFooterIntegration(unittest.TestCase):
         soup = BeautifulSoup(html, 'html.parser')
         footer = soup.find('footer', {'data-purpose': 'site-footer'})
         self.assertIsNotNone(footer, "Site footer not found on Layanan page")
+
+
+class TestLayananPageTokensAndMetadata(unittest.TestCase):
+    """Validation of design tokens and structural layout matching FigCraft Node 896."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(LAYANAN_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+
+    def test_page_canvas_background(self):
+        main = self.soup.find('main', {'data-purpose': 'layanan-page'})
+        self.assertIsNotNone(main)
+        self.assertIn("bg-[#fcfdfd]", main.get('class', []))
+
+    def test_hero_gradient_tokens(self):
+        hero = self.soup.find('section', {'data-purpose': 'layanan-hero'})
+        self.assertIsNotNone(hero)
+        classes = hero.get('class', [])
+        self.assertIn("bg-gradient-to-r", classes)
+        self.assertIn("from-[#58040d]", classes)
+        self.assertIn("via-[#880816]", classes)
+        self.assertIn("to-[#58040d]", classes)
+
+    def test_services_grid_responsive_classes(self):
+        grid = self.soup.find('div', {'id': 'services-grid'})
+        self.assertIsNotNone(grid)
+        classes = grid.get('class', [])
+        self.assertIn("grid", classes)
+        self.assertIn("grid-cols-1", classes)
+        self.assertIn("md:grid-cols-2", classes)
+        self.assertIn("gap-5", classes)
 
 
 if __name__ == "__main__":
