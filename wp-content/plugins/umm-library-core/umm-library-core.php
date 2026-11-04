@@ -79,10 +79,12 @@ add_action('elementor/widgets/register', function($widgets_manager) {
 });
 
 /**
- * Auto-provision Layanan page and rewrite rules
+ * Auto-provision Layanan & Berita pages and rewrite rules
  */
 add_action('init', function() {
     add_rewrite_rule('^layanan/?$', 'index.php?pagename=layanan', 'top');
+    add_rewrite_rule('^berita/?$', 'index.php?pagename=berita', 'top');
+    add_rewrite_rule('^berita/page/([0-9]+)/?$', 'index.php?pagename=berita&paged=$matches[1]', 'top');
 
     if (!defined('DOING_CRON') && !defined('DOING_AJAX') && is_blog_installed()) {
         $page = get_page_by_path('layanan');
@@ -96,6 +98,19 @@ add_action('init', function() {
             ]);
         } elseif (get_post_meta($page->ID, '_wp_page_template', true) !== 'page-layanan.php') {
             update_post_meta($page->ID, '_wp_page_template', 'page-layanan.php');
+        }
+
+        $page_berita = get_page_by_path('berita');
+        if (!$page_berita) {
+            wp_insert_post([
+                'post_title'    => 'Berita',
+                'post_name'     => 'berita',
+                'post_status'   => 'publish',
+                'post_type'     => 'page',
+                'page_template' => 'page-berita.php',
+            ]);
+        } elseif (get_post_meta($page_berita->ID, '_wp_page_template', true) !== 'page-berita.php') {
+            update_post_meta($page_berita->ID, '_wp_page_template', 'page-berita.php');
         }
     }
 });
@@ -114,6 +129,18 @@ add_filter('template_include', function($template) {
                 $wp_query->is_404 = false;
             }
             return $layanan_template;
+        }
+    }
+
+    if ($path === 'berita' || strpos($path, 'berita/') === 0 || is_page('berita')) {
+        $berita_template = locate_template('page-berita.php');
+        if ($berita_template) {
+            status_header(200);
+            global $wp_query;
+            if ($wp_query) {
+                $wp_query->is_404 = false;
+            }
+            return $berita_template;
         }
     }
     return $template;
@@ -136,6 +163,25 @@ add_action('template_redirect', function() {
         $layanan_template = locate_template('page-layanan.php');
         if ($layanan_template) {
             include $layanan_template;
+            exit;
+        }
+    }
+
+    if (($path === 'berita' || strpos($path, 'berita/') === 0) && is_404()) {
+        status_header(200);
+        global $wp_query;
+        if ($wp_query) {
+            $wp_query->is_404 = false;
+            $wp_query->is_page = true;
+            $page = get_page_by_path('berita');
+            if ($page) {
+                $wp_query->queried_object = $page;
+                $wp_query->queried_object_id = $page->ID;
+            }
+        }
+        $berita_template = locate_template('page-berita.php');
+        if ($berita_template) {
+            include $berita_template;
             exit;
         }
     }

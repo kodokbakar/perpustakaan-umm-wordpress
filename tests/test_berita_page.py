@@ -1,0 +1,549 @@
+#!/usr/bin/env python3
+"""
+Test Suite: Berita Page & Single Post Detail Validation
+Verifies the Berita listing page (http://localhost:48823/berita/) and
+single post detail view according to FigCraft nodes 1308 and 1548 design and specifications.
+"""
+
+import os
+import unittest
+import urllib.request
+import urllib.error
+from urllib.parse import quote
+from bs4 import BeautifulSoup
+
+BASE_URL = os.environ.get("WORDPRESS_BASE_URL", "http://localhost:48823")
+BERITA_URL = f"{BASE_URL}/berita/"
+SINGLE_POST_URL = f"{BASE_URL}/workshop-mendeley-karya-ilmiah/"
+
+
+class TestBeritaRouting(unittest.TestCase):
+    """Validation of Berita routes and HTTP response codes."""
+
+    def test_berita_url_returns_http_200(self):
+        res = urllib.request.urlopen(BERITA_URL)
+        self.assertEqual(res.getcode(), 200, f"Expected 200 from {BERITA_URL}, got {res.getcode()}")
+        self.assertIn("text/html", res.headers.get("Content-Type", ""))
+
+    def test_berita_url_without_trailing_slash_resolves(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/berita")
+        self.assertEqual(res.getcode(), 200, f"Expected 200 from {BASE_URL}/berita, got {res.getcode()}")
+
+    def test_single_post_returns_http_200(self):
+        res = urllib.request.urlopen(SINGLE_POST_URL)
+        self.assertEqual(res.getcode(), 200, f"Expected 200 from {SINGLE_POST_URL}, got {res.getcode()}")
+
+    def test_berita_page_purpose_marker_present(self):
+        html = urllib.request.urlopen(BERITA_URL).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        main = soup.find('main', {'data-purpose': 'berita-page'})
+        self.assertIsNotNone(main, "Main element with data-purpose='berita-page' not found")
+
+    def test_single_berita_page_purpose_marker_present(self):
+        html = urllib.request.urlopen(SINGLE_POST_URL).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        main = soup.find('main', {'data-purpose': 'single-berita-page'})
+        self.assertIsNotNone(main, "Main element with data-purpose='single-berita-page' not found")
+    def test_berita_paged_route_resolves(self):
+        res = urllib.request.urlopen(f"{BERITA_URL}page/1/")
+        self.assertEqual(res.getcode(), 200, f"Expected 200 from {BERITA_URL}page/1/, got {res.getcode()}")
+
+    def test_nonexistent_post_returns_404(self):
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(f"{BASE_URL}/nonexistent-post-slug-xyz123/")
+        self.assertEqual(ctx.exception.code, 404, f"Expected 404, got {ctx.exception.code}")
+
+
+class TestBeritaHeaderNav(unittest.TestCase):
+    """Validation of header navigation active/inactive states."""
+
+    def setUp(self):
+        self.berita_soup = BeautifulSoup(urllib.request.urlopen(BERITA_URL).read().decode('utf-8'), 'html.parser')
+        self.single_soup = BeautifulSoup(urllib.request.urlopen(SINGLE_POST_URL).read().decode('utf-8'), 'html.parser')
+        self.home_soup = BeautifulSoup(urllib.request.urlopen(f"{BASE_URL}/").read().decode('utf-8'), 'html.parser')
+        self.layanan_soup = BeautifulSoup(urllib.request.urlopen(f"{BASE_URL}/layanan/").read().decode('utf-8'), 'html.parser')
+        self.koleksi_soup = BeautifulSoup(urllib.request.urlopen(f"{BASE_URL}/koleksi/").read().decode('utf-8'), 'html.parser')
+
+    def test_desktop_nav_berita_active_on_berita_page(self):
+        nav = self.berita_soup.find('header', {'data-purpose': 'navigation-header'}).find('nav')
+        self.assertIsNotNone(nav, "Header nav not found")
+
+        berita_link = nav.find('a', string=lambda s: s and 'Berita' in s)
+        self.assertIsNotNone(berita_link, "Link 'Berita' not found in desktop nav")
+        classes = berita_link.get('class', [])
+        self.assertIn("text-brand-red", classes)
+        self.assertIn("font-bold", classes)
+        self.assertIn("border-b-2", classes)
+        self.assertIn("border-brand-red", classes)
+        self.assertIn("pb-1", classes)
+
+        # Other items must not be active
+        for name in ['Beranda', 'Koleksi', 'Layanan']:
+            link = nav.find('a', string=lambda s, n=name: s and n in s)
+            self.assertIsNotNone(link, f"Link '{name}' not found")
+            self.assertNotIn("border-b-2", link.get('class', []))
+
+    def test_mobile_drawer_berita_active_on_berita_page(self):
+        mobile_menu = self.berita_soup.find('div', {'id': 'mobile-menu'})
+        self.assertIsNotNone(mobile_menu, "Mobile menu #mobile-menu not found")
+
+        berita_link = mobile_menu.find('a', string=lambda s: s and 'Berita' in s)
+        self.assertIsNotNone(berita_link, "Mobile link 'Berita' not found")
+        classes = berita_link.get('class', [])
+        self.assertIn("text-brand-red", classes)
+        self.assertIn("font-bold", classes)
+        self.assertIn("bg-red-50/70", classes)
+
+        for name in ['Beranda', 'Koleksi', 'Layanan']:
+            link = mobile_menu.find('a', string=lambda s, n=name: s and n in s)
+            self.assertIsNotNone(link, f"Mobile link '{name}' not found")
+            self.assertNotIn("bg-red-50/70", link.get('class', []))
+
+    def test_berita_active_on_single_post(self):
+        nav = self.single_soup.find('header', {'data-purpose': 'navigation-header'}).find('nav')
+        berita_link = nav.find('a', string=lambda s: s and 'Berita' in s)
+        classes = berita_link.get('class', [])
+        self.assertIn("text-brand-red", classes)
+        self.assertIn("font-bold", classes)
+        self.assertIn("border-b-2", classes)
+
+        mobile_menu = self.single_soup.find('div', {'id': 'mobile-menu'})
+        mob_berita = mobile_menu.find('a', string=lambda s: s and 'Berita' in s)
+        mob_classes = mob_berita.get('class', [])
+        self.assertIn("text-brand-red", mob_classes)
+        self.assertIn("font-bold", mob_classes)
+        self.assertIn("bg-red-50/70", mob_classes)
+
+    def test_berita_inactive_on_other_pages(self):
+        # Homepage
+        nav_home = self.home_soup.find('header', {'data-purpose': 'navigation-header'}).find('nav')
+        link_home_berita = nav_home.find('a', string=lambda s: s and 'Berita' in s)
+        self.assertNotIn("border-b-2", link_home_berita.get('class', []))
+
+        # Layanan page
+        nav_layanan = self.layanan_soup.find('header', {'data-purpose': 'navigation-header'}).find('nav')
+        link_layanan_berita = nav_layanan.find('a', string=lambda s: s and 'Berita' in s)
+        self.assertNotIn("border-b-2", link_layanan_berita.get('class', []))
+
+        # Koleksi page
+        nav_koleksi = self.koleksi_soup.find('header', {'data-purpose': 'navigation-header'}).find('nav')
+        link_koleksi_berita = nav_koleksi.find('a', string=lambda s: s and 'Berita' in s)
+        self.assertNotIn("border-b-2", link_koleksi_berita.get('class', []))
+
+
+class TestBeritaHeroBanner(unittest.TestCase):
+    """Validation of Hero Banner matching FigCraft Node 1370."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(BERITA_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+        self.hero = self.soup.find('section', {'data-purpose': 'berita-hero'})
+
+    def test_hero_section_exists(self):
+        self.assertIsNotNone(self.hero, "Section with data-purpose='berita-hero' not found")
+
+    def test_hero_title_and_subtitle(self):
+        h1 = self.hero.find('h1')
+        self.assertIsNotNone(h1, "Hero H1 not found")
+        self.assertIn("Berita & Informasi Terkini", h1.get_text())
+
+        p = self.hero.find('p')
+        self.assertIsNotNone(p, "Hero paragraph subtitle not found")
+        self.assertIn("Pusat warta kegiatan, pengumuman resmi, jadwal agenda pelatihan", p.get_text())
+
+    def test_hero_search_input(self):
+        form = self.hero.find('form', {'role': 'search'})
+        self.assertIsNotNone(form, "Search form not found in hero")
+        s_input = form.find('input', {'name': 's_news'})
+        self.assertIsNotNone(s_input, "Search input name='s_news' not found")
+        self.assertIn("Cari berita, pengumuman, agenda, artikel...", s_input.get('placeholder', ''))
+
+        submit_btn = form.find('button', {'type': 'submit'})
+        self.assertIsNotNone(submit_btn, "Search submit button not found")
+        self.assertIn("Cari", submit_btn.get_text())
+
+
+class TestBeritaCategoryFilter(unittest.TestCase):
+    """Validation of Category Filter Bar matching FigCraft Node 1379."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(BERITA_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+        self.filter_bar = self.soup.find('section', {'data-purpose': 'category-filter-bar'})
+
+    def test_filter_bar_exists(self):
+        self.assertIsNotNone(self.filter_bar, "Filter bar with data-purpose='category-filter-bar' not found")
+
+    def test_category_pills_presence(self):
+        pills = [a.get_text(strip=True) for a in self.filter_bar.find_all('a')]
+        expected_categories = ['Semua Kategori', 'Berita', 'Pengumuman', 'Agenda', 'Artikel']
+        for cat in expected_categories:
+            found = any(cat in p for p in pills)
+            self.assertTrue(found, f"Category pill '{cat}' not found in {pills}")
+
+    def test_semua_kategori_active_by_default(self):
+        all_pill = next((a for a in self.filter_bar.find_all('a') if 'Semua Kategori' in a.get_text()), None)
+        self.assertIsNotNone(all_pill)
+        classes = all_pill.get('class', [])
+        self.assertIn("bg-[#880816]", classes)
+        self.assertIn("text-white", classes)
+    def test_category_filter_parameter(self):
+        # Filter by Pengumuman
+        html = urllib.request.urlopen(f"{BERITA_URL}?kategori=pengumuman").read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        cards = soup.find_all(attrs={"data-purpose": "news-card"})
+        self.assertEqual(len(cards), 3, f"Expected 3 pengumuman cards, got {len(cards)}")
+        for card in cards:
+            badge = card.find("span", class_=lambda x: x and "uppercase" in x)
+            self.assertEqual(badge.get_text(strip=True), "PENGUMUMAN")
+
+    def test_category_filter_berita(self):
+        html = urllib.request.urlopen(f"{BERITA_URL}?kategori=berita").read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        cards = soup.find_all(attrs={"data-purpose": "news-card"})
+        self.assertEqual(len(cards), 3, f"Expected 3 berita cards, got {len(cards)}")
+        for card in cards:
+            badge = card.find("span", class_=lambda x: x and "uppercase" in x)
+            self.assertIn(badge.get_text(strip=True), ["WORKSHOP", "BERITA"])
+
+    def test_category_filter_agenda(self):
+        html = urllib.request.urlopen(f"{BERITA_URL}?kategori=agenda").read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        cards = soup.find_all(attrs={"data-purpose": "news-card"})
+        self.assertEqual(len(cards), 2, f"Expected 2 agenda cards, got {len(cards)}")
+        for card in cards:
+            badge = card.find("span", class_=lambda x: x and "uppercase" in x)
+            self.assertEqual(badge.get_text(strip=True), "AGENDA")
+
+    def test_category_filter_artikel(self):
+        html = urllib.request.urlopen(f"{BERITA_URL}?kategori=artikel").read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        cards = soup.find_all(attrs={"data-purpose": "news-card"})
+        self.assertEqual(len(cards), 2, f"Expected 2 artikel cards, got {len(cards)}")
+        for card in cards:
+            badge = card.find("span", class_=lambda x: x and "uppercase" in x)
+            self.assertEqual(badge.get_text(strip=True), "ARTIKEL")
+
+    def test_category_filter_nonexistent_returns_empty_state(self):
+        html = urllib.request.urlopen(f"{BERITA_URL}?kategori=nonexistent_xyz").read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        cards = soup.find_all(attrs={"data-purpose": "news-card"})
+        self.assertEqual(len(cards), 0, f"Expected 0 cards for nonexistent category, got {len(cards)}")
+        self.assertIn("Tidak ada informasi ditemukan", html)
+        self.assertIn("Reset Filter", html)
+
+    def test_sort_terlama_order(self):
+        html = urllib.request.urlopen(f"{BERITA_URL}?sort=terlama").read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        cards = soup.find_all(attrs={"data-purpose": "news-card"})
+        self.assertEqual(len(cards), 10)
+        first_title = cards[0].find("h2").get_text(strip=True)
+        last_title = cards[-1].find("h2").get_text(strip=True)
+        self.assertIn("Tata Cara Bebas Pustaka Online Terintegrasi Wisuda", first_title)
+        self.assertIn("Workshop Mendeley", last_title)
+
+    def test_sort_title_az_order(self):
+        html = urllib.request.urlopen(f"{BERITA_URL}?sort=title").read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        cards = soup.find_all(attrs={"data-purpose": "news-card"})
+        self.assertEqual(len(cards), 10)
+        first_title = cards[0].find("h2").get_text(strip=True)
+        last_title = cards[-1].find("h2").get_text(strip=True)
+        self.assertTrue(first_title.startswith("Bimbingan Teknis"))
+        self.assertTrue(last_title.startswith("Workshop Mendeley"))
+    def test_search_query_parameter(self):
+        # Search for Mendeley
+        html = urllib.request.urlopen(f"{BERITA_URL}?s_news=Mendeley").read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        cards = soup.find_all(attrs={"data-purpose": "news-card"})
+        self.assertEqual(len(cards), 1, f"Expected 1 search result, got {len(cards)}")
+        h2 = cards[0].find("h2")
+        self.assertIn("Mendeley", h2.get_text())
+
+    def test_sort_dropdown_present(self):
+        select = self.filter_bar.find('select', {'name': 'sort'})
+        self.assertIsNotNone(select, "Sort select dropdown not found")
+        options = [o.get_text(strip=True) for o in select.find_all('option')]
+        self.assertTrue(any('Terbaru' in o for o in options))
+        self.assertTrue(any('Terlama' in o for o in options))
+        self.assertTrue(any('Judul A-Z' in o for o in options))
+
+
+class TestBeritaCardsGrid(unittest.TestCase):
+    """Validation of 10 News Cards Grid matching FigCraft Node 1392."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(BERITA_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+        self.grid = self.soup.find('section', {'data-purpose': 'news-cards-grid'})
+        self.cards = self.soup.find_all(attrs={"data-purpose": "news-card"})
+
+    def test_cards_grid_exists(self):
+        self.assertIsNotNone(self.grid, "Cards grid section not found")
+
+    def test_renders_10_cards(self):
+        self.assertEqual(len(self.cards), 10, f"Expected exactly 10 cards, found {len(self.cards)}")
+
+    def test_card_structure(self):
+        for i, card in enumerate(self.cards, 1):
+            # Badge
+            badge = card.find("span", class_=lambda x: x and "uppercase" in x)
+            self.assertIsNotNone(badge, f"Card {i} missing category badge")
+            self.assertTrue(len(badge.get_text(strip=True)) > 0)
+
+            # Title
+            h2 = card.find("h2")
+            self.assertIsNotNone(h2, f"Card {i} missing H2 title")
+            classes_h2 = h2.get('class', [])
+            self.assertIn("line-clamp-2", classes_h2, f"Card {i} title missing line-clamp-2")
+            link = h2.find("a")
+            self.assertIsNotNone(link, f"Card {i} title link missing")
+
+            # Excerpt
+            p = card.find("p")
+            self.assertIsNotNone(p, f"Card {i} missing excerpt paragraph")
+            self.assertIn("line-clamp-2", p.get('class', []), f"Card {i} excerpt missing line-clamp-2")
+
+            # Meta date & author
+            meta_span = card.find("span", string=lambda s: s and "📅" in s)
+            self.assertIsNotNone(meta_span, f"Card {i} missing meta date/author")
+            # Read more permalink
+            read_more = next((a for a in card.find_all('a') if 'Baca Selengkapnya' in a.get_text()), None)
+            self.assertIsNotNone(read_more, f"Card {i} missing 'Baca Selengkapnya →' link")
+
+class TestBeritaPagination(unittest.TestCase):
+    """Validation of Pagination Bar matching FigCraft Node 1508."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(BERITA_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+        self.pagination = self.soup.find('div', {'data-purpose': 'pagination-bar'})
+
+    def test_pagination_bar_exists(self):
+        self.assertIsNotNone(self.pagination, "Pagination bar not found")
+
+    def test_pagination_counter_text(self):
+        counter = self.pagination.find('p')
+        self.assertIsNotNone(counter, "Counter text paragraph not found")
+        self.assertIn("Menampilkan", counter.get_text())
+        self.assertIn("informasi", counter.get_text())
+
+
+class TestBeritaSinglePostView(unittest.TestCase):
+    """Validation of Single Post Detail View matching FigCraft Node 1548."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(SINGLE_POST_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+
+    def test_breadcrumbs(self):
+        bc = self.soup.find('nav', {'aria-label': 'Breadcrumb'})
+        self.assertIsNotNone(bc, "Breadcrumbs nav not found")
+        bc_text = bc.get_text()
+        self.assertIn("Beranda", bc_text)
+        self.assertIn("Berita", bc_text)
+        self.assertIn("Workshop Mendeley", bc_text)
+
+        links = [a['href'] for a in bc.find_all('a')]
+        self.assertTrue(any(l.endswith('/') for l in links), "Home link missing in breadcrumb")
+        self.assertTrue(any(l.endswith('/berita/') for l in links), "Berita link missing in breadcrumb")
+
+    def test_header_banner_elements(self):
+        banner = self.soup.find('section', {'data-purpose': 'article-header-banner'})
+        self.assertIsNotNone(banner, "Article header banner not found")
+
+        # Category badge
+        badge = banner.find('span', class_=lambda c: c and 'uppercase' in c)
+        self.assertIsNotNone(badge, "Badge not found in header banner")
+        self.assertEqual(badge.get_text(strip=True), "WORKSHOP")
+
+        # H1 Title
+        h1 = banner.find('h1')
+        self.assertIsNotNone(h1, "H1 post title not found")
+        self.assertIn("Workshop Mendeley", h1.get_text())
+
+        # Meta info
+        text = banner.get_text()
+        self.assertIn("📅", text)
+        self.assertIn("20 Mei 2024", text)
+        self.assertIn("👤", text)
+        self.assertIn("Humas Perpus", text)
+        self.assertIn("Menit Baca", text)
+
+        # Share buttons
+        self.assertTrue(banner.find('a', string=lambda s: s and '[WA]' in s) is not None)
+        self.assertTrue(banner.find('a', string=lambda s: s and '[X]' in s) is not None)
+        self.assertTrue(banner.find('a', string=lambda s: s and '[FB]' in s) is not None)
+        self.assertTrue(banner.find('button', id='copy-link-btn') is not None)
+
+    def test_featured_banner_caption(self):
+        fb = self.soup.find('div', {'data-purpose': 'featured-banner'})
+        self.assertIsNotNone(fb, "Featured banner container not found")
+        caption = fb.find('p')
+        self.assertIsNotNone(caption, "Caption text inside featured banner not found")
+        self.assertIn("Dokumentasi Workshop", caption.get_text())
+
+    def test_article_narrative_and_quote_callout(self):
+        narrative = self.soup.find('article', {'data-purpose': 'article-narrative'})
+        self.assertIsNotNone(narrative, "Article narrative container not found")
+
+        # Quote Callout
+        quote = narrative.find('blockquote')
+        self.assertIsNotNone(quote, "Quote callout blockquote not found")
+        quote_classes = quote.get('class', [])
+        self.assertIn("border-l-4", quote_classes)
+        self.assertIn("border-[#AB1121]", quote_classes)
+        self.assertIn("bg-[#FEF9F9]", quote_classes)
+        self.assertIn("Ketepatan sitasi dan integritas akademik", quote.get_text())
+
+        # Tags
+        tags = self.soup.find('div', {'data-purpose': 'article-tags'})
+        self.assertIsNotNone(tags, "Article tags container not found")
+        tag_items = [t.get_text(strip=True) for t in tags.find_all(['a', 'span'])]
+        self.assertTrue(any('Mendeley' in t for t in tag_items), f"Tag Mendeley not in {tag_items}")
+        self.assertTrue(any('LiterasiInformasi' in t for t in tag_items), f"Tag LiterasiInformasi not in {tag_items}")
+
+    def test_two_card_sidebar(self):
+        sidebar = self.soup.find('aside', {'data-purpose': 'berita-sidebar'})
+        self.assertIsNotNone(sidebar, "Sidebar container not found")
+
+        # Sidebar Card 1: Kategori Informasi
+        cat_card = sidebar.find('div', {'data-purpose': 'sidebar-categories'})
+        self.assertIsNotNone(cat_card, "Sidebar categories card not found")
+        h3_cat = cat_card.find('h3')
+        self.assertIn("Kategori Informasi", h3_cat.get_text())
+
+        cat_links = [a.get_text(strip=True) for a in cat_card.find_all('a')]
+        self.assertTrue(any('Berita' in c for c in cat_links))
+        self.assertTrue(any('Pengumuman' in c for c in cat_links))
+        self.assertTrue(any('Agenda Kegiatan' in c for c in cat_links))
+        self.assertTrue(any('Artikel Akademik' in c for c in cat_links))
+
+        # Active category styling
+        active_cat_link = cat_card.find('a', class_=lambda c: c and 'bg-[#FAEAEB]' in c)
+        self.assertIsNotNone(active_cat_link, "Active category link with bg-[#FAEAEB] not found in sidebar")
+        self.assertIn("Berita", active_cat_link.get_text())
+
+        # Sidebar Card 2: Berita Terpopuler
+        pop_card = sidebar.find('div', {'data-purpose': 'sidebar-popular'})
+        self.assertIsNotNone(pop_card, "Sidebar popular card not found")
+        h3_pop = pop_card.find('h3')
+        self.assertIn("Berita Terpopuler", h3_pop.get_text())
+
+        popular_titles = [h.get_text(strip=True) for h in pop_card.find_all('h4')]
+        self.assertTrue(len(popular_titles) >= 3, f"Expected at least 3 popular articles, got {len(popular_titles)}")
+
+class TestBeritaSearchEdgeCases(unittest.TestCase):
+    """Validation of Search input edge cases, sanitization, and empty states."""
+
+    def test_search_no_results_renders_empty_state(self):
+        html = urllib.request.urlopen(f"{BERITA_URL}?s_news=xyznonexistentquery999").read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        cards = soup.find_all(attrs={"data-purpose": "news-card"})
+        self.assertEqual(len(cards), 0)
+        self.assertIn("Tidak ada informasi ditemukan", html)
+        reset_link = soup.find('a', string=lambda s: s and 'Reset Filter' in s)
+        self.assertIsNotNone(reset_link)
+        self.assertTrue(reset_link['href'].endswith('/berita/'))
+
+    def test_search_special_characters_sanitization(self):
+        encoded = quote('<script>alert("xss")</script>')
+        res = urllib.request.urlopen(f"{BERITA_URL}?s_news={encoded}")
+        self.assertEqual(res.getcode(), 200)
+        html = res.read().decode('utf-8')
+        self.assertNotIn('<script>alert("xss")</script>', html)
+
+    def test_search_combined_category_and_keyword(self):
+        # Mendeley in agenda -> 0 results
+        html_empty = urllib.request.urlopen(f"{BERITA_URL}?s_news=Mendeley&kategori=agenda").read().decode('utf-8')
+        soup_empty = BeautifulSoup(html_empty, 'html.parser')
+        cards_empty = soup_empty.find_all(attrs={"data-purpose": "news-card"})
+        self.assertEqual(len(cards_empty), 0)
+
+        # Mendeley in berita -> 1 result
+        html_found = urllib.request.urlopen(f"{BERITA_URL}?s_news=Mendeley&kategori=berita").read().decode('utf-8')
+        soup_found = BeautifulSoup(html_found, 'html.parser')
+        cards_found = soup_found.find_all(attrs={"data-purpose": "news-card"})
+        self.assertEqual(len(cards_found), 1)
+        self.assertIn("Mendeley", cards_found[0].find("h2").get_text())
+
+
+class TestBeritaSinglePostEdgeCases(unittest.TestCase):
+    """Validation of Single Post Detail View across different categories and share buttons."""
+
+    def test_single_post_pengumuman_category(self):
+        url = f"{BASE_URL}/perpanjangan-akses-database-proquest-ebsco-2024/"
+        res = urllib.request.urlopen(url)
+        self.assertEqual(res.getcode(), 200)
+        soup = BeautifulSoup(res.read().decode('utf-8'), 'html.parser')
+
+        # Category badge
+        badge = soup.find('section', {'data-purpose': 'article-header-banner'}).find('span', class_=lambda c: c and 'uppercase' in c)
+        self.assertEqual(badge.get_text(strip=True), "PENGUMUMAN")
+
+        # Breadcrumb
+        bc = soup.find('nav', {'aria-label': 'Breadcrumb'}).get_text()
+        self.assertIn("Perpanjangan Akses Database Internasional ProQuest & EBSCO 2024", bc)
+
+        # Sidebar active category
+        sidebar = soup.find('aside', {'data-purpose': 'berita-sidebar'})
+        cat_card = sidebar.find('div', {'data-purpose': 'sidebar-categories'})
+        active_link = cat_card.find('a', class_=lambda c: c and 'bg-[#FAEAEB]' in c)
+        self.assertIsNotNone(active_link)
+        self.assertIn("Pengumuman", active_link.get_text())
+
+        # Sidebar popular articles should NOT include this post
+        pop_card = sidebar.find('div', {'data-purpose': 'sidebar-popular'})
+        pop_titles = [h.get_text(strip=True) for h in pop_card.find_all('h4')]
+        self.assertFalse(any("Perpanjangan Akses Database Internasional ProQuest & EBSCO 2024" in t for t in pop_titles),
+                         "Current post should be excluded from popular posts in sidebar")
+
+    def test_social_share_links_and_copy_button(self):
+        soup = BeautifulSoup(urllib.request.urlopen(SINGLE_POST_URL).read().decode('utf-8'), 'html.parser')
+        banner = soup.find('section', {'data-purpose': 'article-header-banner'})
+
+        # WA link
+        wa_a = banner.find('a', title='Bagikan ke WhatsApp')
+        self.assertIsNotNone(wa_a)
+        self.assertTrue(wa_a['href'].startswith('https://api.whatsapp.com/send?text='))
+
+        # X link
+        x_a = banner.find('a', title='Bagikan ke X')
+        self.assertIsNotNone(x_a)
+        self.assertTrue(x_a['href'].startswith('https://twitter.com/intent/tweet?text='))
+
+        # FB link
+        fb_a = banner.find('a', title='Bagikan ke Facebook')
+        self.assertIsNotNone(fb_a)
+        self.assertTrue(fb_a['href'].startswith('https://www.facebook.com/sharer/sharer.php?u='))
+
+        # Copy link button
+        btn = banner.find('button', id='copy-link-btn')
+        self.assertIsNotNone(btn)
+        self.assertIn("navigator.clipboard.writeText", btn.get('onclick', ''))
+
+class TestBeritaRegressions(unittest.TestCase):
+    """Ensure existing pages and features remain intact."""
+
+    def test_home_page_status_and_markers(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/")
+        self.assertEqual(res.getcode(), 200)
+        html = res.read().decode('utf-8')
+        self.assertIn('data-purpose="navigation-header"', html)
+        self.assertIn('data-purpose="site-footer"', html)
+
+    def test_koleksi_page_status_and_markers(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/koleksi/")
+        self.assertEqual(res.getcode(), 200)
+        html = res.read().decode('utf-8')
+        self.assertIn('data-purpose="koleksi-page"', html)
+
+    def test_layanan_page_status_and_markers(self):
+        res = urllib.request.urlopen(f"{BASE_URL}/layanan/")
+        self.assertEqual(res.getcode(), 200)
+        html = res.read().decode('utf-8')
+        self.assertIn('data-purpose="layanan-page"', html)
+
+
+if __name__ == '__main__':
+    unittest.main()

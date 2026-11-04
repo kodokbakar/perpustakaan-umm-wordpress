@@ -27,9 +27,10 @@ if (!defined('ABSPATH')) {
         </a>
         <!-- Desktop Navigation Links -->
         <?php
-        $is_layanan = is_page('layanan') || is_page_template('page-layanan.php') || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/layanan') === 0);
-        $is_koleksi = (is_post_type_archive('library_collection') || is_page('koleksi') || is_page_template('page-koleksi.php') || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/koleksi') === 0)) && !$is_layanan;
-        $is_home    = (is_front_page() || is_home()) && !$is_koleksi && !$is_layanan;
+        $is_berita  = is_page('berita') || is_page_template('page-berita.php') || is_singular('post') || is_category() || is_tag() || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/berita') === 0);
+        $is_layanan = (is_page('layanan') || is_page_template('page-layanan.php') || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/layanan') === 0)) && !$is_berita;
+        $is_koleksi = (is_post_type_archive('library_collection') || is_page('koleksi') || is_page_template('page-koleksi.php') || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/koleksi') === 0)) && !$is_layanan && !$is_berita;
+        $is_home    = (is_front_page() || is_home()) && !$is_koleksi && !$is_layanan && !$is_berita;
         ?>
         <nav class="hidden lg:flex items-center space-x-6 text-[13px] font-medium text-slate-600">
             <a class="<?php echo $is_home ? 'text-brand-red font-bold border-b-2 border-brand-red pb-1' : 'hover:text-brand-red transition-colors'; ?>" href="<?php echo esc_url(home_url('/')); ?>">Beranda</a>
@@ -37,7 +38,7 @@ if (!defined('ABSPATH')) {
             <a class="<?php echo $is_layanan ? 'text-brand-red font-bold border-b-2 border-brand-red pb-1' : 'hover:text-brand-red transition-colors'; ?>" href="<?php echo esc_url(home_url('/layanan/')); ?>">Layanan</a>
             <a class="hover:text-brand-red transition-colors" href="<?php echo esc_url(home_url('/#research-support')); ?>">Research Support</a>
             <a class="hover:text-brand-red transition-colors" href="<?php echo esc_url(home_url('/#ai-library')); ?>">AI Library</a>
-            <a class="hover:text-brand-red transition-colors" href="<?php echo esc_url(home_url('/#berita')); ?>">Berita</a>
+            <a class="<?php echo $is_berita ? 'text-brand-red font-bold border-b-2 border-brand-red pb-1' : 'hover:text-brand-red transition-colors'; ?>" href="<?php echo esc_url(home_url('/berita/')); ?>">Berita</a>
             <a class="hover:text-brand-red transition-colors" href="<?php echo esc_url(home_url('/#tentang-kami')); ?>">Tentang Kami</a>
             <a class="hover:text-brand-red transition-colors" href="<?php echo esc_url(home_url('/#kontak')); ?>">Kontak</a>
         </nav>
@@ -83,7 +84,7 @@ if (!defined('ABSPATH')) {
             <a class="<?php echo $is_layanan ? 'text-brand-red font-bold bg-red-50/70 rounded-lg px-3 py-2.5' : 'hover:text-brand-red hover:bg-slate-50 rounded-lg px-3 py-2.5 transition-colors'; ?>" href="<?php echo esc_url(home_url('/layanan/')); ?>">Layanan</a>
             <a class="hover:text-brand-red hover:bg-slate-50 rounded-lg px-3 py-2.5 transition-colors" href="<?php echo esc_url(home_url('/#research-support')); ?>">Research Support</a>
             <a class="hover:text-brand-red hover:bg-slate-50 rounded-lg px-3 py-2.5 transition-colors" href="<?php echo esc_url(home_url('/#ai-library')); ?>">AI Library</a>
-            <a class="hover:text-brand-red hover:bg-slate-50 rounded-lg px-3 py-2.5 transition-colors" href="<?php echo esc_url(home_url('/#berita')); ?>">Berita</a>
+            <a class="<?php echo $is_berita ? 'text-brand-red font-bold bg-red-50/70 rounded-lg px-3 py-2.5' : 'hover:text-brand-red hover:bg-slate-50 rounded-lg px-3 py-2.5 transition-colors'; ?>" href="<?php echo esc_url(home_url('/berita/')); ?>">Berita</a>
             <a class="hover:text-brand-red hover:bg-slate-50 rounded-lg px-3 py-2.5 transition-colors" href="<?php echo esc_url(home_url('/#tentang-kami')); ?>">Tentang Kami</a>
             <a class="hover:text-brand-red hover:bg-slate-50 rounded-lg px-3 py-2.5 transition-colors" href="<?php echo esc_url(home_url('/#kontak')); ?>">Kontak</a>
         </nav>
