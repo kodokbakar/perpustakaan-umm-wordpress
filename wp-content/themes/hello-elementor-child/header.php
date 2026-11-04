@@ -68,7 +68,7 @@ if (!defined('ABSPATH')) {
             </a>
 
             <!-- Mobile Hamburger Menu Toggle Button (< lg) -->
-            <button id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="<?php esc_attr_e('Menu Navigasi Mobile', 'hello-elementor-child'); ?>" class="lg:hidden p-2 text-slate-600 hover:text-brand-red focus:outline-none transition-colors">
+            <button id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="<?php esc_attr_e('Menu Navigasi Mobile', 'hello-elementor-child'); ?>" class="lg:hidden p-2 text-slate-600 hover:text-brand-red bg-transparent border-0 border-none outline-none focus:outline-none focus:ring-0 shadow-none transition-colors">
                 <i id="mobile-menu-icon" class="fa-solid fa-bars text-xl"></i>
             </button>
         </div>

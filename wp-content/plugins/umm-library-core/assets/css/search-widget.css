@@ -89,6 +89,52 @@ header button.p-2.text-slate-500:active {
   box-shadow: none !important;
 }
 
+/* Mobile Menu Toggle (Hamburger) Border & Outline Reset */
+#mobile-menu-toggle,
+button#mobile-menu-toggle,
+header #mobile-menu-toggle,
+header button#mobile-menu-toggle,
+header [data-purpose="navigation-header"] #mobile-menu-toggle,
+body #mobile-menu-toggle,
+body header #mobile-menu-toggle {
+  border: none !important;
+  border-width: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+#mobile-menu-toggle:focus,
+#mobile-menu-toggle:focus-visible,
+#mobile-menu-toggle:hover,
+#mobile-menu-toggle:active,
+button#mobile-menu-toggle:focus,
+button#mobile-menu-toggle:focus-visible,
+button#mobile-menu-toggle:hover,
+button#mobile-menu-toggle:active,
+header #mobile-menu-toggle:focus,
+header #mobile-menu-toggle:focus-visible,
+header #mobile-menu-toggle:hover,
+header #mobile-menu-toggle:active,
+header button#mobile-menu-toggle:focus,
+header button#mobile-menu-toggle:focus-visible,
+header button#mobile-menu-toggle:hover,
+header button#mobile-menu-toggle:active,
+header [data-purpose="navigation-header"] #mobile-menu-toggle:focus,
+header [data-purpose="navigation-header"] #mobile-menu-toggle:focus-visible,
+header [data-purpose="navigation-header"] #mobile-menu-toggle:hover,
+header [data-purpose="navigation-header"] #mobile-menu-toggle:active,
+body #mobile-menu-toggle:focus,
+body #mobile-menu-toggle:focus-visible,
+body #mobile-menu-toggle:hover,
+body #mobile-menu-toggle:active {
+  border: none !important;
+  border-width: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
 .umm-search-results {
   max-height: 400px;
   overflow-y: auto;
