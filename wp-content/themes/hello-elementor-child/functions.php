@@ -122,3 +122,64 @@ add_filter('posts_search', function($search, $q) {
     $extra = $wpdb->prepare(" OR (pm_umm_s.meta_value LIKE %s)", $like);
     return preg_replace('/\)\)\)/', $extra . ')))', $search, 1);
 }, 10, 2);
+
+/**
+ * Get post thumbnail URL with fallback to custom meta or category placeholder SVG
+ *
+ * @param int|WP_Post|null $post Post ID or WP_Post object. Default current post.
+ * @param string|int[]     $size Image size. Default 'medium'.
+ * @return string Valid image URL
+ */
+function umm_get_post_thumbnail_url($post = null, $size = 'medium') {
+    $post = get_post($post);
+    $theme_img_uri = get_stylesheet_directory_uri() . '/assets/images/';
+    $default_placeholder = $theme_img_uri . 'news-placeholder.svg';
+
+    if (!$post) {
+        return $default_placeholder;
+    }
+
+    // 1. Native WP featured image thumbnail
+    if (has_post_thumbnail($post->ID)) {
+        $thumb = get_the_post_thumbnail_url($post->ID, $size);
+        if (!empty($thumb)) {
+            return $thumb;
+        }
+    }
+
+    // 2. Custom post meta _umm_news_thumbnail
+    $meta_thumb = get_post_meta($post->ID, '_umm_news_thumbnail', true);
+    if (!empty($meta_thumb)) {
+        if (preg_match('#^https?://#i', $meta_thumb)) {
+            return $meta_thumb;
+        }
+        if (str_starts_with($meta_thumb, '/')) {
+            return home_url($meta_thumb);
+        }
+        return $theme_img_uri . ltrim($meta_thumb, '/');
+    }
+
+    // 3. Category / title contextual placeholder
+    $cats = get_the_category($post->ID);
+    $cat_slugs = !empty($cats) ? wp_list_pluck($cats, 'slug') : [];
+    $title_lower = strtolower($post->post_title);
+
+    if (in_array('workshop', $cat_slugs, true) || str_contains($title_lower, 'workshop') || str_contains($title_lower, 'mendeley')) {
+        return $theme_img_uri . 'news-thumb-workshop.svg';
+    }
+
+    if (in_array('pengumuman', $cat_slugs, true) || str_contains($title_lower, 'pengumuman') || str_contains($title_lower, 'database') || str_contains($title_lower, 'bebas pustaka')) {
+        return $theme_img_uri . 'news-thumb-pengumuman.svg';
+    }
+
+    if (in_array('agenda', $cat_slugs, true) || str_contains($title_lower, 'agenda') || str_contains($title_lower, 'bimbingan teknis') || str_contains($title_lower, 'kelas literasi')) {
+        return $theme_img_uri . 'news-thumb-agenda.svg';
+    }
+
+    if (in_array('artikel', $cat_slugs, true) || str_contains($title_lower, 'artikel') || str_contains($title_lower, 'scopus') || str_contains($title_lower, 'skripsi')) {
+        return $theme_img_uri . 'news-thumb-artikel.svg';
+    }
+
+    // 4. Fallback placeholder
+    return $default_placeholder;
+}

@@ -206,8 +206,13 @@ $palette_gradients = [
                         <article class="flex flex-col sm:flex-row bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow group h-full sm:h-[195px]" data-purpose="news-card">
                             <!-- Cover Thumb (Node 1395) -->
                             <div class="relative sm:w-[190px] h-44 sm:h-auto flex-shrink-0 flex flex-col justify-start p-3 bg-gradient-to-br <?php echo esc_attr($gradient_class); ?> overflow-hidden">
-                                <?php if (has_post_thumbnail()) : ?>
-                                    <?php the_post_thumbnail('medium', ['class' => 'absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300']); ?>
+                                <?php
+                                $card_thumb_url = function_exists('umm_get_post_thumbnail_url')
+                                    ? umm_get_post_thumbnail_url($post_id, 'medium')
+                                    : get_the_post_thumbnail_url($post_id, 'medium');
+                                if (!empty($card_thumb_url)) :
+                                ?>
+                                    <img src="<?php echo esc_url($card_thumb_url); ?>" alt="<?php echo esc_attr(get_the_title()); ?>" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
                                 <?php endif; ?>
                                 <!-- Category Badge (Node 1396) -->

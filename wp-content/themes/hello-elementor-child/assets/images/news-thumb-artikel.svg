@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="bg-artikel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064E3B"/>
+      <stop offset="60%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#880816"/>
+    </linearGradient>
+    <linearGradient id="overlay-art" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.75"/>
+      <stop offset="60%" stop-color="#000000" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.3"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg-artikel)"/>
+  <g opacity="0.08">
+    <circle cx="680" cy="100" r="200" fill="#FFFFFF"/>
+    <circle cx="120" cy="380" r="160" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+  </g>
+  <!-- Central Icon Graphic: Article & Pen / Document -->
+  <g transform="translate(345, 110)" fill="#FFFFFF" opacity="0.95">
+    <rect x="15" y="10" width="80" height="100" rx="8" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+    <line x1="30" y1="35" x2="70" y2="35" stroke="#6EE7B7" stroke-width="4" stroke-linecap="round"/>
+    <line x1="30" y1="55" x2="80" y2="55" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <line x1="30" y1="75" x2="65" y2="75" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="75" cy="85" r="12" fill="#6EE7B7"/>
+  </g>
+  <rect width="800" height="500" fill="url(#overlay-art)"/>
+  <rect x="50" y="320" width="110" height="30" rx="6" fill="#000000" fill-opacity="0.5"/>
+  <text x="65" y="340" font-family="'Inter', -apple-system, sans-serif" font-size="12" font-weight="700" fill="#6EE7B7" letter-spacing="2">ARTIKEL</text>
+  <text x="50" y="385" font-family="'Inter', -apple-system, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF">Artikel Ilmiah &amp; Literasi</text>
+  <text x="50" y="415" font-family="'Inter', -apple-system, sans-serif" font-size="14" font-weight="500" fill="#E2E8F0">UPT Perpustakaan Universitas Muhammadiyah Malang</text>
+  <rect x="50" y="445" width="60" height="4" rx="2" fill="#6EE7B7"/>
+</svg>

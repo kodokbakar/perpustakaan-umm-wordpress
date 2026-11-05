@@ -33,7 +33,7 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
                 'title'    => 'Workshop AI untuk Penelitian',
                 'time'     => '09.00 - 12.00 WIB',
                 'location' => 'Ruang Training Perpustakaan',
-                'link'     => '#',
+                'link'     => home_url('/bimbingan-teknis-pemanfaatan-ai-riset/'),
             ],
             [
                 'day'      => '27',
@@ -41,7 +41,7 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
                 'title'    => 'Kelas Literasi Informasi',
                 'time'     => '09.00 - 11.00 WIB',
                 'location' => 'Ruang Literasi Informasi',
-                'link'     => '#',
+                'link'     => home_url('/kelas-literasi-informasi-zotero/'),
             ],
             [
                 'day'      => '30',
@@ -49,7 +49,7 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
                 'title'    => 'Pelatihan Zotero',
                 'time'     => '13.00 - 15.00 WIB',
                 'location' => 'Ruang Komputer Perpustakaan',
-                'link'     => '#',
+                'link'     => home_url('/kelas-literasi-informasi-zotero/'),
             ],
         ];
     }
@@ -75,7 +75,7 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
         $this->add_control('news_btn_link', [
             'label'   => __('Tautan Tombol Berita', 'umm-library-core'),
             'type'    => \Elementor\Controls_Manager::TEXT,
-            'default' => '#',
+            'default' => home_url('/berita/'),
         ]);
 
         $this->end_controls_section();
@@ -100,7 +100,7 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
         $this->add_control('agenda_btn_link', [
             'label'   => __('Tautan Tombol Agenda', 'umm-library-core'),
             'type'    => \Elementor\Controls_Manager::TEXT,
-            'default' => '#',
+            'default' => home_url('/berita/?kategori=agenda'),
         ]);
 
         $repeater = new \Elementor\Repeater();
@@ -156,14 +156,20 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
         $settings = $this->get_settings_for_display();
         $news_title = !empty($settings['news_title']) ? $settings['news_title'] : 'Berita Terbaru';
         $news_btn_text = !empty($settings['news_btn_text']) ? $settings['news_btn_text'] : 'Lihat Semua';
-        $news_btn_link = !empty($settings['news_btn_link']) ? $settings['news_btn_link'] : '#';
+        $news_btn_link = (!empty($settings['news_btn_link']) && $settings['news_btn_link'] !== '#')
+            ? $settings['news_btn_link']
+            : home_url('/berita/');
 
         $agenda_title = !empty($settings['agenda_title']) ? $settings['agenda_title'] : 'Agenda Mendatang';
         $agenda_btn_text = !empty($settings['agenda_btn_text']) ? $settings['agenda_btn_text'] : 'Lihat Semua';
-        $agenda_btn_link = !empty($settings['agenda_btn_link']) ? $settings['agenda_btn_link'] : '#';
+        $agenda_btn_link = (!empty($settings['agenda_btn_link']) && $settings['agenda_btn_link'] !== '#')
+            ? $settings['agenda_btn_link']
+            : home_url('/berita/?kategori=agenda');
         $agenda_items = (!empty($settings['agenda_items']) && is_array($settings['agenda_items'])) ? $settings['agenda_items'] : $this->get_default_agenda_items();
 
-        $default_news_image = 'https://lh3.googleusercontent.com/aida-public/AB6AXuBP3GsXi8Lgc8DUwvUASsSE4HnYl6MDurcoKqii3bbpBopHylXPVgUR91nRNJfEYBglVDhHwqcVSHCTaAXpj7unev9f57On3lHQQYOGGt2_kK4ZJKR6wRm6JXw8vMfIYLkwm4xzFVeLwrldkzaKuf1LySaVQqdMCmiB9qU5wt6-lqpX83iIA3G5Ws4V3B4hv9cCpRpL2bQi-1PVhqkb3Q_6Q-94FiPN8ocHj5SqICq4rDoEUCV73EjdiQJ1NrwQdVz18zo';
+        $default_news_image = function_exists('umm_get_post_thumbnail_url')
+            ? umm_get_post_thumbnail_url(null, 'medium')
+            : (get_stylesheet_directory_uri() . '/assets/images/news-placeholder.svg');
 
         $fallback_news = [
             [
@@ -220,17 +226,22 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
                                 foreach ($wp_posts as $post_item) :
                                     $cats = get_the_category($post_item->ID);
                                     $cat_name = !empty($cats) ? $cats[0]->name : 'BERITA';
-                                    $post_thumb = get_the_post_thumbnail_url($post_item->ID, 'medium') ?: $default_news_image;
+                                    $post_thumb = function_exists('umm_get_post_thumbnail_url')
+                                        ? umm_get_post_thumbnail_url($post_item->ID, 'medium')
+                                        : (get_the_post_thumbnail_url($post_item->ID, 'medium') ?: $default_news_image);
+                                    $post_permalink = get_permalink($post_item);
                             ?>
                                     <article class="bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
-                                        <div class="h-28 w-full bg-slate-200 overflow-hidden">
-                                            <img alt="<?php echo esc_attr(get_the_title($post_item)); ?>" class="w-full h-full object-cover" src="<?php echo esc_url($post_thumb); ?>">
+                                        <div class="h-28 w-full bg-slate-200 overflow-hidden relative">
+                                            <a href="<?php echo esc_url($post_permalink); ?>" class="block w-full h-full">
+                                                <img alt="<?php echo esc_attr(get_the_title($post_item)); ?>" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" src="<?php echo esc_url($post_thumb); ?>">
+                                            </a>
                                         </div>
                                         <div class="p-3 flex flex-col justify-between flex-1">
                                             <div>
                                                 <span class="inline-block bg-brand-crimson text-[9px] font-bold text-white px-1.5 py-0.5 rounded uppercase"><?php echo esc_html($cat_name); ?></span>
                                                 <h4 class="text-xs font-bold text-slate-800 mt-1.5 line-clamp-2 leading-snug">
-                                                    <a href="<?php echo esc_url(get_permalink($post_item)); ?>" class="hover:text-brand-red transition-colors"><?php echo esc_html(get_the_title($post_item)); ?></a>
+                                                    <a href="<?php echo esc_url($post_permalink); ?>" class="hover:text-brand-red transition-colors"><?php echo esc_html(get_the_title($post_item)); ?></a>
                                                 </h4>
                                             </div>
                                             <span class="text-[10px] text-slate-400 mt-3 font-normal"><?php echo esc_html(get_the_date('j F Y', $post_item)); ?></span>
@@ -271,8 +282,23 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
                             </a>
                         </div>
                         <div class="space-y-3">
-                            <?php foreach ($agenda_items as $ag) : ?>
-                                <a class="block bg-white border border-slate-100 rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all group" href="<?php echo esc_url($ag['link'] ?? '#'); ?>">
+                            <?php
+                            foreach ($agenda_items as $ag) :
+                                $ag_link = (!empty($ag['link']) && $ag['link'] !== '#') ? $ag['link'] : '';
+                                if (empty($ag_link)) {
+                                    $item_title = $ag['title'] ?? '';
+                                    if (stripos($item_title, 'AI') !== false) {
+                                        $ag_post = get_page_by_path('bimbingan-teknis-pemanfaatan-ai-riset', OBJECT, 'post');
+                                        $ag_link = $ag_post ? get_permalink($ag_post) : home_url('/berita/?kategori=agenda');
+                                    } elseif (stripos($item_title, 'Zotero') !== false || stripos($item_title, 'Literasi') !== false) {
+                                        $ag_post = get_page_by_path('kelas-literasi-informasi-zotero', OBJECT, 'post');
+                                        $ag_link = $ag_post ? get_permalink($ag_post) : home_url('/berita/?kategori=agenda');
+                                    } else {
+                                        $ag_link = home_url('/berita/?kategori=agenda');
+                                    }
+                                }
+                            ?>
+                                <a class="block bg-white border border-slate-100 rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all group" href="<?php echo esc_url($ag_link); ?>">
                                     <div class="flex items-center space-x-4">
                                         <div class="text-center min-w-[50px] border-r border-slate-100 pr-3">
                                             <span class="block text-xl font-black text-brand-red leading-tight"><?php echo esc_html($ag['day'] ?? '01'); ?></span>
