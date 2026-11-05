@@ -324,6 +324,26 @@ class TestBeritaCardsGrid(unittest.TestCase):
             self.assertTrue(any(t in content_type for t in ["image/svg", "image/png", "image/jpeg", "image/webp"]),
                             f"Card {i} thumbnail {src} unexpected content-type {content_type}")
 
+    def test_news_cards_filtered_by_category_render_thumbnails_http_200(self):
+        """Verify news cards render valid thumbnails returning HTTP 200 across all category filters."""
+        for cat in ['berita', 'pengumuman', 'agenda', 'artikel']:
+            url = f"{BERITA_URL}?kategori={cat}"
+            res = urllib.request.urlopen(url)
+            self.assertEqual(res.getcode(), 200)
+            soup = BeautifulSoup(res.read().decode('utf-8'), 'html.parser')
+            cards = soup.find_all('article', {'data-purpose': 'news-card'})
+            self.assertGreater(len(cards), 0, f"No news cards found for category {cat}")
+            for j, card in enumerate(cards, 1):
+                img = card.find('img')
+                self.assertIsNotNone(img, f"Category '{cat}' card {j} missing <img>")
+                src = img.get('src')
+                self.assertTrue(src, f"Category '{cat}' card {j} missing src")
+                img_res = urllib.request.urlopen(src)
+                self.assertEqual(img_res.getcode(), 200, f"Category '{cat}' card {j} thumb {src} HTTP {img_res.getcode()}")
+                ct = img_res.headers.get("Content-Type", "")
+                self.assertTrue(any(t in ct for t in ["image/svg", "image/png", "image/jpeg", "image/webp"]),
+                                f"Category '{cat}' card {j} thumb {src} unexpected content-type {ct}")
+
 class TestBeritaPagination(unittest.TestCase):
     """Validation of Pagination Bar matching FigCraft Node 1508."""
 
@@ -406,6 +426,37 @@ class TestBeritaSinglePostView(unittest.TestCase):
         self.assertTrue(src, "Featured banner <img> missing src")
         res = urllib.request.urlopen(src)
         self.assertEqual(res.getcode(), 200, f"Featured banner image {src} returned HTTP {res.getcode()}")
+
+    def test_all_ten_single_posts_render_featured_banner_img_http_200(self):
+        """Verify every single post renders a featured banner <img> that returns HTTP 200."""
+        all_slugs = [
+            "workshop-mendeley-karya-ilmiah",
+            "perpanjangan-akses-database-proquest-ebsco-2024",
+            "bimbingan-teknis-pemanfaatan-ai-riset",
+            "strategi-menembus-jurnal-scopus",
+            "kunjungan-bimtek-mahasiswa-overseas",
+            "penyesuaian-jam-layanan-libur-nasional",
+            "kelas-literasi-informasi-zotero",
+            "etika-penggunaan-ai-skripsi",
+            "pustakawan-umm-pemateri-pesmaba",
+            "tata-cara-bebas-pustaka-online-wisuda",
+        ]
+        for slug in all_slugs:
+            url = f"{BASE_URL}/{slug}/"
+            res = urllib.request.urlopen(url)
+            self.assertEqual(res.getcode(), 200, f"Post {slug} returned HTTP {res.getcode()}")
+            soup = BeautifulSoup(res.read().decode('utf-8'), 'html.parser')
+            fb = soup.find('div', {'data-purpose': 'featured-banner'})
+            self.assertIsNotNone(fb, f"Post {slug} missing featured banner container")
+            img = fb.find('img')
+            self.assertIsNotNone(img, f"Post {slug} missing <img> in featured banner")
+            src = img.get('src')
+            self.assertTrue(src, f"Post {slug} missing src on featured banner <img>")
+            img_res = urllib.request.urlopen(src)
+            self.assertEqual(img_res.getcode(), 200, f"Post {slug} banner image {src} returned HTTP {img_res.getcode()}")
+            ct = img_res.headers.get("Content-Type", "")
+            self.assertTrue(any(t in ct for t in ["image/svg", "image/png", "image/jpeg", "image/webp"]),
+                            f"Post {slug} banner image unexpected content-type {ct}")
     def test_article_narrative_and_quote_callout(self):
         narrative = self.soup.find('article', {'data-purpose': 'article-narrative'})
         self.assertIsNotNone(narrative, "Article narrative container not found")
@@ -623,5 +674,29 @@ class TestHomepageNewsAndAgenda(unittest.TestCase):
             res = urllib.request.urlopen(href)
             self.assertEqual(res.getcode(), 200, f"Agenda item link {href} returned HTTP {res.getcode()}")
 
+
+    def test_homepage_news_cards_img_attributes(self):
+        """Verify homepage news card images have non-empty alt and valid class/attributes."""
+        articles = self.section.find_all('article')
+        for i, art in enumerate(articles, 1):
+            img = art.find('img')
+            self.assertIsNotNone(img, f"Homepage article {i} missing <img>")
+            alt = img.get('alt', '')
+            self.assertTrue(len(alt.strip()) > 0, f"Homepage article {i} missing alt text")
+            self.assertIn("object-cover", img.get('class', []))
+
+    def test_homepage_agenda_items_date_and_content_structure(self):
+        """Verify agenda items display day, month, and title."""
+        agenda_items = [
+            a for a in self.section.find_all('a')
+            if any(k in a.get_text() for k in ['Workshop AI', 'Kelas Literasi', 'Pelatihan Zotero'])
+        ]
+        for i, ag in enumerate(agenda_items, 1):
+            day_span = ag.find('span', class_=lambda c: c and 'font-black' in c)
+            self.assertIsNotNone(day_span, f"Agenda item {i} missing day span")
+            self.assertTrue(day_span.get_text().strip().isdigit(), f"Agenda item {i} day not digits")
+            month_span = ag.find('span', class_=lambda c: c and 'uppercase' in c)
+            self.assertIsNotNone(month_span, f"Agenda item {i} missing month span")
+            self.assertEqual(len(month_span.get_text().strip()), 3, f"Agenda item {i} month not 3 chars")
 if __name__ == '__main__':
     unittest.main()
