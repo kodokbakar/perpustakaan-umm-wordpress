@@ -337,5 +337,110 @@ class TestTentangKamiFooter(unittest.TestCase):
         self.assertIn("All rights reserved", footer_text)
 
 
+
+class TestTentangKamiEdgeCases(unittest.TestCase):
+    """Edge cases, accessibility, section sequence, and navigation boundaries."""
+
+    def test_tentang_kami_with_query_params_keeps_nav_active(self):
+        url_with_query = f"{TENTANG_URL}?utm_source=test&tab=profile"
+        html = urllib.request.urlopen(url_with_query).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        nav = soup.find('header', {'data-purpose': 'navigation-header'}).find('nav')
+        tentang_link = nav.find('a', string=lambda s: s and 'Tentang Kami' in s)
+        self.assertIsNotNone(tentang_link)
+        self.assertIn("border-b-2", tentang_link.get('class', []))
+        self.assertIn("text-brand-red", tentang_link.get('class', []))
+
+    def test_tentang_link_inactive_on_search_page(self):
+        search_url = f"{BASE_URL}/?s=perpustakaan&post_type=library_collection"
+        html = urllib.request.urlopen(search_url).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        nav = soup.find('header', {'data-purpose': 'navigation-header'}).find('nav')
+        tentang_link = nav.find('a', string=lambda s: s and 'Tentang Kami' in s)
+        self.assertIsNotNone(tentang_link)
+        self.assertNotIn("border-b-2", tentang_link.get('class', []))
+
+    def test_tentang_link_inactive_on_404_page(self):
+        non_existent_url = f"{BASE_URL}/halaman-tidak-ditemukan-404-test/"
+        try:
+            res = urllib.request.urlopen(non_existent_url)
+            html = res.read().decode('utf-8')
+        except urllib.error.HTTPError as e:
+            html = e.read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        header = soup.find('header', {'data-purpose': 'navigation-header'})
+        if header and header.find('nav'):
+            tentang_link = header.find('nav').find('a', string=lambda s: s and 'Tentang Kami' in s)
+            if tentang_link:
+                self.assertNotIn("border-b-2", tentang_link.get('class', []))
+
+    def test_document_title_and_main_landmark(self):
+        html = urllib.request.urlopen(TENTANG_URL).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        self.assertIsNotNone(soup.title, "HTML <title> tag missing")
+        self.assertIn("Tentang Kami", soup.title.get_text())
+
+        main = soup.find('main')
+        self.assertIsNotNone(main)
+        self.assertEqual(main.get('role'), 'main')
+        self.assertEqual(main.get('id'), 'content')
+
+    def test_section_sequence_and_counts(self):
+        html = urllib.request.urlopen(TENTANG_URL).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        main = soup.find('main', {'data-purpose': 'tentang-kami-page'})
+        self.assertIsNotNone(main)
+
+        sections = main.find_all('section')
+        expected_purposes = [
+            'about-hero',
+            'about-visi-misi',
+            'about-sejarah',
+            'about-branches',
+            'about-thematic-corners',
+            'about-leadership',
+        ]
+        actual_purposes = [s.get('data-purpose') for s in sections]
+        self.assertEqual(actual_purposes, expected_purposes, "Sections are not in the expected order")
+
+        # Verify exact component counts matching FigCraft node 1663
+        hero_badges = main.find('div', {'data-purpose': 'hero-status-badges'}).find_all('span')
+        self.assertEqual(len(hero_badges), 4, "Expected exactly 4 hero status badges")
+
+        misi_items = main.find('div', {'data-purpose': 'about-misi-card'}).find_all('li')
+        self.assertEqual(len(misi_items), 4, "Expected exactly 4 misi points")
+
+        stats_items = main.find('div', {'data-purpose': 'about-stats-grid'}).find_all('div', recursive=False)
+        self.assertEqual(len(stats_items), 4, "Expected exactly 4 sejarah stats cards")
+
+        branch_cards = main.find('div', {'data-purpose': 'about-branches-grid'}).find_all('div', recursive=False)
+        self.assertEqual(len(branch_cards), 4, "Expected exactly 4 branch cards")
+
+        corner_cards = main.find('div', {'data-purpose': 'about-corners-grid'}).find_all('div', recursive=False)
+        self.assertEqual(len(corner_cards), 8, "Expected exactly 8 thematic corner cards")
+
+        leadership_cards = main.find('div', {'data-purpose': 'about-leadership-grid'}).find_all('div', recursive=False)
+        self.assertEqual(len(leadership_cards), 4, "Expected exactly 4 leadership team cards")
+
+    def test_accessibility_emojis_and_headings_hierarchy(self):
+        html = urllib.request.urlopen(TENTANG_URL).read().decode('utf-8')
+        soup = BeautifulSoup(html, 'html.parser')
+        main = soup.find('main', {'data-purpose': 'tentang-kami-page'})
+
+        # Single H1 on page
+        h1_tags = soup.find_all('h1')
+        self.assertEqual(len(h1_tags), 1, "Expected exactly 1 H1 heading on the page")
+
+        # H2 tags present for sections
+        h2_tags = main.find_all('h2')
+        self.assertGreaterEqual(len(h2_tags), 4, "Expected at least 4 H2 headings across sections")
+
+        # Emoji icons in thematic corners have aria-hidden='true'
+        corner_grid = main.find('div', {'data-purpose': 'about-corners-grid'})
+        for corner in corner_grid.find_all('div', recursive=False):
+            icon_span = corner.find('span')
+            self.assertIsNotNone(icon_span)
+            self.assertEqual(icon_span.get('aria-hidden'), 'true')
+
 if __name__ == '__main__':
     unittest.main()
