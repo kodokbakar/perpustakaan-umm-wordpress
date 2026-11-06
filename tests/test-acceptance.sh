@@ -460,6 +460,13 @@ for idx, art in enumerate(articles, 1):
     assert src_art, f'Homepage article {idx} missing src'
     assert urllib.request.urlopen(src_art).getcode() == 200, f'Homepage article {idx} image {src_art} failed'
 
+
+# Check Agenda Mendatang date filtering (past May 2024 agendas hidden, empty state shown)
+agenda_list = na.find('div', {'data-purpose': 'agenda-list'})
+assert agenda_list is not None, 'Container data-purpose=agenda-list missing'
+empty_agenda = agenda_list.find('div', {'data-purpose': 'agenda-empty-state'})
+assert empty_agenda is not None, 'Expected agenda-empty-state when all agendas are in the past'
+assert 'Tidak ada jadwal agenda mendatang saat ini.' in empty_agenda.get_text(), 'Empty state message mismatch'
 print('PASS: News thumbnails on /berita/, single post featured banner, and homepage verified with HTTP 200.')
 "
 echo "✓ News thumbnails & Homepage News & Agenda valid."
