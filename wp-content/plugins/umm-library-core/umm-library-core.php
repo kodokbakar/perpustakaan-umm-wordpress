@@ -85,6 +85,7 @@ add_action('init', function() {
     add_rewrite_rule('^layanan/?$', 'index.php?pagename=layanan', 'top');
     add_rewrite_rule('^berita/?$', 'index.php?pagename=berita', 'top');
     add_rewrite_rule('^berita/page/([0-9]+)/?$', 'index.php?pagename=berita&paged=$matches[1]', 'top');
+    add_rewrite_rule('^kontak/?$', 'index.php?pagename=kontak', 'top');
 
     if (!defined('DOING_CRON') && !defined('DOING_AJAX') && is_blog_installed()) {
         $page = get_page_by_path('layanan');
@@ -111,6 +112,19 @@ add_action('init', function() {
             ]);
         } elseif (get_post_meta($page_berita->ID, '_wp_page_template', true) !== 'page-berita.php') {
             update_post_meta($page_berita->ID, '_wp_page_template', 'page-berita.php');
+        }
+
+        $page_kontak = get_page_by_path('kontak');
+        if (!$page_kontak) {
+            wp_insert_post([
+                'post_title'    => 'Kontak',
+                'post_name'     => 'kontak',
+                'post_status'   => 'publish',
+                'post_type'     => 'page',
+                'page_template' => 'page-kontak.php',
+            ]);
+        } elseif (get_post_meta($page_kontak->ID, '_wp_page_template', true) !== 'page-kontak.php') {
+            update_post_meta($page_kontak->ID, '_wp_page_template', 'page-kontak.php');
         }
     }
 });
@@ -141,6 +155,18 @@ add_filter('template_include', function($template) {
                 $wp_query->is_404 = false;
             }
             return $berita_template;
+        }
+    }
+
+    if ($path === 'kontak' || strpos($path, 'kontak/') === 0 || is_page('kontak')) {
+        $kontak_template = locate_template('page-kontak.php');
+        if ($kontak_template) {
+            status_header(200);
+            global $wp_query;
+            if ($wp_query) {
+                $wp_query->is_404 = false;
+            }
+            return $kontak_template;
         }
     }
     return $template;
@@ -182,6 +208,25 @@ add_action('template_redirect', function() {
         $berita_template = locate_template('page-berita.php');
         if ($berita_template) {
             include $berita_template;
+            exit;
+        }
+    }
+
+    if (($path === 'kontak' || strpos($path, 'kontak/') === 0) && is_404()) {
+        status_header(200);
+        global $wp_query;
+        if ($wp_query) {
+            $wp_query->is_404 = false;
+            $wp_query->is_page = true;
+            $page = get_page_by_path('kontak');
+            if ($page) {
+                $wp_query->queried_object = $page;
+                $wp_query->queried_object_id = $page->ID;
+            }
+        }
+        $kontak_template = locate_template('page-kontak.php');
+        if ($kontak_template) {
+            include $kontak_template;
             exit;
         }
     }

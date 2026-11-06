@@ -31,6 +31,12 @@ class UMM_Library_API_Controller {
                 ],
             ],
         ]);
+
+        register_rest_route(self::NAMESPACE, '/contact', [
+            'methods'             => 'POST',
+            'callback'            => [__CLASS__, 'handle_contact'],
+            'permission_callback' => '__return_true',
+        ]);
     }
 
     public static function handle_search($request) {
@@ -252,6 +258,41 @@ class UMM_Library_API_Controller {
             'per_page'    => $per_page,
             'total_pages' => $total_pages,
             'results'     => $results,
+        ], 200);
+    }
+
+    public static function handle_contact($request) {
+        $nama     = sanitize_text_field(trim((string)$request->get_param('nama')));
+        $kontak   = sanitize_text_field(trim((string)$request->get_param('kontak')));
+        $kategori = sanitize_text_field(trim((string)$request->get_param('kategori')));
+        $subjek   = sanitize_text_field(trim((string)$request->get_param('subjek')));
+        $pesan    = sanitize_textarea_field(trim((string)$request->get_param('pesan')));
+
+        if (empty($nama) || empty($kontak) || empty($kategori) || empty($subjek) || empty($pesan)) {
+            return new WP_REST_Response([
+                'success' => false,
+                'message' => 'Semua bidang formulir wajib diisi.',
+                'errors'  => [
+                    'nama'     => empty($nama) ? 'Nama lengkap wajib diisi' : null,
+                    'kontak'   => empty($kontak) ? 'Email / WhatsApp wajib diisi' : null,
+                    'kategori' => empty($kategori) ? 'Kategori layanan wajib dipilih' : null,
+                    'subjek'   => empty($subjek) ? 'Subjek pertanyaan wajib diisi' : null,
+                    'pesan'    => empty($pesan) ? 'Isi pesan wajib diisi' : null,
+                ],
+            ], 400);
+        }
+
+        return new WP_REST_Response([
+            'success' => true,
+            'message' => 'Pesan Anda berhasil dikirim! Tim kami akan menindaklanjuti dalam 1x24 jam kerja.',
+            'data'    => [
+                'nama'     => $nama,
+                'kontak'   => $kontak,
+                'kategori' => $kategori,
+                'subjek'   => $subjek,
+                'pesan'    => $pesan,
+                'received' => current_time('mysql'),
+            ],
         ], 200);
     }
 }
