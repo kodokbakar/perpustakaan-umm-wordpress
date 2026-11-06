@@ -92,6 +92,9 @@ $posts_data = [
         "tags"         => ["ArtificialIntelligence", "SmartLibrary", "Bimtek", "Riset"],
         "quote"        => "AI adalah akselerator pencarian wawasan, namun penalaran kritis peneliti tetap menjadi penentu kebenaran ilmiah.",
         "caption"      => "Bimbingan Teknis Pemanfaatan AI untuk Penelusuran Riset UMM",
+        "agenda_date"     => "2024-05-25",
+        "agenda_time"     => "09.00 - 12.00 WIB",
+        "agenda_location" => "Ruang Training Perpustakaan",
     ],
     [
         "title"        => "Strategi Menembus Jurnal Bereputasi Internasional Terindeks Scopus",
@@ -152,6 +155,9 @@ $posts_data = [
         "tags"         => ["Zotero", "LiterasiInformasi", "ReferenceManager", "KelasPerpus"],
         "quote"        => "Manajemen referensi yang terstruktur menghemat separuh waktu penulisan karya ilmiah Anda.",
         "caption"      => "Kelas Literasi Informasi Reference Manager Zotero UMM",
+        "agenda_date"     => "2024-05-27",
+        "agenda_time"     => "09.00 - 11.00 WIB",
+        "agenda_location" => "Ruang Literasi Informasi",
     ],
     [
         "title"        => "Etika Penggunaan Artificial Intelligence dalam Penyusunan Skripsi",
@@ -227,6 +233,15 @@ foreach ($posts_data as $p) {
             update_post_meta($post_id, "_umm_quote_text", $p["quote"]);
             update_post_meta($post_id, "_umm_quote_author", "Kepala UPT Perpustakaan Universitas Muhammadiyah Malang");
             update_post_meta($post_id, "_umm_image_caption", $p["caption"]);
+            if (!empty($p["agenda_date"])) {
+                update_post_meta($post_id, "_umm_agenda_date", $p["agenda_date"]);
+            }
+            if (!empty($p["agenda_time"])) {
+                update_post_meta($post_id, "_umm_agenda_time", $p["agenda_time"]);
+            }
+            if (!empty($p["agenda_location"])) {
+                update_post_meta($post_id, "_umm_agenda_location", $p["agenda_location"]);
+            }
 
             echo "Post seeded: " . $p["title"] . " (ID: $post_id)\n";
         }
@@ -248,6 +263,15 @@ foreach ($posts_data as $p) {
         update_post_meta($existing->ID, "_umm_display_date", $p["display_date"]);
         update_post_meta($existing->ID, "_umm_quote_text", $p["quote"]);
         update_post_meta($existing->ID, "_umm_image_caption", $p["caption"]);
+        if (!empty($p["agenda_date"])) {
+            update_post_meta($existing->ID, "_umm_agenda_date", $p["agenda_date"]);
+        }
+        if (!empty($p["agenda_time"])) {
+            update_post_meta($existing->ID, "_umm_agenda_time", $p["agenda_time"]);
+        }
+        if (!empty($p["agenda_location"])) {
+            update_post_meta($existing->ID, "_umm_agenda_location", $p["agenda_location"]);
+        }
         echo "Post updated: " . $p["title"] . " (ID: " . $existing->ID . ")\n";
     }
 }
