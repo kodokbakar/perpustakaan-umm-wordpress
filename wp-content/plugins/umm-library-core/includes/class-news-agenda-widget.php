@@ -54,6 +54,80 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
         ];
     }
 
+    /**
+     * Query upcoming agenda posts in 'agenda' category where date >= today
+     */
+    public function get_upcoming_agenda_items($limit = 3) {
+        if (function_exists('umm_get_upcoming_agenda_items')) {
+            return umm_get_upcoming_agenda_items($limit);
+        }
+
+        $agenda_term = get_term_by('slug', 'agenda', 'category');
+        if (!$agenda_term || is_wp_error($agenda_term)) {
+            return [];
+        }
+
+        $agenda_posts = get_posts([
+            'post_type'        => 'post',
+            'post_status'      => 'publish',
+            'category'         => (int) $agenda_term->term_id,
+            'numberposts'      => -1,
+            'suppress_filters' => true,
+        ]);
+
+        if (empty($agenda_posts)) {
+            return [];
+        }
+
+        $today = current_time('Y-m-d');
+        $months_id = [
+            1  => 'JAN', 2  => 'FEB', 3  => 'MAR', 4  => 'APR',
+            5  => 'MEI', 6  => 'JUN', 7  => 'JUL', 8  => 'AGU',
+            9  => 'SEP', 10 => 'OKT', 11 => 'NOV', 12 => 'DES',
+        ];
+        $upcoming = [];
+
+        foreach ($agenda_posts as $ag_post) {
+            $raw_meta_date = trim((string) get_post_meta($ag_post->ID, '_umm_agenda_date', true));
+            if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $raw_meta_date, $m)) {
+                $effective_date = $m[0];
+                $month_num      = (int) $m[2];
+                $day_str        = str_pad((string) ((int) $m[3]), 2, '0', STR_PAD_LEFT);
+            } else {
+                $effective_date = get_the_date('Y-m-d', $ag_post);
+                $month_num      = (int) get_the_date('n', $ag_post);
+                $day_str        = get_the_date('d', $ag_post);
+            }
+
+            if ($effective_date < $today) {
+                continue;
+            }
+
+            $time_meta     = trim((string) get_post_meta($ag_post->ID, '_umm_agenda_time', true));
+            $location_meta = trim((string) get_post_meta($ag_post->ID, '_umm_agenda_location', true));
+
+            $upcoming[] = [
+                'id'       => (int) $ag_post->ID,
+                'date'     => $effective_date,
+                'day'      => $day_str,
+                'month'    => $months_id[$month_num] ?? 'JAN',
+                'title'    => get_the_title($ag_post),
+                'time'     => $time_meta !== '' ? $time_meta : '09.00 - 12.00 WIB',
+                'location' => $location_meta !== '' ? $location_meta : 'Ruang Training Perpustakaan',
+                'link'     => get_permalink($ag_post),
+            ];
+        }
+
+        usort($upcoming, function($a, $b) {
+            if ($a['date'] === $b['date']) {
+                return $a['id'] <=> $b['id'];
+            }
+            return strcmp($a['date'], $b['date']);
+        });
+
+        return array_slice($upcoming, 0, max(1, (int) $limit));
+    }
+
     protected function register_controls() {
         $this->start_controls_section('section_news', [
             'label' => __('Pengaturan Berita', 'umm-library-core'),
@@ -165,7 +239,7 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
         $agenda_btn_link = (!empty($settings['agenda_btn_link']) && $settings['agenda_btn_link'] !== '#')
             ? $settings['agenda_btn_link']
             : home_url('/berita/?kategori=agenda');
-        $agenda_items = (!empty($settings['agenda_items']) && is_array($settings['agenda_items'])) ? $settings['agenda_items'] : $this->get_default_agenda_items();
+        $upcoming_agendas = $this->get_upcoming_agenda_items(3);
 
         $default_news_image = function_exists('umm_get_post_thumbnail_url')
             ? umm_get_post_thumbnail_url(null, 'medium')
@@ -281,39 +355,34 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
                                 <?php echo esc_html($agenda_btn_text); ?>
                             </a>
                         </div>
-                        <div class="space-y-3">
-                            <?php
-                            foreach ($agenda_items as $ag) :
-                                $ag_link = (!empty($ag['link']) && $ag['link'] !== '#') ? $ag['link'] : '';
-                                if (empty($ag_link)) {
-                                    $item_title = $ag['title'] ?? '';
-                                    if (stripos($item_title, 'AI') !== false) {
-                                        $ag_post = get_page_by_path('bimbingan-teknis-pemanfaatan-ai-riset', OBJECT, 'post');
-                                        $ag_link = $ag_post ? get_permalink($ag_post) : home_url('/berita/?kategori=agenda');
-                                    } elseif (stripos($item_title, 'Zotero') !== false || stripos($item_title, 'Literasi') !== false) {
-                                        $ag_post = get_page_by_path('kelas-literasi-informasi-zotero', OBJECT, 'post');
-                                        $ag_link = $ag_post ? get_permalink($ag_post) : home_url('/berita/?kategori=agenda');
-                                    } else {
-                                        $ag_link = home_url('/berita/?kategori=agenda');
-                                    }
-                                }
-                            ?>
-                                <a class="block bg-white border border-slate-100 rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all group" href="<?php echo esc_url($ag_link); ?>">
-                                    <div class="flex items-center space-x-4">
-                                        <div class="text-center min-w-[50px] border-r border-slate-100 pr-3">
-                                            <span class="block text-xl font-black text-brand-red leading-tight"><?php echo esc_html($ag['day'] ?? '01'); ?></span>
-                                            <span class="block text-[10px] font-bold text-slate-500 uppercase"><?php echo esc_html($ag['month'] ?? 'JAN'); ?></span>
-                                        </div>
-                                        <div class="flex-1">
-                                            <h4 class="text-xs font-bold text-slate-800 leading-snug group-hover:text-brand-red transition-colors"><?php echo esc_html($ag['title'] ?? ''); ?></h4>
-                                            <div class="text-[10px] text-slate-500 mt-1 flex flex-col space-y-0.5">
-                                                <span><i class="fa-regular fa-clock mr-1 text-slate-400"></i><?php echo esc_html($ag['time'] ?? ''); ?></span>
-                                                <span><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i><?php echo esc_html($ag['location'] ?? ''); ?></span>
+                        <div class="space-y-3" data-purpose="agenda-list">
+                            <?php if (!empty($upcoming_agendas)) : ?>
+                                <?php foreach ($upcoming_agendas as $ag) : ?>
+                                    <a class="block bg-white border border-slate-100 rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all group" href="<?php echo esc_url($ag['link']); ?>" data-purpose="agenda-item">
+                                        <div class="flex items-center space-x-4">
+                                            <div class="text-center min-w-[50px] border-r border-slate-100 pr-3">
+                                                <span class="block text-xl font-black text-brand-red leading-tight"><?php echo esc_html($ag['day']); ?></span>
+                                                <span class="block text-[10px] font-bold text-slate-500 uppercase"><?php echo esc_html($ag['month']); ?></span>
+                                            </div>
+                                            <div class="flex-1">
+                                                <h4 class="text-xs font-bold text-slate-800 leading-snug group-hover:text-brand-red transition-colors"><?php echo esc_html($ag['title']); ?></h4>
+                                                <div class="text-[10px] text-slate-500 mt-1 flex flex-col space-y-0.5">
+                                                    <span><i class="fa-regular fa-clock mr-1 text-slate-400"></i><?php echo esc_html($ag['time']); ?></span>
+                                                    <span><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i><?php echo esc_html($ag['location']); ?></span>
+                                                </div>
                                             </div>
                                         </div>
+                                    </a>
+                                <?php endforeach; ?>
+                            <?php else : ?>
+                                <div class="bg-white border border-slate-100 rounded-xl p-6 text-center shadow-sm" data-purpose="agenda-empty-state">
+                                    <div class="w-10 h-10 rounded-full bg-red-50 text-brand-red flex items-center justify-center mx-auto mb-3">
+                                        <i class="fa-regular fa-calendar-xmark text-base"></i>
                                     </div>
-                                </a>
-                            <?php endforeach; ?>
+                                    <p class="text-xs font-bold text-slate-700">Tidak ada jadwal agenda mendatang saat ini.</p>
+                                    <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Silakan cek kembali secara berkala atau lihat arsip kegiatan perpustakaan.</p>
+                                </div>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>

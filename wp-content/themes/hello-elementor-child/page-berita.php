@@ -197,7 +197,17 @@ $palette_gradients = [
                         } else {
                             $display_author = $author_name;
                         }
-                        $post_display_date = get_post_meta($post_id, '_umm_display_date', true) ?: get_the_date('d M Y');
+                        $agenda_date = get_post_meta($post_id, '_umm_agenda_date', true);
+                        $agenda_time = get_post_meta($post_id, '_umm_agenda_time', true);
+                        $agenda_location = get_post_meta($post_id, '_umm_agenda_location', true);
+                        $raw_display_date = get_post_meta($post_id, '_umm_display_date', true);
+                        if (!empty($raw_display_date)) {
+                            $post_display_date = $raw_display_date;
+                        } elseif (!empty($agenda_date) && function_exists('umm_format_agenda_display_date')) {
+                            $post_display_date = umm_format_agenda_display_date($agenda_date);
+                        } else {
+                            $post_display_date = get_the_date('d M Y');
+                        }
                         $gradient_class = $palette_gradients[$card_idx % count($palette_gradients)];
                         $badge_text = get_post_meta($post_id, '_umm_news_badge', true) ?: strtoupper($primary_cat);
                         $card_idx++;
@@ -232,6 +242,16 @@ $palette_gradients = [
                                     <p class="text-[11px] text-[#64748B] line-clamp-2 leading-relaxed">
                                         <?php echo esc_html(wp_strip_all_tags(get_the_excerpt())); ?>
                                     </p>
+                                    <?php if (!empty($agenda_time) || !empty($agenda_location)) : ?>
+                                        <div class="flex items-center flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-[#AB1121] font-medium pt-0.5" data-purpose="card-agenda-meta">
+                                            <?php if (!empty($agenda_time)) : ?>
+                                                <span><i class="fa-regular fa-clock mr-1"></i><?php echo esc_html($agenda_time); ?></span>
+                                            <?php endif; ?>
+                                            <?php if (!empty($agenda_location)) : ?>
+                                                <span><i class="fa-solid fa-location-dot mr-1"></i><?php echo esc_html($agenda_location); ?></span>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
                                 <div class="flex items-center justify-between pt-3 mt-3 border-t border-slate-50">
                                     <span class="text-[10px] text-[#94A3B8]">

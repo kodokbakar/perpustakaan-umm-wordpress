@@ -484,9 +484,10 @@ class TestMethodBElementorHomepage(unittest.TestCase):
     def test_news_and_agenda_items(self):
         self.assertIn("Berita Terbaru", self.html)
         self.assertIn("Agenda Mendatang", self.html)
-        for agenda in ["Workshop AI untuk Penelitian", "Kelas Literasi Informasi", "Pelatihan Zotero"]:
-            self.assertIn(agenda, self.html, f"Missing agenda item: {agenda}")
-
+        self.assertTrue(
+            'data-purpose="agenda-empty-state"' in self.html or 'data-purpose="agenda-item"' in self.html,
+            "Expected either agenda-empty-state or agenda-item in homepage Agenda Mendatang"
+        )
     def test_search_widget_client_script_contract(self):
         url = f"{BASE_URL}/wp-content/plugins/umm-library-core/assets/js/search-widget.js"
         res = urllib.request.urlopen(url)

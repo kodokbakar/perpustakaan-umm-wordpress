@@ -34,8 +34,17 @@ while (have_posts()) :
             : 'Humas Perpustakaan UMM';
     }
     // Date
-    $display_date = get_post_meta($post_id, '_umm_display_date', true) ?: get_the_date('d M Y');
-
+    $agenda_date = get_post_meta($post_id, '_umm_agenda_date', true);
+    $agenda_time = get_post_meta($post_id, '_umm_agenda_time', true);
+    $agenda_location = get_post_meta($post_id, '_umm_agenda_location', true);
+    $raw_display_date = get_post_meta($post_id, '_umm_display_date', true);
+    if (!empty($raw_display_date)) {
+        $display_date = $raw_display_date;
+    } elseif (!empty($agenda_date) && function_exists('umm_format_agenda_display_date')) {
+        $display_date = umm_format_agenda_display_date($agenda_date);
+    } else {
+        $display_date = get_the_date('d M Y');
+    }
     // Reading time calculation
     $content_clean = wp_strip_all_tags(get_the_content());
     $word_count = str_word_count($content_clean);
@@ -158,6 +167,42 @@ while (have_posts()) :
                 <!-- Article Narrative Card (Node 1602) -->
                 <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6 text-[#334155]" data-purpose="article-narrative">
                     <!-- Formatted Content -->
+                    <?php if ($primary_cat_slug === 'agenda' || !empty($agenda_date) || !empty($agenda_time) || !empty($agenda_location)) :
+                        $effective_agenda_ymd = !empty($agenda_date) ? substr(trim($agenda_date), 0, 10) : get_the_date('Y-m-d');
+                        $is_upcoming_agenda = ($effective_agenda_ymd >= current_time('Y-m-d'));
+                        $formatted_agenda_date = (!empty($agenda_date) && function_exists('umm_format_agenda_display_date'))
+                            ? umm_format_agenda_display_date($agenda_date)
+                            : $display_date;
+                    ?>
+                        <div class="bg-[#FEF9F9] border border-[#FECACA] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" data-purpose="single-agenda-schedule">
+                            <div class="space-y-1.5">
+                                <div class="text-xs font-bold text-[#880816] uppercase tracking-wider flex items-center gap-2">
+                                    <i class="fa-regular fa-calendar-check"></i>
+                                    <span>Detail Jadwal Agenda</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-700 pt-1">
+                                    <span><i class="fa-regular fa-calendar mr-1.5 text-[#AB1121]"></i><strong>Tanggal:</strong> <?php echo esc_html($formatted_agenda_date); ?></span>
+                                    <?php if (!empty($agenda_time)) : ?>
+                                        <span><i class="fa-regular fa-clock mr-1.5 text-[#AB1121]"></i><strong>Waktu:</strong> <?php echo esc_html($agenda_time); ?></span>
+                                    <?php endif; ?>
+                                    <?php if (!empty($agenda_location)) : ?>
+                                        <span><i class="fa-solid fa-location-dot mr-1.5 text-[#AB1121]"></i><strong>Lokasi:</strong> <?php echo esc_html($agenda_location); ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <?php if ($is_upcoming_agenda) : ?>
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                                        Akan Datang
+                                    </span>
+                                <?php else : ?>
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600">
+                                        Telah Berlangsung
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                     <div class="prose prose-slate max-w-none text-sm sm:text-[15px] leading-relaxed space-y-4">
                         <?php the_content(); ?>
                     </div>

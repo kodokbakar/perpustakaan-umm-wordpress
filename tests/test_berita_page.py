@@ -7,6 +7,7 @@ single post detail view according to FigCraft nodes 1308 and 1548 design and spe
 
 import os
 import unittest
+import subprocess
 import urllib.request
 import urllib.error
 from urllib.parse import quote
@@ -662,19 +663,6 @@ class TestHomepageNewsAndAgenda(unittest.TestCase):
             res = urllib.request.urlopen(href)
             self.assertEqual(res.getcode(), 200, f"Article {i} link {href} returned HTTP {res.getcode()}")
 
-    def test_homepage_agenda_items_link_to_real_posts_or_category(self):
-        agenda_items = [
-            a for a in self.section.find_all('a')
-            if any(k in a.get_text() for k in ['Workshop AI', 'Kelas Literasi', 'Pelatihan Zotero'])
-        ]
-        self.assertGreaterEqual(len(agenda_items), 3, f"Expected 3 agenda items, found {len(agenda_items)}")
-        for ag in agenda_items:
-            href = ag.get('href', '')
-            self.assertNotEqual(href, '#', f"Agenda item has placeholder link '#'")
-            res = urllib.request.urlopen(href)
-            self.assertEqual(res.getcode(), 200, f"Agenda item link {href} returned HTTP {res.getcode()}")
-
-
     def test_homepage_news_cards_img_attributes(self):
         """Verify homepage news card images have non-empty alt and valid class/attributes."""
         articles = self.section.find_all('article')
@@ -685,18 +673,305 @@ class TestHomepageNewsAndAgenda(unittest.TestCase):
             self.assertTrue(len(alt.strip()) > 0, f"Homepage article {i} missing alt text")
             self.assertIn("object-cover", img.get('class', []))
 
-    def test_homepage_agenda_items_date_and_content_structure(self):
-        """Verify agenda items display day, month, and title."""
-        agenda_items = [
-            a for a in self.section.find_all('a')
-            if any(k in a.get_text() for k in ['Workshop AI', 'Kelas Literasi', 'Pelatihan Zotero'])
-        ]
-        for i, ag in enumerate(agenda_items, 1):
-            day_span = ag.find('span', class_=lambda c: c and 'font-black' in c)
-            self.assertIsNotNone(day_span, f"Agenda item {i} missing day span")
-            self.assertTrue(day_span.get_text().strip().isdigit(), f"Agenda item {i} day not digits")
-            month_span = ag.find('span', class_=lambda c: c and 'uppercase' in c)
-            self.assertIsNotNone(month_span, f"Agenda item {i} missing month span")
-            self.assertEqual(len(month_span.get_text().strip()), 3, f"Agenda item {i} month not 3 chars")
+    def test_past_agenda_posts_hidden_and_empty_state_shown(self):
+        """Verify past agenda posts (May 2024 < today) are hidden on homepage and empty state is shown."""
+        agenda_list = self.section.find('div', {'data-purpose': 'agenda-list'})
+        self.assertIsNotNone(agenda_list, "Container data-purpose='agenda-list' not found")
+        agenda_items = agenda_list.find_all('a', {'data-purpose': 'agenda-item'})
+        self.assertEqual(len(agenda_items), 0, f"Expected 0 upcoming agenda items when all are in 2024, got {len(agenda_items)}")
+
+        empty_state = agenda_list.find('div', {'data-purpose': 'agenda-empty-state'})
+        self.assertIsNotNone(empty_state, "Expected data-purpose='agenda-empty-state' when no upcoming agendas exist")
+        self.assertIn("Tidak ada jadwal agenda mendatang saat ini.", empty_state.get_text())
+        self.assertIn("Silakan cek kembali secara berkala", empty_state.get_text())
+
+        # Past May 2024 agendas must not appear in Agenda Mendatang
+        agenda_text = agenda_list.get_text()
+        self.assertNotIn("Bimbingan Teknis Pemanfaatan AI", agenda_text)
+        self.assertNotIn("Kelas Literasi Informasi", agenda_text)
+        self.assertNotIn("Workshop AI untuk Penelitian", agenda_text)
+
+    def test_single_past_agenda_post_renders_schedule_metadata(self):
+        """Verify single agenda post displays schedule metadata and 'Telah Berlangsung' status."""
+        res = urllib.request.urlopen(f"{BASE_URL}/bimbingan-teknis-pemanfaatan-ai-riset/")
+        self.assertEqual(res.getcode(), 200)
+        soup = BeautifulSoup(res.read().decode('utf-8'), 'html.parser')
+        sched = soup.find('div', {'data-purpose': 'single-agenda-schedule'})
+        self.assertIsNotNone(sched, "Expected data-purpose='single-agenda-schedule' on agenda single post")
+        text = sched.get_text()
+        self.assertIn("25 Mei 2024", text)
+        self.assertIn("09.00 - 12.00 WIB", text)
+        self.assertIn("Ruang Training Perpustakaan", text)
+        self.assertIn("Telah Berlangsung", text)
+
+    def test_dynamic_agenda_sync_and_date_filtering_lifecycle(self):
+        """Verify creating a future agenda post displays it on homepage, and moving its date to past hides it."""
+        worktree_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+        env = os.environ.copy()
+        env['COMPOSE_PROJECT_NAME'] = env.get('COMPOSE_PROJECT_NAME', 'perpustakaan-umm')
+
+        def run_wp_eval(php_code):
+            cmd = ['docker', 'compose', 'run', '--rm', 'wpcli', 'wp', 'eval', php_code]
+            return subprocess.run(cmd, cwd=worktree_dir, capture_output=True, text=True, env=env, check=True).stdout.strip()
+
+        php_create = '''
+        $cat = get_term_by("slug", "agenda", "category");
+        $pid = wp_insert_post([
+            "post_title"   => "Seminar Nasional Literasi AI 2027",
+            "post_name"    => "seminar-nasional-literasi-ai-2027",
+            "post_content" => "<p>Agenda mendatang pengujian sinkronisasi otomatis.</p>",
+            "post_excerpt" => "Ringkasan agenda mendatang pengujian sinkronisasi.",
+            "post_status"  => "publish",
+            "post_type"    => "post",
+        ]);
+        wp_set_post_categories($pid, [$cat->term_id]);
+        update_post_meta($pid, "_umm_agenda_date", "2027-08-15");
+        update_post_meta($pid, "_umm_agenda_time", "13.00 - 15.30 WIB");
+        update_post_meta($pid, "_umm_agenda_location", "Aula BAU Kampus III UMM");
+        echo $pid;
+        '''
+        pid_out = run_wp_eval(php_create)
+        pid = int(pid_out.splitlines()[-1].strip())
+
+        try:
+            # 1. Verify future agenda appears on homepage Agenda Mendatang
+            home_html = urllib.request.urlopen(f"{BASE_URL}/").read().decode('utf-8')
+            home_soup = BeautifulSoup(home_html, 'html.parser')
+            agenda_list = home_soup.find('div', {'data-purpose': 'agenda-list'})
+            self.assertIsNotNone(agenda_list)
+            self.assertIsNone(agenda_list.find('div', {'data-purpose': 'agenda-empty-state'}),
+                              "Empty state should not appear when an upcoming agenda exists")
+
+            items = agenda_list.find_all('a', {'data-purpose': 'agenda-item'})
+            self.assertEqual(len(items), 1, f"Expected 1 upcoming agenda item, got {len(items)}")
+            item = items[0]
+            day_span = item.find('span', class_=lambda c: c and 'font-black' in c)
+            month_span = item.find('span', class_=lambda c: c and 'uppercase' in c)
+            self.assertEqual(day_span.get_text(strip=True), "15")
+            self.assertEqual(month_span.get_text(strip=True), "AGU")
+            self.assertIn("Seminar Nasional Literasi AI 2027", item.get_text())
+            self.assertIn("13.00 - 15.30 WIB", item.get_text())
+            self.assertIn("Aula BAU Kampus III UMM", item.get_text())
+
+            # Permalink resolves HTTP 200 and shows 'Akan Datang'
+            href = item.get('href', '')
+            self.assertIn("seminar-nasional-literasi-ai-2027", href)
+            single_res = urllib.request.urlopen(href)
+            self.assertEqual(single_res.getcode(), 200)
+            single_soup = BeautifulSoup(single_res.read().decode('utf-8'), 'html.parser')
+            sched = single_soup.find('div', {'data-purpose': 'single-agenda-schedule'})
+            self.assertIsNotNone(sched)
+            self.assertIn("Akan Datang", sched.get_text())
+            self.assertIn("15 Agustus 2027", sched.get_text())
+
+            # 2. Move agenda date to the past -> must disappear from homepage Agenda Mendatang
+            run_wp_eval(f'update_post_meta({pid}, "_umm_agenda_date", "2024-01-10");')
+            home_past_html = urllib.request.urlopen(f"{BASE_URL}/").read().decode('utf-8')
+            home_past_soup = BeautifulSoup(home_past_html, 'html.parser')
+            agenda_list_past = home_past_soup.find('div', {'data-purpose': 'agenda-list'})
+            self.assertEqual(len(agenda_list_past.find_all('a', {'data-purpose': 'agenda-item'})), 0,
+                             "Agenda with past date must not appear in Agenda Mendatang")
+            empty_after = agenda_list_past.find('div', {'data-purpose': 'agenda-empty-state'})
+            self.assertIsNotNone(empty_after, "Empty state must return when agenda date becomes past")
+            self.assertIn("Tidak ada jadwal agenda mendatang saat ini.", empty_after.get_text())
+        finally:
+            run_wp_eval(f'if (get_post({pid})) {{ wp_delete_post({pid}, true); }}')
+
+    def test_agenda_archive_cards_render_schedule_metadata(self):
+        """Verify /berita/?kategori=agenda cards render time, location, and formatted Indonesian date."""
+        res = urllib.request.urlopen(f"{BERITA_URL}?kategori=agenda")
+        self.assertEqual(res.getcode(), 200)
+        soup = BeautifulSoup(res.read().decode('utf-8'), 'html.parser')
+        cards = soup.find_all('article', {'data-purpose': 'news-card'})
+        self.assertEqual(len(cards), 2, f"Expected 2 agenda cards on /berita/?kategori=agenda, got {len(cards)}")
+        card_texts = "\n".join(c.get_text() for c in cards)
+        self.assertIn("25 Mei 2024", card_texts)
+        self.assertIn("27 Mei 2024", card_texts)
+        self.assertIn("09.00 - 12.00 WIB", card_texts)
+        self.assertIn("Ruang Training Perpustakaan", card_texts)
+        self.assertIn("09.00 - 11.00 WIB", card_texts)
+        self.assertIn("Ruang Literasi Informasi", card_texts)
+        for c in cards:
+            meta_block = c.find('div', {'data-purpose': 'card-agenda-meta'})
+            self.assertIsNotNone(meta_block, "Agenda card on /berita/?kategori=agenda missing data-purpose='card-agenda-meta'")
+
+    def test_boundary_today_and_yesterday_agenda_filtering(self):
+        """Verify boundary condition: _umm_agenda_date == today is included, while yesterday (< today) is excluded."""
+        worktree_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+        env = os.environ.copy()
+        env['COMPOSE_PROJECT_NAME'] = env.get('COMPOSE_PROJECT_NAME', 'perpustakaan-umm')
+
+        def run_wp_eval(php_code):
+            cmd = ['docker', 'compose', 'run', '--rm', 'wpcli', 'wp', 'eval', php_code]
+            return subprocess.run(cmd, cwd=worktree_dir, capture_output=True, text=True, env=env, check=True).stdout.strip()
+
+        php_setup = '''
+        $cat = get_term_by("slug", "agenda", "category");
+        $today = current_time("Y-m-d");
+        $yesterday = date("Y-m-d", strtotime($today . " -1 day"));
+        $today_month_short = function_exists("umm_get_indonesian_month_short")
+            ? umm_get_indonesian_month_short((int) substr($today, 5, 2))
+            : "JAN";
+        $today_day = substr($today, 8, 2);
+
+        $pid_yesterday = wp_insert_post([
+            "post_title"   => "Agenda Kemarin Uji Batas",
+            "post_name"    => "agenda-kemarin-uji-batas",
+            "post_content" => "<p>Agenda kemarin.</p>",
+            "post_excerpt" => "Agenda kemarin.",
+            "post_status"  => "publish",
+            "post_type"    => "post",
+        ]);
+        wp_set_post_categories($pid_yesterday, [$cat->term_id]);
+        update_post_meta($pid_yesterday, "_umm_agenda_date", $yesterday);
+        update_post_meta($pid_yesterday, "_umm_agenda_time", "08.00 - 10.00 WIB");
+        update_post_meta($pid_yesterday, "_umm_agenda_location", "Ruang Rapat 1");
+
+        $pid_today = wp_insert_post([
+            "post_title"   => "Agenda Hari Ini Uji Batas",
+            "post_name"    => "agenda-hari-ini-uji-batas",
+            "post_content" => "<p>Agenda tepat hari ini.</p>",
+            "post_excerpt" => "Agenda tepat hari ini.",
+            "post_status"  => "publish",
+            "post_type"    => "post",
+        ]);
+        wp_set_post_categories($pid_today, [$cat->term_id]);
+        update_post_meta($pid_today, "_umm_agenda_date", $today);
+        update_post_meta($pid_today, "_umm_agenda_time", "10.00 - 12.00 WIB");
+        update_post_meta($pid_today, "_umm_agenda_location", "Ruang Sidang Utama");
+
+        echo json_encode([
+            "pid_yesterday" => $pid_yesterday,
+            "pid_today"     => $pid_today,
+            "today_day"     => $today_day,
+            "today_month"   => $today_month_short,
+        ]);
+        '''
+        import json
+        out = run_wp_eval(php_setup)
+        data = json.loads(out.splitlines()[-1].strip())
+        pid_yesterday = int(data["pid_yesterday"])
+        pid_today = int(data["pid_today"])
+
+        try:
+            home_html = urllib.request.urlopen(f"{BASE_URL}/").read().decode('utf-8')
+            home_soup = BeautifulSoup(home_html, 'html.parser')
+            agenda_list = home_soup.find('div', {'data-purpose': 'agenda-list'})
+            self.assertIsNotNone(agenda_list)
+
+            items = agenda_list.find_all('a', {'data-purpose': 'agenda-item'})
+            self.assertEqual(len(items), 1, f"Expected only today's agenda (1 item), got {len(items)}")
+            item_text = items[0].get_text()
+            self.assertIn("Agenda Hari Ini Uji Batas", item_text)
+            self.assertNotIn("Agenda Kemarin Uji Batas", agenda_list.get_text())
+
+            day_span = items[0].find('span', class_=lambda c: c and 'font-black' in c)
+            month_span = items[0].find('span', class_=lambda c: c and 'uppercase' in c)
+            self.assertEqual(day_span.get_text(strip=True), data["today_day"])
+            self.assertEqual(month_span.get_text(strip=True), data["today_month"])
+
+            # Single page for today's agenda shows Akan Datang, yesterday's shows Telah Berlangsung
+            today_single = BeautifulSoup(urllib.request.urlopen(f"{BASE_URL}/agenda-hari-ini-uji-batas/").read().decode('utf-8'), 'html.parser')
+            self.assertIn("Akan Datang", today_single.find('div', {'data-purpose': 'single-agenda-schedule'}).get_text())
+
+            yesterday_single = BeautifulSoup(urllib.request.urlopen(f"{BASE_URL}/agenda-kemarin-uji-batas/").read().decode('utf-8'), 'html.parser')
+            self.assertIn("Telah Berlangsung", yesterday_single.find('div', {'data-purpose': 'single-agenda-schedule'}).get_text())
+        finally:
+            run_wp_eval(
+                f'foreach ([{pid_yesterday}, {pid_today}] as $id) {{ if (get_post($id)) {{ wp_delete_post($id, true); }} }}'
+            )
+
+    def test_multiple_future_agendas_asc_sorting_limit_trash_and_category_isolation(self):
+        """Verify chronological ASC sorting, max 3 items limit, category isolation, and trash removal."""
+        import json
+        worktree_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+        env = os.environ.copy()
+        env['COMPOSE_PROJECT_NAME'] = env.get('COMPOSE_PROJECT_NAME', 'perpustakaan-umm')
+
+        def run_wp_eval(php_code):
+            cmd = ['docker', 'compose', 'run', '--rm', 'wpcli', 'wp', 'eval', php_code]
+            return subprocess.run(cmd, cwd=worktree_dir, capture_output=True, text=True, env=env, check=True).stdout.strip()
+
+        php_setup = '''
+        $cat_agenda = get_term_by("slug", "agenda", "category");
+        $cat_berita = get_term_by("slug", "berita", "category");
+        $created = [];
+
+        $specs = [
+            ["title" => "Agenda Desember 2027", "slug" => "agenda-des-2027", "date" => "2027-12-05", "cat" => $cat_agenda->term_id],
+            ["title" => "Agenda Maret 2027",    "slug" => "agenda-mar-2027", "date" => "2027-03-09", "cat" => $cat_agenda->term_id],
+            ["title" => "Agenda Februari 2028", "slug" => "agenda-feb-2028", "date" => "2028-02-14", "cat" => $cat_agenda->term_id],
+            ["title" => "Agenda Juni 2027",     "slug" => "agenda-jun-2027", "date" => "2027-06-21", "cat" => $cat_agenda->term_id],
+            ["title" => "Berita Bukan Agenda",  "slug" => "berita-bukan-agenda-2027", "date" => "2027-01-15", "cat" => $cat_berita->term_id],
+        ];
+
+        foreach ($specs as $sp) {
+            $pid = wp_insert_post([
+                "post_title"   => $sp["title"],
+                "post_name"    => $sp["slug"],
+                "post_content" => "<p>Konten pengujian urutan agenda.</p>",
+                "post_excerpt" => "Ringkasan pengujian urutan agenda.",
+                "post_status"  => "publish",
+                "post_type"    => "post",
+            ]);
+            wp_set_post_categories($pid, [$sp["cat"]]);
+            update_post_meta($pid, "_umm_agenda_date", $sp["date"]);
+            update_post_meta($pid, "_umm_agenda_time", "09.00 - 11.00 WIB");
+            update_post_meta($pid, "_umm_agenda_location", "Gedung Perpustakaan UMM");
+            $created[$sp["slug"]] = $pid;
+        }
+        echo json_encode($created);
+        '''
+        out = run_wp_eval(php_setup)
+        created = json.loads(out.splitlines()[-1].strip())
+        pids = [int(v) for v in created.values()]
+
+        try:
+            home_html = urllib.request.urlopen(f"{BASE_URL}/").read().decode('utf-8')
+            home_soup = BeautifulSoup(home_html, 'html.parser')
+            agenda_list = home_soup.find('div', {'data-purpose': 'agenda-list'})
+            items = agenda_list.find_all('a', {'data-purpose': 'agenda-item'})
+
+            # Max 3 items displayed
+            self.assertEqual(len(items), 3, f"Expected max 3 upcoming agendas, got {len(items)}")
+
+            # Non-agenda category post with future date must NOT appear
+            self.assertNotIn("Berita Bukan Agenda", agenda_list.get_text())
+
+            # Must be sorted chronologically ascending: Mar 2027 -> Jun 2027 -> Des 2027 (Feb 2028 is 4th)
+            titles = [it.find('h4').get_text(strip=True) for it in items]
+            self.assertEqual(titles, [
+                "Agenda Maret 2027",
+                "Agenda Juni 2027",
+                "Agenda Desember 2027",
+            ])
+            days_months = [
+                (
+                    it.find('span', class_=lambda c: c and 'font-black' in c).get_text(strip=True),
+                    it.find('span', class_=lambda c: c and 'uppercase' in c).get_text(strip=True),
+                )
+                for it in items
+            ]
+            self.assertEqual(days_months, [("09", "MAR"), ("21", "JUN"), ("05", "DES")])
+
+            # Trashing the earliest agenda (Maret 2027) removes it and shifts Februari 2028 into 3rd slot
+            pid_mar = int(created["agenda-mar-2027"])
+            run_wp_eval(f'wp_trash_post({pid_mar});')
+
+            home_html_after = urllib.request.urlopen(f"{BASE_URL}/").read().decode('utf-8')
+            home_soup_after = BeautifulSoup(home_html_after, 'html.parser')
+            items_after = home_soup_after.find('div', {'data-purpose': 'agenda-list'}).find_all('a', {'data-purpose': 'agenda-item'})
+            self.assertEqual(len(items_after), 3)
+            titles_after = [it.find('h4').get_text(strip=True) for it in items_after]
+            self.assertEqual(titles_after, [
+                "Agenda Juni 2027",
+                "Agenda Desember 2027",
+                "Agenda Februari 2028",
+            ])
+        finally:
+            pids_csv = ", ".join(str(p) for p in pids)
+            run_wp_eval(
+                f'foreach ([{pids_csv}] as $id) {{ if (get_post($id)) {{ wp_delete_post($id, true); }} }}'
+            )
 if __name__ == '__main__':
     unittest.main()
