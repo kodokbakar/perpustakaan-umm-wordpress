@@ -471,12 +471,50 @@ print('PASS: News thumbnails on /berita/, single post featured banner, and homep
 "
 echo "✓ News thumbnails & Homepage News & Agenda valid."
 
-echo "=== 19. Validasi Halaman Tentang Kami (Routing HTTP 200 & Suite Test) ==="
+echo "=== 19. Validasi Halaman Tentang Kami (Routing HTTP 200, Official Data & Suite Test) ==="
 HTTP_CODE=$(python3 -c "import urllib.request; print(urllib.request.urlopen('http://localhost:48823/tentang-kami/').getcode())")
 if [ "$HTTP_CODE" != "200" ]; then
     echo "FAIL: Expected 200 from http://localhost:48823/tentang-kami/, got $HTTP_CODE"
     exit 1
 fi
+python3 -c "
+import html as html_module
+import urllib.request
+raw_html = urllib.request.urlopen('http://localhost:48823/tentang-kami/').read().decode('utf-8')
+page_text = html_module.unescape(raw_html)
+official_snippets = [
+    '5.586,72 m²',
+    '0011 O/LAP.PT/XI.2019',
+    'Juara Favorit East Java Academic Librarian Awards 2020',
+    '1964',
+    '1986',
+    '1993',
+    '2002–sekarang',
+    'MDLRG',
+    'myUMM Library',
+    'American Corner & EducationUSA',
+    'Asykaria Purwaningsih, S.IIP',
+    'Dian Puspitasari, S.AP',
+    'Melati Purba Bestari, S.Sos',
+    'Moh. Zawawi, A.Md, S.I.Pust',
+    'Retno Widiyastuti Ika Wijaya, M.IP',
+    'Nurhadin, A.Md',
+    'Arif Yuni Ismanto, ST',
+    'Fachrina Aprilia, S.AP',
+    'Agung Shofiyulloh Salya, S.Si',
+    'Lucky Rais Irawan, S.IP',
+    'Syahruly Nizar Albigaeri, S.IP',
+    'Moch. Afifi',
+    'DNA Iftinan, S.A.P., M.A.',
+    'Umi Chasanah, S.Sos',
+    'Rafikasari Sri Widya Warsa',
+    'Deni Siswanto',
+    'Didik Hariyanto',
+]
+for snip in official_snippets:
+    assert snip in page_text, f'Official data point missing: {snip}'
+print('PASS: Seluruh data resmi Tentang Kami (luas gedung, sertifikat, milestones, direktori staf) terverifikasi.')
+"
 python3 "$SCRIPT_DIR/test_tentang_kami_page.py"
 echo "✓ Halaman Tentang Kami dan seluruh komponennya valid."
 

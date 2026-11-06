@@ -2,7 +2,7 @@
 """
 Test Suite: Tentang Kami Page Validation
 Verifies the Tentang Kami page (http://localhost:48823/tentang-kami/) according to
-FigCraft node 1663 ("Tentang Kami - Desktop") design and specifications.
+FigCraft node 1663 ("Tentang Kami - Desktop") design and official data from lib.umm.ac.id.
 """
 
 import os
@@ -138,7 +138,7 @@ class TestTentangKamiHeroBanner(unittest.TestCase):
 
         expected_badges = [
             "Akreditasi A (Unggul) Perpustakaan Nasional RI",
-            "Gedung 3 Lantai Kampus III Malang",
+            "Luas 5.586,72 m² di 4 Lokasi Kampus",
             "8 International & Thematic Corners",
             "Full Wi-Fi & RFID Self-Service",
         ]
@@ -201,8 +201,14 @@ class TestTentangKamiSejarah(unittest.TestCase):
         self.assertGreaterEqual(len(paragraphs), 2, "Expected at least 2 history paragraphs")
         text = " ".join([p.get_text() for p in paragraphs])
         self.assertIn("tahun 1964", text)
-        self.assertIn("Gedung Perpustakaan Kampus III (Jl. Raya Tlogomas No. 246 Malang)", text)
-        self.assertIn("RFID (Radio Frequency Identification)", text)
+        self.assertIn("tahun 1986", text)
+        self.assertIn("tahun 1993", text)
+        self.assertIn("2002–sekarang", text)
+        self.assertIn("MDLRG", text)
+        self.assertIn("myUMM Library", text)
+        self.assertIn("5.586,72 m²", text)
+        self.assertIn("0011 O/LAP.PT/XI.2019", text)
+        self.assertIn("Juara Favorit East Java Academic Librarian Awards 2020", text)
 
     def test_sejarah_stats_cards(self):
         stats_grid = self.section.find('div', {'data-purpose': 'about-stats-grid'})
@@ -210,15 +216,31 @@ class TestTentangKamiSejarah(unittest.TestCase):
 
         expected_stats = [
             ("1964", "Tahun Berdiri", "Bersama lahirnya UMM"),
-            ("3 Lantai", "Gedung Utama", "Kampus III Tlogomas"),
-            ("200.000+", "Koleksi Aktif", "Cetak, E-Book & Jurnal"),
-            ("Akreditasi A", "Perpusnas RI", "Kualifikasi Tertinggi"),
+            ("5.586,72 m²", "Total Luas Gedung", "4 Lokasi Layanan Terpadu"),
+            ("Akreditasi A", "Perpusnas RI", "No. Sertifikat: 0011 O/LAP.PT/XI.2019"),
+            ("Juara Favorit", "Librarian Awards", "East Java Academic Librarian 2020"),
         ]
         grid_text = stats_grid.get_text()
         for val, title, sub in expected_stats:
             self.assertIn(val, grid_text, f"Stat value '{val}' not found")
             self.assertIn(title, grid_text, f"Stat title '{title}' not found")
             self.assertIn(sub, grid_text, f"Stat sub '{sub}' not found")
+
+    def test_sejarah_history_milestones(self):
+        milestones_grid = self.section.find('div', {'data-purpose': 'about-milestones-grid'})
+        self.assertIsNotNone(milestones_grid, "Milestones grid not found")
+        grid_text = milestones_grid.get_text()
+
+        expected_milestones = [
+            ("1964", "Berdiri Bersama UMM", "berdirinya Universitas Muhammadiyah Malang"),
+            ("1986", "Penataan Standar PT", "standardisasi layanan perpustakaan perguruan tinggi"),
+            ("1993", "Relokasi Kampus III", "Kampus III Tlogomas"),
+            ("2002–sekarang", "Otomasi LASer & myUMM", "MDLRG"),
+        ]
+        for year, title, desc_frag in expected_milestones:
+            self.assertIn(year, grid_text, f"Milestone year '{year}' not found")
+            self.assertIn(title, grid_text, f"Milestone title '{title}' not found")
+            self.assertIn(desc_frag, grid_text, f"Milestone desc fragment '{desc_frag}' not found")
 
 
 class TestTentangKamiBranches(unittest.TestCase):
@@ -235,7 +257,8 @@ class TestTentangKamiBranches(unittest.TestCase):
         h2 = self.section.find('h2')
         self.assertIsNotNone(h2)
         self.assertIn("Jaringan Lokasi & Unit Perpustakaan", h2.get_text())
-        self.assertIn("Tersebar di 3 kampus utama UMM untuk kemudahan akses", self.section.get_text())
+        self.assertIn("5.586,72 m²", self.section.get_text())
+        self.assertIn("4 lokasi", self.section.get_text())
 
     def test_branches_cards(self):
         grid = self.section.find('div', {'data-purpose': 'about-branches-grid'})
@@ -277,13 +300,13 @@ class TestTentangKamiThematicCorners(unittest.TestCase):
 
         expected_corners = [
             ("Muhammadiyah Corner", "Pusat Studi Kemuhammadiyahan"),
-            ("American Corner (AmCor)", "Kedutaan Besar Amerika Serikat"),
+            ("American Corner & EducationUSA", "Kedutaan Besar AS & EducationUSA"),
             ("China Corner", "Konfusius Institute & Tiongkok"),
+            ("Thailand Corner", "Kemitraan Pendidikan Thailand"),
+            ("India Corner", "Kedutaan Besar India Jakarta"),
             ("Aussie Corner", "Pemerintah Australia"),
             ("Mandiri Corner", "Bank Mandiri Literacy Hub"),
             ("Jakob Oetama Corner", "Yayasan Kompas Gramedia"),
-            ("Thailand Corner", "Kemitraan Pendidikan Thailand"),
-            ("India Corner", "Kedutaan Besar India Jakarta"),
         ]
         text = grid.get_text()
         for title, partner in expected_corners:
@@ -292,7 +315,7 @@ class TestTentangKamiThematicCorners(unittest.TestCase):
 
 
 class TestTentangKamiLeadership(unittest.TestCase):
-    """Validation of Struktur Pimpinan & Divisi UPT Perpustakaan (Node 1822)."""
+    """Validation of Struktur Organisasi & Tim Pengelola Perpustakaan."""
 
     def setUp(self):
         self.soup = BeautifulSoup(urllib.request.urlopen(TENTANG_URL).read().decode('utf-8'), 'html.parser')
@@ -304,24 +327,57 @@ class TestTentangKamiLeadership(unittest.TestCase):
     def test_leadership_header(self):
         h2 = self.section.find('h2')
         self.assertIsNotNone(h2)
-        self.assertIn("Struktur Pimpinan & Divisi UPT Perpustakaan", h2.get_text())
+        self.assertIn("Struktur Organisasi & Tim Pengelola Perpustakaan", h2.get_text())
         self.assertIn("Pustakawan tersertifikasi dan tenaga fungsional profesional", self.section.get_text())
 
-    def test_leadership_cards(self):
-        grid = self.section.find('div', {'data-purpose': 'about-leadership-grid'})
-        self.assertIsNotNone(grid, "Leadership grid not found")
+    def test_leadership_pimpinan_members(self):
+        pimpinan_grid = self.section.find('div', {'data-purpose': 'about-leadership-pimpinan-grid'})
+        self.assertIsNotNone(pimpinan_grid, "Pimpinan grid not found")
+        text = pimpinan_grid.get_text()
 
-        expected_leadership = [
-            ("Pimpinan", "Kepala UPT Perpustakaan", "Memimpin arah kebijakan strategis"),
-            ("Sirkulasi", "Divisi Layanan & Sirkulasi", "Mengelola sirkulasi buku"),
-            ("Koleksi & E-Prints", "Divisi Pengolahan & Repository", "Katalogisasi, klasifikasi DDC"),
-            ("Teknologi & Bimtek", "Divisi TI & Literasi Digital", "Pengembangan infrastruktur otomasi RFID"),
+        expected_pimpinan = [
+            ("Asykaria Purwaningsih, S.IIP", "Kepala Perpustakaan"),
+            ("Dian Puspitasari, S.AP", "Sekretaris Perpustakaan"),
         ]
-        text = grid.get_text()
-        for badge, title, desc_frag in expected_leadership:
-            self.assertIn(badge, text, f"Leadership badge '{badge}' not found")
-            self.assertIn(title, text, f"Leadership title '{title}' not found")
-            self.assertIn(desc_frag, text, f"Leadership desc fragment '{desc_frag}' not found")
+        for name, role in expected_pimpinan:
+            self.assertIn(name, text, f"Pimpinan name '{name}' not found")
+            self.assertIn(role, text, f"Pimpinan role '{role}' not found")
+
+    def test_leadership_kaur_members(self):
+        kaur_grid = self.section.find('div', {'data-purpose': 'about-leadership-kaur-grid'})
+        self.assertIsNotNone(kaur_grid, "Kaur grid not found")
+        text = kaur_grid.get_text()
+
+        expected_kaur = [
+            ("Melati Purba Bestari, S.Sos", "Kaur Referensi, Pelatihan, & Humas"),
+            ("Moh. Zawawi, A.Md, S.I.Pust", "Kaur Digital Library"),
+            ("Retno Widiyastuti Ika Wijaya, M.IP", "Kaur Perpustakaan Masjid AR Fachruddin"),
+            ("Nurhadin, A.Md", "Kaur Perpustakaan Kampus 2"),
+            ("Arif Yuni Ismanto, ST", "Kaur Sirkulasi Perpustakaan Pusat"),
+            ("Fachrina Aprilia, S.AP", "Kaur Pengolahan Perpustakaan Pusat"),
+        ]
+        for name, role in expected_kaur:
+            self.assertIn(name, text, f"Kaur name '{name}' not found")
+            self.assertIn(role, text, f"Kaur role '{role}' not found")
+
+    def test_leadership_staf_profesional_members(self):
+        staf_grid = self.section.find('div', {'data-purpose': 'about-leadership-staf-grid'})
+        self.assertIsNotNone(staf_grid, "Staf profesional grid not found")
+        text = staf_grid.get_text()
+
+        expected_staf = [
+            "Agung Shofiyulloh Salya, S.Si",
+            "Lucky Rais Irawan, S.IP",
+            "Syahruly Nizar Albigaeri, S.IP",
+            "Moch. Afifi",
+            "DNA Iftinan, S.A.P., M.A.",
+            "Umi Chasanah, S.Sos",
+            "Rafikasari Sri Widya Warsa",
+            "Deni Siswanto",
+            "Didik Hariyanto",
+        ]
+        for name in expected_staf:
+            self.assertIn(name, text, f"Staf profesional name '{name}' not found")
 
 
 class TestTentangKamiFooter(unittest.TestCase):
@@ -335,7 +391,6 @@ class TestTentangKamiFooter(unittest.TestCase):
         footer_text = footer.get_text()
         self.assertIn("Perpustakaan Universitas Muhammadiyah Malang", footer_text)
         self.assertIn("All rights reserved", footer_text)
-
 
 
 class TestTentangKamiEdgeCases(unittest.TestCase):
@@ -403,7 +458,7 @@ class TestTentangKamiEdgeCases(unittest.TestCase):
         actual_purposes = [s.get('data-purpose') for s in sections]
         self.assertEqual(actual_purposes, expected_purposes, "Sections are not in the expected order")
 
-        # Verify exact component counts matching FigCraft node 1663
+        # Verify exact component counts matching official data
         hero_badges = main.find('div', {'data-purpose': 'hero-status-badges'}).find_all('span')
         self.assertEqual(len(hero_badges), 4, "Expected exactly 4 hero status badges")
 
@@ -413,14 +468,23 @@ class TestTentangKamiEdgeCases(unittest.TestCase):
         stats_items = main.find('div', {'data-purpose': 'about-stats-grid'}).find_all('div', recursive=False)
         self.assertEqual(len(stats_items), 4, "Expected exactly 4 sejarah stats cards")
 
+        milestone_items = main.find('div', {'data-purpose': 'about-milestones-grid'}).find_all('div', recursive=False)
+        self.assertEqual(len(milestone_items), 4, "Expected exactly 4 history milestones")
+
         branch_cards = main.find('div', {'data-purpose': 'about-branches-grid'}).find_all('div', recursive=False)
         self.assertEqual(len(branch_cards), 4, "Expected exactly 4 branch cards")
 
         corner_cards = main.find('div', {'data-purpose': 'about-corners-grid'}).find_all('div', recursive=False)
         self.assertEqual(len(corner_cards), 8, "Expected exactly 8 thematic corner cards")
 
-        leadership_cards = main.find('div', {'data-purpose': 'about-leadership-grid'}).find_all('div', recursive=False)
-        self.assertEqual(len(leadership_cards), 4, "Expected exactly 4 leadership team cards")
+        pimpinan_cards = main.find('div', {'data-purpose': 'about-leadership-pimpinan-grid'}).find_all('div', recursive=False)
+        self.assertEqual(len(pimpinan_cards), 2, "Expected exactly 2 pimpinan cards")
+
+        kaur_cards = main.find('div', {'data-purpose': 'about-leadership-kaur-grid'}).find_all('div', recursive=False)
+        self.assertEqual(len(kaur_cards), 6, "Expected exactly 6 kaur cards")
+
+        staf_cards = main.find('div', {'data-purpose': 'about-leadership-staf-grid'}).find_all('div', recursive=False)
+        self.assertEqual(len(staf_cards), 9, "Expected exactly 9 staf profesional cards")
 
     def test_accessibility_emojis_and_headings_hierarchy(self):
         html = urllib.request.urlopen(TENTANG_URL).read().decode('utf-8')
@@ -441,6 +505,7 @@ class TestTentangKamiEdgeCases(unittest.TestCase):
             icon_span = corner.find('span')
             self.assertIsNotNone(icon_span)
             self.assertEqual(icon_span.get('aria-hidden'), 'true')
+
 
 if __name__ == '__main__':
     unittest.main()
