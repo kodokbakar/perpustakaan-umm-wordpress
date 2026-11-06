@@ -568,5 +568,49 @@ class TestKontakFooter(unittest.TestCase):
         self.assertIn("Perpustakaan Universitas Muhammadiyah Malang", footer.text)
 
 
+class TestKontakPhoneUpdateRegression(unittest.TestCase):
+    """Round 2 independent regression verification for +62 341 464318 phone update."""
+
+    def setUp(self):
+        html = urllib.request.urlopen(KONTAK_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(html, 'html.parser')
+
+    def test_telepon_channel_card_displays_exact_updated_number(self):
+        """Telepon card displays +62 341 464318 and does not display obsolete local format."""
+        channel_sec = self.soup.find('section', {'data-purpose': 'contact-channels'})
+        self.assertIsNotNone(channel_sec, "contact-channels section not found")
+        card = channel_sec.find('div', {'data-channel': 'telepon'})
+        self.assertIsNotNone(card, "Telepon channel card (data-channel='telepon') not found")
+        card_text = card.get_text()
+        self.assertIn("+62 341 464318", card_text)
+        self.assertNotIn("(0341) 464318", card_text)
+        self.assertNotIn("(0341)", card_text)
+        self.assertNotIn("0341464318", card_text)
+
+    def test_telepon_channel_link_href_is_international_tel_uri(self):
+        """Action link href is strictly tel:+62341464318 with no spaces, parens, or dashes."""
+        card = self.soup.find('div', {'data-channel': 'telepon'})
+        self.assertIsNotNone(card)
+        link = card.find('a')
+        self.assertIsNotNone(link)
+        self.assertEqual(link.get('href'), "tel:+62341464318")
+        self.assertNotEqual(link.get('href'), "tel:0341464318")
+
+    def test_kontak_page_wide_absence_of_obsolete_phone_strings(self):
+        """Ensure no obsolete phone patterns remain anywhere on the rendered Kontak page."""
+        raw_html = urllib.request.urlopen(KONTAK_URL).read().decode('utf-8')
+        self.assertNotIn("(0341) 464318", raw_html)
+        self.assertNotIn("tel:0341464318", raw_html)
+
+    def test_telepon_card_visual_hierarchy_and_action(self):
+        """Card retains phone icon, extension details, and action button text."""
+        card = self.soup.find('div', {'data-channel': 'telepon'})
+        self.assertIsNotNone(card)
+        icon = card.find('i', class_=lambda c: c and 'fa-phone' in c)
+        self.assertIsNotNone(icon, "Phone icon (fa-phone) missing in Telepon card")
+        self.assertIn("Pesawat ext. 130 & 131", card.get_text())
+        link = card.find('a')
+        self.assertIn("Hubungi Jam Kantor", link.get_text())
+
 if __name__ == '__main__':
     unittest.main()
