@@ -362,7 +362,7 @@ python3 -c "
 import urllib.request
 from bs4 import BeautifulSoup
 
-for path in ['/', '/koleksi/', '/layanan/', '/?s=&post_type=library_collection']:
+for path in ['/', '/koleksi/', '/layanan/', '/berita/', '/tentang-kami/', '/?s=&post_type=library_collection']:
     html = urllib.request.urlopen(f'http://localhost:48823{path}').read().decode('utf-8')
     soup = BeautifulSoup(html, 'html.parser')
     btn = soup.find('button', {'id': 'mobile-menu-toggle'})
@@ -470,5 +470,14 @@ assert 'Tidak ada jadwal agenda mendatang saat ini.' in empty_agenda.get_text(),
 print('PASS: News thumbnails on /berita/, single post featured banner, and homepage verified with HTTP 200.')
 "
 echo "✓ News thumbnails & Homepage News & Agenda valid."
+
+echo "=== 19. Validasi Halaman Tentang Kami (Routing HTTP 200 & Suite Test) ==="
+HTTP_CODE=$(python3 -c "import urllib.request; print(urllib.request.urlopen('http://localhost:48823/tentang-kami/').getcode())")
+if [ "$HTTP_CODE" != "200" ]; then
+    echo "FAIL: Expected 200 from http://localhost:48823/tentang-kami/, got $HTTP_CODE"
+    exit 1
+fi
+python3 "$SCRIPT_DIR/test_tentang_kami_page.py"
+echo "✓ Halaman Tentang Kami dan seluruh komponennya valid."
 
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="

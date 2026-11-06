@@ -442,7 +442,7 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
             'Research Support': '/#research-support',
             'AI Library': '/#ai-library',
             'Berita': ('/berita/', '/#berita'),
-            'Tentang Kami': '/#tentang-kami',
+            'Tentang Kami': ('/tentang-kami/', '/#tentang-kami'),
             'Kontak': '/#kontak',
         }
 
@@ -483,7 +483,7 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
             'Research Support': '/#research-support',
             'AI Library': '/#ai-library',
             'Berita': ('/berita/', '/#berita'),
-            'Tentang Kami': '/#tentang-kami',
+            'Tentang Kami': ('/tentang-kami/', '/#tentang-kami'),
             'Kontak': '/#kontak',
         }
 
@@ -521,7 +521,7 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
             'Research Support': '/#research-support',
             'AI Library': '/#ai-library',
             'Berita': ('/berita/', '/#berita'),
-            'Tentang Kami': '/#tentang-kami',
+            'Tentang Kami': ('/tentang-kami/', '/#tentang-kami'),
             'Kontak': '/#kontak',
         }
 
