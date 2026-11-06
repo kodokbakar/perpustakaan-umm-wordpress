@@ -27,11 +27,12 @@ if (!defined('ABSPATH')) {
         </a>
         <!-- Desktop Navigation Links -->
         <?php
-        $is_tentang = (is_page('tentang-kami') || is_page_template('page-tentang-kami.php') || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/tentang-kami') === 0));
-        $is_berita  = (is_page('berita') || is_page_template('page-berita.php') || is_singular('post') || is_category() || is_tag() || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/berita') === 0)) && !$is_tentang;
-        $is_layanan = (is_page('layanan') || is_page_template('page-layanan.php') || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/layanan') === 0)) && !$is_berita && !$is_tentang;
-        $is_koleksi = (is_post_type_archive('library_collection') || is_page('koleksi') || is_page_template('page-koleksi.php') || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/koleksi') === 0)) && !$is_layanan && !$is_berita && !$is_tentang;
-        $is_home    = (is_front_page() || is_home()) && !$is_koleksi && !$is_layanan && !$is_berita && !$is_tentang;
+        $is_kontak  = (is_page('kontak') || is_page_template('page-kontak.php') || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/kontak') === 0));
+        $is_tentang = (is_page('tentang-kami') || is_page_template('page-tentang-kami.php') || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/tentang-kami') === 0)) && !$is_kontak;
+        $is_berita  = (is_page('berita') || is_page_template('page-berita.php') || is_singular('post') || is_category() || is_tag() || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/berita') === 0)) && !$is_tentang && !$is_kontak;
+        $is_layanan = (is_page('layanan') || is_page_template('page-layanan.php') || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/layanan') === 0)) && !$is_berita && !$is_tentang && !$is_kontak;
+        $is_koleksi = (is_post_type_archive('library_collection') || is_page('koleksi') || is_page_template('page-koleksi.php') || (isset($_SERVER['REQUEST_URI']) && strpos(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/koleksi') === 0)) && !$is_layanan && !$is_berita && !$is_tentang && !$is_kontak;
+        $is_home    = (is_front_page() || is_home()) && !$is_koleksi && !$is_layanan && !$is_berita && !$is_tentang && !$is_kontak;
         ?>
         <nav class="hidden lg:flex items-center space-x-6 text-[13px] font-medium text-slate-600">
             <a class="<?php echo $is_home ? 'text-brand-red font-bold border-b-2 border-brand-red pb-1' : 'hover:text-brand-red transition-colors'; ?>" href="<?php echo esc_url(home_url('/')); ?>">Beranda</a>
@@ -41,7 +42,7 @@ if (!defined('ABSPATH')) {
             <a class="hover:text-brand-red transition-colors" href="<?php echo esc_url(home_url('/#ai-library')); ?>">AI Library</a>
             <a class="<?php echo $is_berita ? 'text-brand-red font-bold border-b-2 border-brand-red pb-1' : 'hover:text-brand-red transition-colors'; ?>" href="<?php echo esc_url(home_url('/berita/')); ?>">Berita</a>
             <a class="<?php echo $is_tentang ? 'text-brand-red font-bold border-b-2 border-brand-red pb-1' : 'hover:text-brand-red transition-colors'; ?>" href="<?php echo esc_url(home_url('/tentang-kami/')); ?>">Tentang Kami</a>
-            <a class="hover:text-brand-red transition-colors" href="<?php echo esc_url(home_url('/#kontak')); ?>">Kontak</a>
+            <a class="<?php echo $is_kontak ? 'text-brand-red font-bold border-b-2 border-brand-red pb-1' : 'hover:text-brand-red transition-colors'; ?>" href="<?php echo esc_url(home_url('/kontak/')); ?>">Kontak</a>
         </nav>
         <!-- Search & Auth CTA -->
         <div class="relative flex items-center space-x-3 sm:space-x-4">
@@ -87,7 +88,7 @@ if (!defined('ABSPATH')) {
             <a class="hover:text-brand-red hover:bg-slate-50 rounded-lg px-3 py-2.5 transition-colors" href="<?php echo esc_url(home_url('/#ai-library')); ?>">AI Library</a>
             <a class="<?php echo $is_berita ? 'text-brand-red font-bold bg-red-50/70 rounded-lg px-3 py-2.5' : 'hover:text-brand-red hover:bg-slate-50 rounded-lg px-3 py-2.5 transition-colors'; ?>" href="<?php echo esc_url(home_url('/berita/')); ?>">Berita</a>
             <a class="<?php echo $is_tentang ? 'text-brand-red font-bold bg-red-50/70 rounded-lg px-3 py-2.5' : 'hover:text-brand-red hover:bg-slate-50 rounded-lg px-3 py-2.5 transition-colors'; ?>" href="<?php echo esc_url(home_url('/tentang-kami/')); ?>">Tentang Kami</a>
-            <a class="hover:text-brand-red hover:bg-slate-50 rounded-lg px-3 py-2.5 transition-colors" href="<?php echo esc_url(home_url('/#kontak')); ?>">Kontak</a>
+            <a class="<?php echo $is_kontak ? 'text-brand-red font-bold bg-red-50/70 rounded-lg px-3 py-2.5' : 'hover:text-brand-red hover:bg-slate-50 rounded-lg px-3 py-2.5 transition-colors'; ?>" href="<?php echo esc_url(home_url('/kontak/')); ?>">Kontak</a>
         </nav>
         <div class="pt-3 mt-2 border-t border-slate-100">
             <a href="<?php echo esc_url(wp_login_url()); ?>" class="w-full block text-center bg-brand-crimson hover:bg-brand-red text-white text-xs font-semibold py-2.5 px-4 rounded-lg shadow-sm transition-colors">
