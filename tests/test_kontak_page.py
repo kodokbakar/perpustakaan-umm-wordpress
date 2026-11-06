@@ -145,6 +145,13 @@ class TestKontakHeroSection(unittest.TestCase):
         self.assertTrue(any("Email Resmi: infopus@umm.ac.id" in t for t in chip_texts))
         self.assertTrue(any("Kampus III Jl. Raya Tlogomas No. 246 Malang" in t for t in chip_texts))
 
+    def test_hero_gradient_background(self):
+        classes = self.hero.get('class', [])
+        self.assertIn("bg-gradient-to-r", classes)
+        self.assertIn("from-[#58040d]", classes)
+        self.assertIn("via-[#880816]", classes)
+        self.assertIn("to-[#58040d]", classes)
+
 
 class TestKontakChannelsSection(unittest.TestCase):
     """Validation of 4 Contact Channel Cards (Node 2120)."""
@@ -206,6 +213,19 @@ class TestKontakChannelsSection(unittest.TestCase):
         self.assertIsNotNone(link)
         self.assertIn("Petunjuk Lokasi Meja", link.text)
         self.assertEqual(link.get('href', ''), "#lokasi-kampus")
+
+    def test_meja_referensi_links_to_lokasi_kampus(self):
+        card = self.channels_sec.find('div', {'data-channel': 'meja-referensi'})
+        link = card.find('a')
+        self.assertEqual(link.get('href'), "#lokasi-kampus")
+        target_section = self.soup.find(id="lokasi-kampus")
+        self.assertIsNotNone(target_section, "Target anchor #lokasi-kampus not found in page")
+
+    def test_whatsapp_channel_is_primary_styled(self):
+        card = self.channels_sec.find('div', {'data-channel': 'whatsapp'})
+        classes = card.get('class', [])
+        self.assertIn("bg-[#fef9f9]", classes)
+        self.assertTrue(any("border-[#fee2e2]" in c for c in classes))
 
 
 class TestKontakFormAndInfoSection(unittest.TestCase):
@@ -278,6 +298,31 @@ class TestKontakFormAndInfoSection(unittest.TestCase):
         self.assertIn("buku tamu digital", card.text)
         self.assertIn("Akses baca di tempat", card.text)
 
+    def test_form_accessibility_and_labels(self):
+        form = self.soup.find('form', {'id': 'kontak-form'})
+        fields = ['contact-nama', 'contact-kontak', 'contact-kategori', 'contact-subjek', 'contact-pesan']
+        for field_id in fields:
+            element = form.find(id=field_id)
+            self.assertIsNotNone(element, f"Field element #{field_id} not found")
+            self.assertTrue(element.has_attr('required'), f"Field #{field_id} missing required attribute")
+            label = form.find('label', {'for': field_id})
+            self.assertIsNotNone(label, f"Label for #{field_id} not found")
+
+    def test_form_action_and_feedback_alert(self):
+        form = self.soup.find('form', {'id': 'kontak-form'})
+        self.assertEqual(form.get('method', '').lower(), 'post')
+        self.assertTrue(form.get('action', '').endswith('/wp-json/umm-lib/v1/contact'))
+        feedback = self.soup.find('div', {'id': 'contact-feedback'})
+        self.assertIsNotNone(feedback)
+        self.assertEqual(feedback.get('role'), 'alert')
+        self.assertEqual(feedback.get('aria-live'), 'polite')
+
+    def test_operating_hours_sunday_closed_styling(self):
+        card = self.soup.find('div', {'data-purpose': 'operating-hours-card'})
+        tutup_elem = card.find(string=lambda s: s and 'Tutup' in s)
+        self.assertIsNotNone(tutup_elem)
+        self.assertIn("text-red-600", tutup_elem.parent.get('class', []))
+
 
 class TestKontakMapAndLocationsSection(unittest.TestCase):
     """Validation of Lokasi & Panduan Akses (Node 2218)."""
@@ -323,6 +368,32 @@ class TestKontakMapAndLocationsSection(unittest.TestCase):
         self.assertIn("Gedung Kuliah Bersama (GKB) 4", stack_text)
         self.assertIn("Perpustakaan Masjid AR Fachruddin", stack_text)
         self.assertIn("Kompleks Masjid AR Fachruddin", stack_text)
+
+    def test_all_three_branch_details(self):
+        stack = self.sec.find('div', {'data-purpose': 'branches-stack'})
+        cards = stack.find_all('div', {'data-purpose': 'branch-card'})
+        self.assertEqual(len(cards), 3)
+
+        branch_specs = [
+            ("Perpustakaan Kampus II", "Jl. Bendungan Sutami No. 188 Malang"),
+            ("Perpustakaan Pascasarjana", "Gedung Kuliah Bersama (GKB) 4 Lt. 1"),
+            ("Perpustakaan Masjid AR Fachruddin", "Kompleks Masjid AR Fachruddin Lantai 1"),
+        ]
+        for idx, (name, addr) in enumerate(branch_specs):
+            card_text = cards[idx].text
+            self.assertIn(name, card_text)
+            self.assertIn(addr, card_text)
+
+    def test_google_map_embed_attributes(self):
+        card = self.sec.find('div', {'data-purpose': 'central-library-map-card'})
+        iframe = card.find('iframe')
+        self.assertIsNotNone(iframe)
+        self.assertEqual(iframe.get('loading'), 'lazy')
+        self.assertEqual(iframe.get('referrerpolicy'), 'strict-origin-when-cross-origin')
+        self.assertTrue(iframe.has_attr('allowfullscreen'))
+        maps_link = card.find('a')
+        self.assertEqual(maps_link.get('target'), '_blank')
+        self.assertEqual(maps_link.get('rel'), ['noopener', 'noreferrer'])
 
 
 class TestKontakAPI(unittest.TestCase):
@@ -389,6 +460,101 @@ class TestKontakAPI(unittest.TestCase):
             self.assertEqual(e.code, 400)
             data = json.loads(e.read().decode('utf-8'))
             self.assertFalse(data.get("success"))
+
+    def test_contact_api_whitespace_only_rejected(self):
+        payload = json.dumps({
+            "nama": "   ",
+            "kontak": "   ",
+            "kategori": "   ",
+            "subjek": "   ",
+            "pesan": "   "
+        }).encode('utf-8')
+        req = urllib.request.Request(
+            API_CONTACT_URL,
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+        try:
+            urllib.request.urlopen(req)
+            self.fail("Expected HTTPError 400 for whitespace-only payload")
+        except urllib.error.HTTPError as e:
+            self.assertEqual(e.code, 400)
+            data = json.loads(e.read().decode('utf-8'))
+            self.assertFalse(data.get("success"))
+            errors = data.get("errors", {})
+            for key in ["nama", "kontak", "kategori", "subjek", "pesan"]:
+                self.assertIn(key, errors)
+                self.assertIsNotNone(errors[key])
+
+    def test_contact_api_individual_missing_fields(self):
+        base_payload = {
+            "nama": "Budi Santoso",
+            "kontak": "budi@umm.ac.id",
+            "kategori": "Uji Kemiripan Turnitin",
+            "subjek": "Konsultasi Turnitin",
+            "pesan": "Mohon info prosedur turnitin."
+        }
+        for field in ["nama", "kontak", "kategori", "subjek", "pesan"]:
+            partial = dict(base_payload)
+            del partial[field]
+            req = urllib.request.Request(
+                API_CONTACT_URL,
+                data=json.dumps(partial).encode('utf-8'),
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+            try:
+                urllib.request.urlopen(req)
+                self.fail(f"Expected HTTPError 400 when missing '{field}'")
+            except urllib.error.HTTPError as e:
+                self.assertEqual(e.code, 400)
+                data = json.loads(e.read().decode('utf-8'))
+                self.assertFalse(data.get("success"))
+                self.assertIsNotNone(data.get("errors", {}).get(field))
+
+    def test_contact_api_sanitization_strips_html_tags(self):
+        payload = json.dumps({
+            "nama": "<script>alert('xss')</script>Budi Santoso",
+            "kontak": "budi@umm.ac.id",
+            "kategori": "Turnitin",
+            "subjek": "<b>Pemeriksaan</b> Turnitin",
+            "pesan": "<script>alert('danger')</script>Mohon cek naskah saya."
+        }).encode('utf-8')
+        req = urllib.request.Request(
+            API_CONTACT_URL,
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+        with urllib.request.urlopen(req) as res:
+            self.assertEqual(res.getcode(), 200)
+            data = json.loads(res.read().decode('utf-8'))
+            self.assertTrue(data.get("success"))
+            self.assertEqual(data.get("data", {}).get("nama"), "Budi Santoso")
+            self.assertEqual(data.get("data", {}).get("subjek"), "Pemeriksaan Turnitin")
+            self.assertEqual(data.get("data", {}).get("pesan"), "Mohon cek naskah saya.")
+
+    def test_contact_api_get_method_returns_404(self):
+        req = urllib.request.Request(API_CONTACT_URL, method="GET")
+        try:
+            urllib.request.urlopen(req)
+            self.fail("Expected HTTPError for GET on contact endpoint")
+        except urllib.error.HTTPError as e:
+            self.assertIn(e.code, [404, 405])
+
+    def test_contact_api_invalid_json_rejected(self):
+        req = urllib.request.Request(
+            API_CONTACT_URL,
+            data=b"invalid-json{not:valid}",
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+        try:
+            urllib.request.urlopen(req)
+            self.fail("Expected HTTPError 400 for invalid JSON")
+        except urllib.error.HTTPError as e:
+            self.assertEqual(e.code, 400)
 
 
 class TestKontakFooter(unittest.TestCase):
