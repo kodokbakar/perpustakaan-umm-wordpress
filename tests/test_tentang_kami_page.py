@@ -507,5 +507,159 @@ class TestTentangKamiEdgeCases(unittest.TestCase):
             self.assertEqual(icon_span.get('aria-hidden'), 'true')
 
 
+class TestTentangKamiOfficialDataDeepVerification(unittest.TestCase):
+    """Independent deep verification of official data points from lib.umm.ac.id."""
+
+    def setUp(self):
+        self.raw_html = urllib.request.urlopen(TENTANG_URL).read().decode('utf-8')
+        self.soup = BeautifulSoup(self.raw_html, 'html.parser')
+        self.main = self.soup.find('main', {'data-purpose': 'tentang-kami-page'})
+        self.assertIsNotNone(self.main, "Main element not found")
+
+    def test_building_area_and_four_locations_integration(self):
+        """Verify building area 5.586,72 m² and 4 distributed library locations."""
+        page_text = self.main.get_text()
+        self.assertIn("5.586,72 m²", page_text)
+        self.assertNotIn("Â²", self.raw_html, "Encoding artifact Â² detected in HTML")
+        self.assertNotIn("\ufffd", self.raw_html, "Unicode replacement character detected")
+
+        # Verify 4 distributed locations
+        branches_section = self.main.find('section', {'data-purpose': 'about-branches'})
+        self.assertIsNotNone(branches_section)
+        branch_cards = branches_section.find('div', {'data-purpose': 'about-branches-grid'}).find_all('div', recursive=False)
+        self.assertEqual(len(branch_cards), 4)
+
+        expected_locations = {
+            'Pusat': ('Perpustakaan Pusat (Kampus III)', 'Jl. Raya Tlogomas No. 246'),
+            'FK & FIKES': ('Perpustakaan Kampus II', 'Jl. Bendungan Sutami No. 188'),
+            'S2 & S3': ('Perpustakaan Pascasarjana', 'GKB 4 Lantai 1, Kampus III'),
+            'AIK': ('Perpustakaan Masjid AR Fachruddin', 'Kompleks Masjid Kampus III'),
+        }
+
+        for card in branch_cards:
+            badge = card.find('span').get_text(strip=True)
+            self.assertIn(badge, expected_locations)
+            title = card.find('h3').get_text(strip=True)
+            address = card.find('div').get_text(strip=True)
+            exp_title, exp_addr = expected_locations[badge]
+            self.assertEqual(title, exp_title)
+            self.assertIn(exp_addr, address)
+
+    def test_accreditation_and_awards_credentials(self):
+        """Verify certificate 0011 O/LAP.PT/XI.2019 and East Java Academic Librarian Awards 2020."""
+        page_text = self.main.get_text()
+        self.assertIn("0011 O/LAP.PT/XI.2019", page_text)
+        self.assertIn("East Java Academic Librarian Awards 2020", page_text)
+        self.assertIn("Akreditasi Nilai A", page_text)
+        self.assertIn("Juara Favorit", page_text)
+
+        # In stats grid specifically
+        stats_grid = self.main.find('div', {'data-purpose': 'about-stats-grid'})
+        stats_text = stats_grid.get_text()
+        self.assertIn("0011 O/LAP.PT/XI.2019", stats_text)
+        self.assertIn("East Java Academic Librarian 2020", stats_text)
+        self.assertIn("Perpusnas RI", stats_text)
+
+    def test_history_four_milestones_and_mdlrg_system(self):
+        """Verify 4 milestones (1964, 1986, 1993, 2002–sekarang LASer MDLRG)."""
+        milestones_grid = self.main.find('div', {'data-purpose': 'about-milestones-grid'})
+        cards = milestones_grid.find_all('div', recursive=False)
+        self.assertEqual(len(cards), 4)
+
+        milestones_data = []
+        for card in cards:
+            year = card.find('span').get_text(strip=True)
+            title = card.find('h4').get_text(strip=True)
+            desc = card.find('p').get_text(strip=True)
+            milestones_data.append((year, title, desc))
+
+        self.assertEqual(milestones_data[0][0], "1964")
+        self.assertEqual(milestones_data[1][0], "1986")
+        self.assertEqual(milestones_data[2][0], "1993")
+        self.assertEqual(milestones_data[3][0], "2002–sekarang")
+
+        self.assertIn("MDLRG", milestones_data[3][2])
+        self.assertIn("LASer", milestones_data[3][1])
+        self.assertIn("myUMM", milestones_data[3][1])
+        self.assertIn("RFID", milestones_data[3][2])
+
+    def test_staff_directory_hierarchy_and_full_names(self):
+        """Verify 3-tier staff directory with exact names, roles, and avatar initials."""
+        # Tier 1: Pimpinan
+        pimpinan_grid = self.main.find('div', {'data-purpose': 'about-leadership-pimpinan-grid'})
+        pimpinan_cards = pimpinan_grid.find_all('div', recursive=False)
+        self.assertEqual(len(pimpinan_cards), 2)
+
+        p1_name = pimpinan_cards[0].find('h4').get_text(strip=True)
+        p1_role = pimpinan_cards[0].find('p').get_text(strip=True)
+        p1_initial = pimpinan_cards[0].find('div', class_=lambda c: c and 'bg-brand-red' in c).get_text(strip=True)
+        self.assertEqual(p1_name, "Asykaria Purwaningsih, S.IIP")
+        self.assertEqual(p1_role, "Kepala Perpustakaan")
+        self.assertEqual(p1_initial, "A")
+
+        p2_name = pimpinan_cards[1].find('h4').get_text(strip=True)
+        p2_role = pimpinan_cards[1].find('p').get_text(strip=True)
+        p2_initial = pimpinan_cards[1].find('div', class_=lambda c: c and 'bg-brand-red' in c).get_text(strip=True)
+        self.assertEqual(p2_name, "Dian Puspitasari, S.AP")
+        self.assertEqual(p2_role, "Sekretaris Perpustakaan")
+        self.assertEqual(p2_initial, "D")
+
+        # Tier 2: Kepala Urusan (6)
+        kaur_grid = self.main.find('div', {'data-purpose': 'about-leadership-kaur-grid'})
+        kaur_cards = kaur_grid.find_all('div', recursive=False)
+        self.assertEqual(len(kaur_cards), 6)
+
+        expected_kaur = [
+            ("Melati Purba Bestari, S.Sos", "Kaur Referensi, Pelatihan, & Humas"),
+            ("Moh. Zawawi, A.Md, S.I.Pust", "Kaur Digital Library"),
+            ("Retno Widiyastuti Ika Wijaya, M.IP", "Kaur Perpustakaan Masjid AR Fachruddin"),
+            ("Nurhadin, A.Md", "Kaur Perpustakaan Kampus 2"),
+            ("Arif Yuni Ismanto, ST", "Kaur Sirkulasi Perpustakaan Pusat"),
+            ("Fachrina Aprilia, S.AP", "Kaur Pengolahan Perpustakaan Pusat"),
+        ]
+        for i, (exp_name, exp_role) in enumerate(expected_kaur):
+            card = kaur_cards[i]
+            badge = card.find('span').get_text(strip=True)
+            self.assertEqual(badge, "Kepala Urusan")
+            name = card.find('h4').get_text(strip=True)
+            role = card.find('p').get_text(strip=True)
+            self.assertEqual(name, exp_name)
+            self.assertEqual(role, exp_role)
+
+        # Tier 3: Staf Profesional (9)
+        staf_grid = self.main.find('div', {'data-purpose': 'about-leadership-staf-grid'})
+        staf_cards = staf_grid.find_all('div', recursive=False)
+        self.assertEqual(len(staf_cards), 9)
+
+        expected_staf = [
+            "Agung Shofiyulloh Salya, S.Si",
+            "Lucky Rais Irawan, S.IP",
+            "Syahruly Nizar Albigaeri, S.IP",
+            "Moch. Afifi",
+            "DNA Iftinan, S.A.P., M.A.",
+            "Umi Chasanah, S.Sos",
+            "Rafikasari Sri Widya Warsa",
+            "Deni Siswanto",
+            "Didik Hariyanto",
+        ]
+        for i, exp_name in enumerate(expected_staf):
+            card = staf_cards[i]
+            staf_name = card.find_all('span')[1].get_text(strip=True)
+            self.assertEqual(staf_name, exp_name)
+
+        # Uniqueness of all 17 personnel
+        all_names = [p1_name, p2_name] + [k[0] for k in expected_kaur] + expected_staf
+        self.assertEqual(len(all_names), 17)
+        self.assertEqual(len(set(all_names)), 17, "All 17 staff names must be distinct")
+
+    def test_no_php_execution_artifacts(self):
+        """Verify no unexecuted PHP code or error notices leak into output."""
+        self.assertNotIn("<?php", self.raw_html)
+        self.assertNotIn("?>", self.raw_html)
+        self.assertNotIn("Fatal error:", self.raw_html)
+        self.assertNotIn("Parse error:", self.raw_html)
+        self.assertNotIn("Notice:", self.raw_html)
+        self.assertNotIn("Warning:", self.raw_html)
+
 if __name__ == '__main__':
     unittest.main()
