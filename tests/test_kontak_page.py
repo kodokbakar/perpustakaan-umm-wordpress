@@ -196,12 +196,12 @@ class TestKontakChannelsSection(unittest.TestCase):
         card = self.channels_sec.find('div', {'data-channel': 'telepon'})
         self.assertIsNotNone(card)
         self.assertIn("Telepon Kantor", card.text)
-        self.assertIn("(0341) 464318", card.text)
+        self.assertIn("+62 341 464318", card.text)
         self.assertIn("Pesawat ext. 130 & 131", card.text)
         link = card.find('a')
         self.assertIsNotNone(link)
         self.assertIn("Hubungi Jam Kantor", link.text)
-        self.assertEqual(link.get('href', ''), "tel:0341464318")
+        self.assertEqual(link.get('href', ''), "tel:+62341464318")
 
     def test_meja_referensi_channel_card(self):
         card = self.channels_sec.find('div', {'data-channel': 'meja-referensi'})

@@ -42,10 +42,10 @@ $channels = [
     [
         'id'          => 'telepon',
         'title'       => 'Telepon Kantor',
-        'value'       => '(0341) 464318',
+        'value'       => '+62 341 464318',
         'subtitle'    => 'Pesawat ext. 130 & 131',
         'action_text' => 'Hubungi Jam Kantor',
-        'action_url'  => 'tel:0341464318',
+        'action_url'  => 'tel:+62341464318',
         'icon'        => 'fa-solid fa-phone',
         'is_primary'  => false,
     ],
