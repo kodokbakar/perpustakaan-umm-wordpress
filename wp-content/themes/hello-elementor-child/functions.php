@@ -11,7 +11,7 @@ add_action('after_setup_theme', function() {
 add_action('wp_enqueue_scripts', function() {
     // 1. Parent and child theme styles
     wp_enqueue_style('hello-elementor-parent-style', get_template_directory_uri() . '/style.css');
-    wp_enqueue_style('umm-tokens-style', get_stylesheet_directory_uri() . '/assets/css/umm-tokens.css', [], '1.0.0');
+    wp_enqueue_style('umm-tokens-style', get_stylesheet_directory_uri() . '/assets/css/umm-tokens.css', [], filemtime(get_stylesheet_directory() . '/assets/css/umm-tokens.css'));
     wp_enqueue_style('hello-elementor-child-style', get_stylesheet_uri(), ['hello-elementor-parent-style'], '1.0.0');
 
     // 2. Font Awesome 6
