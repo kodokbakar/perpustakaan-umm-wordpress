@@ -11,10 +11,10 @@ if (!defined('ABSPATH')) {
 
 get_header();
 
-// Data definition for Tentang Kami based on FigCraft Node 1663
+// Data definition for Tentang Kami based on FigCraft Node 1663 and Official Data lib.umm.ac.id
 $hero_badges = [
     '🏆 Akreditasi A (Unggul) Perpustakaan Nasional RI',
-    '🏛 Gedung 3 Lantai Kampus III Malang',
+    '🏛 Luas 5.586,72 m² di 4 Lokasi Kampus',
     '🌐 8 International & Thematic Corners',
     '⚡ Full Wi-Fi & RFID Self-Service',
 ];
@@ -36,19 +36,42 @@ $sejarah_stats = [
         'sub'   => 'Bersama lahirnya UMM',
     ],
     [
-        'value' => '3 Lantai',
-        'title' => 'Gedung Utama',
-        'sub'   => 'Kampus III Tlogomas',
-    ],
-    [
-        'value' => '200.000+',
-        'title' => 'Koleksi Aktif',
-        'sub'   => 'Cetak, E-Book & Jurnal',
+        'value' => '5.586,72 m²',
+        'title' => 'Total Luas Gedung',
+        'sub'   => '4 Lokasi Layanan Terpadu',
     ],
     [
         'value' => 'Akreditasi A',
         'title' => 'Perpusnas RI',
-        'sub'   => 'Kualifikasi Tertinggi',
+        'sub'   => 'No. Sertifikat: 0011 O/LAP.PT/XI.2019',
+    ],
+    [
+        'value' => 'Juara Favorit',
+        'title' => 'Librarian Awards',
+        'sub'   => 'East Java Academic Librarian 2020',
+    ],
+];
+
+$history_milestones = [
+    [
+        'year'  => '1964',
+        'title' => 'Berdiri Bersama UMM',
+        'desc'  => 'Perpustakaan dirintis bersamaan dengan berdirinya Universitas Muhammadiyah Malang.',
+    ],
+    [
+        'year'  => '1986',
+        'title' => 'Penataan Standar PT',
+        'desc'  => 'Penataan dan standardisasi layanan perpustakaan perguruan tinggi secara komprehensif.',
+    ],
+    [
+        'year'  => '1993',
+        'title' => 'Relokasi Kampus III',
+        'desc'  => 'Relokasi ke Kampus III Tlogomas menjadi pusat layanan terpadu gedung 3 lantai.',
+    ],
+    [
+        'year'  => '2002–sekarang',
+        'title' => 'Otomasi LASer & myUMM',
+        'desc'  => 'Otomasi LASer dikembangkan oleh MDLRG, sistem OPAC mandiri, RFID, dan myUMM Library.',
     ],
 ];
 
@@ -87,8 +110,8 @@ $thematic_corners = [
     ],
     [
         'icon'    => '🇺🇸',
-        'title'   => 'American Corner (AmCor)',
-        'partner' => 'Kedutaan Besar Amerika Serikat',
+        'title'   => 'American Corner & EducationUSA',
+        'partner' => 'Kedutaan Besar AS & EducationUSA',
     ],
     [
         'icon'    => '🇨🇳',
@@ -122,27 +145,62 @@ $thematic_corners = [
     ],
 ];
 
-$leadership_team = [
+$staff_pimpinan = [
     [
-        'badge'       => 'Pimpinan',
-        'title'       => 'Kepala UPT Perpustakaan',
-        'description' => 'Memimpin arah kebijakan strategis, akreditasi, dan kemitraan kelembagaan perpustakaan.',
+        'role'  => 'Kepala Perpustakaan',
+        'name'  => 'Asykaria Purwaningsih, S.IIP',
+        'badge' => 'Pimpinan',
     ],
     [
-        'badge'       => 'Sirkulasi',
-        'title'       => 'Divisi Layanan & Sirkulasi',
-        'description' => 'Mengelola sirkulasi buku, perpanjangan, bebas pustaka, dan layanan meja referensi.',
+        'role'  => 'Sekretaris Perpustakaan',
+        'name'  => 'Dian Puspitasari, S.AP',
+        'badge' => 'Pimpinan',
+    ],
+];
+
+$staff_kaur = [
+    [
+        'role'  => 'Kaur Referensi, Pelatihan, & Humas',
+        'name'  => 'Melati Purba Bestari, S.Sos',
+        'badge' => 'Kepala Urusan',
     ],
     [
-        'badge'       => 'Koleksi & E-Prints',
-        'title'       => 'Divisi Pengolahan & Repository',
-        'description' => 'Katalogisasi, klasifikasi DDC, metadata naskah, dan repositori ilmiah kampus.',
+        'role'  => 'Kaur Digital Library',
+        'name'  => 'Moh. Zawawi, A.Md, S.I.Pust',
+        'badge' => 'Kepala Urusan',
     ],
     [
-        'badge'       => 'Teknologi & Bimtek',
-        'title'       => 'Divisi TI & Literasi Digital',
-        'description' => 'Pengembangan infrastruktur otomasi RFID, portal pencarian, AI, dan bimtek.',
+        'role'  => 'Kaur Perpustakaan Masjid AR Fachruddin',
+        'name'  => 'Retno Widiyastuti Ika Wijaya, M.IP',
+        'badge' => 'Kepala Urusan',
     ],
+    [
+        'role'  => 'Kaur Perpustakaan Kampus 2',
+        'name'  => 'Nurhadin, A.Md',
+        'badge' => 'Kepala Urusan',
+    ],
+    [
+        'role'  => 'Kaur Sirkulasi Perpustakaan Pusat',
+        'name'  => 'Arif Yuni Ismanto, ST',
+        'badge' => 'Kepala Urusan',
+    ],
+    [
+        'role'  => 'Kaur Pengolahan Perpustakaan Pusat',
+        'name'  => 'Fachrina Aprilia, S.AP',
+        'badge' => 'Kepala Urusan',
+    ],
+];
+
+$staff_profesional = [
+    'Agung Shofiyulloh Salya, S.Si',
+    'Lucky Rais Irawan, S.IP',
+    'Syahruly Nizar Albigaeri, S.IP',
+    'Moch. Afifi',
+    'DNA Iftinan, S.A.P., M.A.',
+    'Umi Chasanah, S.Sos',
+    'Rafikasari Sri Widya Warsa',
+    'Deni Siswanto',
+    'Didik Hariyanto',
 ];
 ?>
 
@@ -214,8 +272,8 @@ $leadership_team = [
     <!-- BEGIN: SejarahSection (Node 1721) -->
     <section class="w-full bg-slate-50/70 py-12 lg:py-16 border-b border-slate-100" data-purpose="about-sejarah">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <!-- Sejarah Text (Node 1723) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Sejarah Text & Milestones (Node 1723) -->
                 <div class="lg:col-span-7 flex flex-col justify-center">
                     <span class="text-brand-red font-bold text-[11px] tracking-wider uppercase mb-2 inline-block">
                         <?php esc_html_e('SEJARAH & PERKEMBANGAN', 'hello-elementor-child'); ?>
@@ -224,11 +282,35 @@ $leadership_team = [
                         <?php esc_html_e('Transformasi Menuju Ekosistem Smart Library Modern', 'hello-elementor-child'); ?>
                     </h2>
                     <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed mb-4">
-                        <?php esc_html_e('Seiring dengan berdirinya Universitas Muhammadiyah Malang pada tahun 1964, Perpustakaan UMM terus bertumbuh dari unit layanan perpustakaan konvensional menjadi UPT Perpustakaan Pusat yang mengelola ratusan ribu koleksi.', 'hello-elementor-child'); ?>
+                        <?php esc_html_e('Perpustakaan Universitas Muhammadiyah Malang berdiri bersamaan dengan lahirnya UMM pada tahun 1964. Dalam perkembangannya, perpustakaan melalui berbagai tonggak sejarah penting: penataan standar perpustakaan perguruan tinggi pada tahun 1986, relokasi gedung ke Kampus III Tlogomas pada tahun 1993, hingga modernisasi berkelanjutan pada 2002–sekarang dengan implementasi sistem otomasi LASer yang dikembangkan oleh MDLRG, katalog terpadu OPAC, dan myUMM Library.', 'hello-elementor-child'); ?>
                     </p>
-                    <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
-                        <?php esc_html_e('Kini berpusat di Gedung Perpustakaan Kampus III (Jl. Raya Tlogomas No. 246 Malang) seluas 3 lantai, perpustakaan telah mengimplementasikan otomatisasi penuh dengan teknologi RFID (Radio Frequency Identification), Self-Borrowing Station, Book Drop 24 Jam, serta katalog digital terpadu OPAC dan Repositori Institusi.', 'hello-elementor-child'); ?>
+                    <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed mb-4">
+                        <?php esc_html_e('Saat ini UPT Perpustakaan memiliki total luas gedung 5.586,72 m² yang terdistribusi di 4 lokasi (Kampus III Tlogomas, Kampus II Sutami, Pascasarjana GKB 4, dan Masjid AR Fachruddin). Perpustakaan UMM telah meraih Akreditasi Nilai A dari Perpustakaan Nasional RI (No. Sertifikat: 0011 O/LAP.PT/XI.2019) dan Juara Favorit East Java Academic Librarian Awards 2020.', 'hello-elementor-child'); ?>
                     </p>
+
+                    <!-- History Milestones -->
+                    <div class="mt-4 pt-4 border-t border-slate-200/80" data-purpose="about-history-milestones">
+                        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">
+                            <?php esc_html_e('Tonggak Sejarah & Perkembangan (Milestones)', 'hello-elementor-child'); ?>
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" data-purpose="about-milestones-grid">
+                            <?php foreach ($history_milestones as $milestone) : ?>
+                                <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-xs flex flex-col justify-between">
+                                    <div class="flex items-center space-x-2 mb-1">
+                                        <span class="inline-block bg-[#faeaeb] text-brand-red text-[10px] font-bold px-2 py-0.5 rounded">
+                                            <?php echo esc_html($milestone['year']); ?>
+                                        </span>
+                                        <h4 class="text-xs font-bold text-slate-900 truncate">
+                                            <?php echo esc_html($milestone['title']); ?>
+                                        </h4>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                                        <?php echo esc_html($milestone['desc']); ?>
+                                    </p>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Sejarah Stat Cards (Node 1727) -->
@@ -261,7 +343,7 @@ $leadership_team = [
                         <?php esc_html_e('Jaringan Lokasi & Unit Perpustakaan', 'hello-elementor-child'); ?>
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                        <?php esc_html_e('Tersebar di 3 kampus utama UMM untuk kemudahan akses', 'hello-elementor-child'); ?>
+                        <?php esc_html_e('Total luas gedung 5.586,72 m² terdistribusi di 4 lokasi (Kampus III Tlogomas, Kampus II Sutami, Pascasarjana GKB 4, Masjid AR Fachruddin)', 'hello-elementor-child'); ?>
                     </p>
                 </div>
             </div>
@@ -300,7 +382,7 @@ $leadership_team = [
                         <?php esc_html_e('Fasilitas Unggulan: International & Thematic Corners', 'hello-elementor-child'); ?>
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                        <?php esc_html_e('Kerja sama kemitraan global dan literasi kultural', 'hello-elementor-child'); ?>
+                        <?php esc_html_e('Kerja sama kemitraan global dan literasi kultural di 8 International & Thematic Corners', 'hello-elementor-child'); ?>
                     </p>
                 </div>
             </div>
@@ -333,31 +415,88 @@ $leadership_team = [
             <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-2">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                        <?php esc_html_e('Struktur Pimpinan & Divisi UPT Perpustakaan', 'hello-elementor-child'); ?>
+                        <?php esc_html_e('Struktur Organisasi & Tim Pengelola Perpustakaan', 'hello-elementor-child'); ?>
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                        <?php esc_html_e('Pustakawan tersertifikasi dan tenaga fungsional profesional', 'hello-elementor-child'); ?>
+                        <?php esc_html_e('Pustakawan tersertifikasi dan tenaga fungsional profesional UPT Perpustakaan UMM', 'hello-elementor-child'); ?>
                     </p>
                 </div>
             </div>
 
-            <!-- Team Grid (Node 1826) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" data-purpose="about-leadership-grid">
-                <?php foreach ($leadership_team as $member) : ?>
-                    <div class="bg-[#f8fafc] border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-                        <div>
-                            <span class="inline-block bg-[#faeaeb] text-brand-red text-[10px] font-bold px-2 py-0.5 rounded mb-3">
-                                <?php echo esc_html($member['badge']); ?>
-                            </span>
-                            <h3 class="text-sm font-bold text-slate-900 mb-2 leading-snug">
-                                <?php echo esc_html($member['title']); ?>
-                            </h3>
-                        </div>
-                        <p class="text-xs text-slate-500 leading-relaxed mt-2 pt-2 border-t border-slate-200/60">
-                            <?php echo esc_html($member['description']); ?>
-                        </p>
+            <!-- Leadership & Staff Directory -->
+            <div class="space-y-10" data-purpose="about-leadership-grid">
+                <!-- Pimpinan Section -->
+                <div>
+                    <h3 class="text-xs font-bold text-brand-red uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-brand-red inline-block"></span>
+                        <?php esc_html_e('Pimpinan Perpustakaan', 'hello-elementor-child'); ?>
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5" data-purpose="about-leadership-pimpinan-grid">
+                        <?php foreach ($staff_pimpinan as $pimpinan) : ?>
+                            <div class="bg-gradient-to-br from-[#fef8f8] to-white border border-red-100 rounded-2xl p-5 sm:p-6 shadow-sm flex items-center space-x-4 hover:shadow-md transition-shadow">
+                                <div class="w-12 h-12 rounded-xl bg-brand-red text-white flex items-center justify-center font-bold text-lg flex-shrink-0 shadow-sm" aria-hidden="true">
+                                    <?php echo esc_html(mb_substr($pimpinan['name'], 0, 1)); ?>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <span class="inline-block bg-[#faeaeb] text-brand-red text-[10px] font-bold px-2 py-0.5 rounded mb-1">
+                                        <?php echo esc_html($pimpinan['badge']); ?>
+                                    </span>
+                                    <h4 class="text-sm sm:text-base font-bold text-slate-900 leading-snug truncate">
+                                        <?php echo esc_html($pimpinan['name']); ?>
+                                    </h4>
+                                    <p class="text-xs font-medium text-slate-600 mt-0.5">
+                                        <?php echo esc_html($pimpinan['role']); ?>
+                                    </p>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
-                <?php endforeach; ?>
+                </div>
+
+                <!-- Kepala Urusan (Kaur) Section -->
+                <div>
+                    <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>
+                        <?php esc_html_e('Kepala Urusan (Kaur)', 'hello-elementor-child'); ?>
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5" data-purpose="about-leadership-kaur-grid">
+                        <?php foreach ($staff_kaur as $kaur) : ?>
+                            <div class="bg-[#f8fafc] border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+                                <div>
+                                    <span class="inline-block bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded mb-2">
+                                        <?php echo esc_html($kaur['badge']); ?>
+                                    </span>
+                                    <h4 class="text-xs sm:text-sm font-bold text-slate-900 mb-1 leading-snug">
+                                        <?php echo esc_html($kaur['name']); ?>
+                                    </h4>
+                                </div>
+                                <p class="text-[11px] sm:text-xs text-slate-600 font-medium leading-relaxed mt-2 pt-2 border-t border-slate-200/60">
+                                    <?php echo esc_html($kaur['role']); ?>
+                                </p>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <!-- Staf Profesional Section -->
+                <div>
+                    <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>
+                        <?php esc_html_e('Staf Profesional', 'hello-elementor-child'); ?>
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3" data-purpose="about-leadership-staf-grid">
+                        <?php foreach ($staff_profesional as $staf) : ?>
+                            <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-xs flex items-center space-x-3 hover:border-slate-300 transition-colors">
+                                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold flex-shrink-0" aria-hidden="true">
+                                    👤
+                                </span>
+                                <span class="text-xs font-semibold text-slate-800 truncate">
+                                    <?php echo esc_html($staf); ?>
+                                </span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
