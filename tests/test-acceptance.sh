@@ -518,4 +518,13 @@ print('PASS: Seluruh data resmi Tentang Kami (luas gedung, sertifikat, milestone
 python3 "$SCRIPT_DIR/test_tentang_kami_page.py"
 echo "✓ Halaman Tentang Kami dan seluruh komponennya valid."
 
+echo "=== 20. Validasi Halaman Kontak (Routing HTTP 200, FigCraft Node 2077 & Suite Test) ==="
+HTTP_CODE=$(python3 -c "import urllib.request; print(urllib.request.urlopen('http://localhost:48823/kontak/').getcode())")
+if [ "$HTTP_CODE" != "200" ]; then
+    echo "FAIL: Expected 200 from http://localhost:48823/kontak/, got $HTTP_CODE"
+    exit 1
+fi
+python3 "$SCRIPT_DIR/test_kontak_page.py"
+echo "✓ Halaman Kontak dan seluruh komponennya valid."
+
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="

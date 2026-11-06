@@ -443,7 +443,7 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
             'AI Library': '/#ai-library',
             'Berita': ('/berita/', '/#berita'),
             'Tentang Kami': ('/tentang-kami/', '/#tentang-kami'),
-            'Kontak': '/#kontak',
+            'Kontak': ('/kontak/', '/#kontak'),
         }
 
         for text, path in expected_links.items():
@@ -484,7 +484,7 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
             'AI Library': '/#ai-library',
             'Berita': ('/berita/', '/#berita'),
             'Tentang Kami': ('/tentang-kami/', '/#tentang-kami'),
-            'Kontak': '/#kontak',
+            'Kontak': ('/kontak/', '/#kontak'),
         }
 
         for text, path in expected_links.items():
@@ -522,7 +522,7 @@ class TestHeaderNavigationAndMobileMenu(unittest.TestCase):
             'AI Library': '/#ai-library',
             'Berita': ('/berita/', '/#berita'),
             'Tentang Kami': ('/tentang-kami/', '/#tentang-kami'),
-            'Kontak': '/#kontak',
+            'Kontak': ('/kontak/', '/#kontak'),
         }
 
         for text, path in expected_links.items():
