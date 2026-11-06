@@ -147,6 +147,24 @@ body #mobile-menu-toggle:active {
   background: transparent !important;
 }
 
+/* Mobile Menu Toggle icon: Hello Elementor reset sets color:#fff on button hover/focus/active
+   (sticky after tap on touch devices) -> icon vanished on the white header. Pin the colour. */
+header button#mobile-menu-toggle,
+header button#mobile-menu-toggle:focus,
+header button#mobile-menu-toggle:focus-visible,
+header button#mobile-menu-toggle:active {
+  color: #475569 !important;
+}
+
+header button#mobile-menu-toggle:hover,
+header button#mobile-menu-toggle[aria-expanded="true"] {
+  color: var(--umm-primary) !important;
+}
+
+header button#mobile-menu-toggle #mobile-menu-icon {
+  color: inherit !important;
+}
+
 /* Hero Search Input Reset: normal and focus states */
 .umm-search-input,
 input.umm-search-input,
