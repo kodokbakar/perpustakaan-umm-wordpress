@@ -24,15 +24,9 @@ while (have_posts()) :
     $badge_text = get_post_meta($post_id, '_umm_news_badge', true) ?: strtoupper($primary_cat_name);
 
     // Author
-    $custom_author = get_post_meta($post_id, '_umm_news_author', true);
-    if (!empty($custom_author)) {
-        $display_author = $custom_author;
-    } else {
-        $author_name = get_the_author();
-        $display_author = (!empty($author_name) && strtolower($author_name) !== 'admin')
-            ? $author_name
-            : 'Humas Perpustakaan UMM';
-    }
+    $display_author = function_exists('umm_get_news_author')
+        ? umm_get_news_author($post_id)
+        : (get_post_meta($post_id, '_umm_news_author', true) ?: 'Humas Perpustakaan UMM');
     // Date
     $agenda_date = get_post_meta($post_id, '_umm_agenda_date', true);
     $agenda_time = get_post_meta($post_id, '_umm_agenda_time', true);

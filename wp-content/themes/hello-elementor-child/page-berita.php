@@ -188,15 +188,9 @@ $palette_gradients = [
                         $post_id = get_the_ID();
                         $cats = get_the_category();
                         $primary_cat = !empty($cats) ? $cats[0]->name : 'Berita';
-                        $author_name = get_the_author();
-                        $custom_author = get_post_meta($post_id, '_umm_news_author', true);
-                        if (!empty($custom_author)) {
-                            $display_author = $custom_author;
-                        } elseif (strtolower($author_name) === 'admin' || empty($author_name)) {
-                            $display_author = 'Humas Perpus';
-                        } else {
-                            $display_author = $author_name;
-                        }
+                        $display_author = function_exists('umm_get_news_author')
+                            ? umm_get_news_author($post_id)
+                            : (get_post_meta($post_id, '_umm_news_author', true) ?: 'Humas Perpustakaan UMM');
                         $agenda_date = get_post_meta($post_id, '_umm_agenda_date', true);
                         $agenda_time = get_post_meta($post_id, '_umm_agenda_time', true);
                         $agenda_location = get_post_meta($post_id, '_umm_agenda_location', true);
