@@ -399,7 +399,7 @@ class TestBeritaSinglePostView(unittest.TestCase):
         # Meta info
         text = banner.get_text()
         self.assertIn("📅", text)
-        self.assertIn("20 Mei 2024", text)
+        self.assertIn("20 Oktober 2026", text)
         self.assertIn("👤", text)
         self.assertIn("Humas Perpus", text)
         self.assertIn("Menit Baca", text)
@@ -674,18 +674,18 @@ class TestHomepageNewsAndAgenda(unittest.TestCase):
             self.assertIn("object-cover", img.get('class', []))
 
     def test_past_agenda_posts_hidden_and_empty_state_shown(self):
-        """Verify past agenda posts (May 2024 < today) are hidden on homepage and empty state is shown."""
+        """Verify past agenda posts (October 2026 < today) are hidden on homepage and empty state is shown."""
         agenda_list = self.section.find('div', {'data-purpose': 'agenda-list'})
         self.assertIsNotNone(agenda_list, "Container data-purpose='agenda-list' not found")
         agenda_items = agenda_list.find_all('a', {'data-purpose': 'agenda-item'})
-        self.assertEqual(len(agenda_items), 0, f"Expected 0 upcoming agenda items when all are in 2024, got {len(agenda_items)}")
+        self.assertEqual(len(agenda_items), 0, f"Expected 0 upcoming agenda items when all are in October 2026, got {len(agenda_items)}")
 
         empty_state = agenda_list.find('div', {'data-purpose': 'agenda-empty-state'})
         self.assertIsNotNone(empty_state, "Expected data-purpose='agenda-empty-state' when no upcoming agendas exist")
         self.assertIn("Tidak ada jadwal agenda mendatang saat ini.", empty_state.get_text())
         self.assertIn("Silakan cek kembali secara berkala", empty_state.get_text())
 
-        # Past May 2024 agendas must not appear in Agenda Mendatang
+        # Past October 2026 agendas must not appear in Agenda Mendatang
         agenda_text = agenda_list.get_text()
         self.assertNotIn("Bimbingan Teknis Pemanfaatan AI", agenda_text)
         self.assertNotIn("Kelas Literasi Informasi", agenda_text)
@@ -699,7 +699,7 @@ class TestHomepageNewsAndAgenda(unittest.TestCase):
         sched = soup.find('div', {'data-purpose': 'single-agenda-schedule'})
         self.assertIsNotNone(sched, "Expected data-purpose='single-agenda-schedule' on agenda single post")
         text = sched.get_text()
-        self.assertIn("25 Mei 2024", text)
+        self.assertIn("25 Oktober 2026", text)
         self.assertIn("09.00 - 12.00 WIB", text)
         self.assertIn("Ruang Training Perpustakaan", text)
         self.assertIn("Telah Berlangsung", text)
@@ -785,8 +785,8 @@ class TestHomepageNewsAndAgenda(unittest.TestCase):
         cards = soup.find_all('article', {'data-purpose': 'news-card'})
         self.assertEqual(len(cards), 2, f"Expected 2 agenda cards on /berita/?kategori=agenda, got {len(cards)}")
         card_texts = "\n".join(c.get_text() for c in cards)
-        self.assertIn("25 Mei 2024", card_texts)
-        self.assertIn("27 Mei 2024", card_texts)
+        self.assertIn("25 Oktober 2026", card_texts)
+        self.assertIn("27 Oktober 2026", card_texts)
         self.assertIn("09.00 - 12.00 WIB", card_texts)
         self.assertIn("Ruang Training Perpustakaan", card_texts)
         self.assertIn("09.00 - 11.00 WIB", card_texts)

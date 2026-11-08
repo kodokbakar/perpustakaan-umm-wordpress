@@ -461,7 +461,7 @@ for idx, art in enumerate(articles, 1):
     assert urllib.request.urlopen(src_art).getcode() == 200, f'Homepage article {idx} image {src_art} failed'
 
 
-# Check Agenda Mendatang date filtering (past May 2024 agendas hidden, empty state shown)
+# Check Agenda Mendatang date filtering (past October 2026 agendas hidden, empty state shown)
 agenda_list = na.find('div', {'data-purpose': 'agenda-list'})
 assert agenda_list is not None, 'Container data-purpose=agenda-list missing'
 empty_agenda = agenda_list.find('div', {'data-purpose': 'agenda-empty-state'})
