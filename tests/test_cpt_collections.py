@@ -205,6 +205,55 @@ class TestSeederAndApiIntegration(unittest.TestCase):
         self.assertEqual(res.getcode(), 200)
         data = json.loads(res.read().decode("utf-8"))
         self.assertEqual(data["total"], 15)
+    def test_all_seeded_collections_in_api_have_year_2026(self):
+        """Acceptance Criterion 1: All items in REST API search return year 2026."""
+        url = f"{BASE_URL}/wp-json/umm-lib/v1/search?type=all&per_page=50"
+        res = urllib.request.urlopen(url)
+        self.assertEqual(res.getcode(), 200)
+        data = json.loads(res.read().decode("utf-8"))
+        self.assertGreaterEqual(data["total"], 15)
+        self.assertGreaterEqual(len(data["results"]), 15)
+        for item in data["results"]:
+            self.assertEqual(
+                item["year"],
+                2026,
+                f"Collection '{item['title']}' (id: {item['id']}) has year {item['year']}, expected 2026",
+            )
+            if "SKR-" in item.get("call_number", ""):
+                self.assertIn(
+                    "2026",
+                    item["call_number"],
+                    f"Skripsi call number '{item['call_number']}' does not contain year 2026",
+                )
+
+    def test_all_cpt_collections_in_database_have_year_2026(self):
+        """Acceptance Criterion 1: All CPT library_collection posts in database have _umm_year == 2026."""
+        php = """
+        $posts = get_posts([
+            'post_type'      => 'library_collection',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+        ]);
+        $results = [];
+        foreach ($posts as $p) {
+            $results[] = [
+                'id'          => $p->ID,
+                'title'       => $p->post_title,
+                'year'        => (int) get_post_meta($p->ID, '_umm_year', true),
+                'call_number' => get_post_meta($p->ID, '_umm_call_number', true),
+            ];
+        }
+        echo json_encode($results);
+        """
+        raw = run_wp_eval(php)
+        items = json.loads(raw)
+        self.assertGreaterEqual(len(items), 15)
+        for item in items:
+            self.assertEqual(
+                item["year"],
+                2026,
+                f"CPT post '{item['title']}' (id: {item['id']}) has _umm_year {item['year']}, expected 2026",
+            )
 
     def test_api_schema_full_compliance(self):
         url = f"{BASE_URL}/wp-json/umm-lib/v1/search?q=Metodologi&type=book"
