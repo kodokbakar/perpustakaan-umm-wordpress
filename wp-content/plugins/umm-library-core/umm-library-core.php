@@ -85,6 +85,7 @@ add_action('init', function() {
     add_rewrite_rule('^layanan/?$', 'index.php?pagename=layanan', 'top');
     add_rewrite_rule('^berita/?$', 'index.php?pagename=berita', 'top');
     add_rewrite_rule('^berita/page/([0-9]+)/?$', 'index.php?pagename=berita&paged=$matches[1]', 'top');
+    add_rewrite_rule('^research-support/?$', 'index.php?pagename=research-support', 'top');
     add_rewrite_rule('^kontak/?$', 'index.php?pagename=kontak', 'top');
 
     if (!defined('DOING_CRON') && !defined('DOING_AJAX') && is_blog_installed()) {
@@ -125,6 +126,19 @@ add_action('init', function() {
             ]);
         } elseif (get_post_meta($page_kontak->ID, '_wp_page_template', true) !== 'page-kontak.php') {
             update_post_meta($page_kontak->ID, '_wp_page_template', 'page-kontak.php');
+        }
+
+        $page_research = get_page_by_path('research-support');
+        if (!$page_research) {
+            wp_insert_post([
+                'post_title'    => 'Research Support & Publikasi Ilmiah',
+                'post_name'     => 'research-support',
+                'post_status'   => 'publish',
+                'post_type'     => 'page',
+                'page_template' => 'page-research-support.php',
+            ]);
+        } elseif (get_post_meta($page_research->ID, '_wp_page_template', true) !== 'page-research-support.php') {
+            update_post_meta($page_research->ID, '_wp_page_template', 'page-research-support.php');
         }
     }
 });
@@ -167,6 +181,18 @@ add_filter('template_include', function($template) {
                 $wp_query->is_404 = false;
             }
             return $kontak_template;
+        }
+    }
+
+    if ($path === 'research-support' || strpos($path, 'research-support/') === 0 || is_page('research-support')) {
+        $research_template = locate_template('page-research-support.php');
+        if ($research_template) {
+            status_header(200);
+            global $wp_query;
+            if ($wp_query) {
+                $wp_query->is_404 = false;
+            }
+            return $research_template;
         }
     }
     return $template;
@@ -227,6 +253,25 @@ add_action('template_redirect', function() {
         $kontak_template = locate_template('page-kontak.php');
         if ($kontak_template) {
             include $kontak_template;
+            exit;
+        }
+    }
+
+    if (($path === 'research-support' || strpos($path, 'research-support/') === 0) && is_404()) {
+        status_header(200);
+        global $wp_query;
+        if ($wp_query) {
+            $wp_query->is_404 = false;
+            $wp_query->is_page = true;
+            $page = get_page_by_path('research-support');
+            if ($page) {
+                $wp_query->queried_object = $page;
+                $wp_query->queried_object_id = $page->ID;
+            }
+        }
+        $research_template = locate_template('page-research-support.php');
+        if ($research_template) {
+            include $research_template;
             exit;
         }
     }
