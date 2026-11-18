@@ -20,8 +20,8 @@ $ai_features = [
         'badges'      => ['Layanan 24/7', 'Terhubung OPAC & E-Theses'],
         'description' => 'Asisten dialog interaktif untuk menjawab pertanyaan seputar sirkulasi buku, perpanjangan mandiri, ketersediaan ruang baca, dan navigasi fasilitas perpustakaan UMM.',
         'cta_text'    => 'Buka AI Chat Assistant',
-        'cta_action'  => '#interactive-showcase',
-        'is_anchor'   => true,
+        'cta_action'  => home_url('/ai-library/chat/'),
+        'is_anchor'   => false,
     ],
     [
         'id'          => 'semantic-search',
@@ -119,9 +119,9 @@ $quick_prompts = [
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 sm:-mt-10 relative z-20" data-purpose="ai-quick-prompts">
         <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-lg flex flex-col gap-3.5">
             <!-- Input Simulation Box (Node 2767) -->
-            <form id="ai-quick-form" class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 sm:px-4 py-2 gap-3 focus-within:border-brand-red focus-within:ring-2 focus-within:ring-brand-red/20 transition-all">
+            <form id="ai-quick-form" action="<?php echo esc_url(home_url('/ai-library/chat/')); ?>" method="get" class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 sm:px-4 py-2 gap-3 focus-within:border-brand-red focus-within:ring-2 focus-within:ring-brand-red/20 transition-all">
                 <i class="fa-solid fa-robot text-[#AB1121] text-base sm:text-lg flex-shrink-0"></i>
-                <input type="text" id="ai-quick-input" class="w-full bg-transparent border-none outline-none text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:ring-0 focus:outline-none p-0" placeholder="<?php esc_attr_e('Tanyakan topik riset, pencarian skripsi di repositori, atau ketentuan layanan perpustakaan...', 'hello-elementor-child'); ?>" autocomplete="off" aria-label="<?php esc_attr_e('Tanyakan ke Asisten AI', 'hello-elementor-child'); ?>">
+                <input type="text" name="q" id="ai-quick-input" class="w-full bg-transparent border-none outline-none text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:ring-0 focus:outline-none p-0" placeholder="<?php esc_attr_e('Tanyakan topik riset, pencarian skripsi di repositori, atau ketentuan layanan perpustakaan...', 'hello-elementor-child'); ?>" autocomplete="off" aria-label="<?php esc_attr_e('Tanyakan ke Asisten AI', 'hello-elementor-child'); ?>">
                 <button type="submit" id="ai-quick-submit" class="bg-[#880816] hover:bg-[#AB1121] text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-colors flex-shrink-0 shadow-sm">
                     <span><?php esc_html_e('Buka Chat Assistant', 'hello-elementor-child'); ?></span>
                     <i class="fa-solid fa-arrow-right text-[11px]"></i>
@@ -292,10 +292,10 @@ $quick_prompts = [
                 </div>
 
                 <div class="relative z-10 mt-6 pt-4 border-t border-white/10">
-                    <button type="button" id="ai-cta-launcher-btn" class="w-full bg-white hover:bg-red-50 text-[#880816] font-bold text-xs sm:text-sm py-3 px-5 rounded-lg flex items-center justify-center space-x-2 transition-all shadow-md group">
+                    <a href="<?php echo esc_url(home_url('/ai-library/chat/')); ?>" id="ai-cta-launcher-btn" class="w-full bg-white hover:bg-red-50 text-[#880816] font-bold text-xs sm:text-sm py-3 px-5 rounded-lg flex items-center justify-center space-x-2 transition-all shadow-md group">
                         <span><?php esc_html_e('Mulai Chat di Asisten AI', 'hello-elementor-child'); ?></span>
                         <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-0.5 transition-transform"></i>
-                    </button>
+                    </a>
                 </div>
             </div>
         </div>
@@ -426,13 +426,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Attach click events to quick prompt pills
     var promptPills = document.querySelectorAll('.ai-prompt-pill');
+    var chatUrl = '<?php echo esc_url(home_url('/ai-library/chat/')); ?>';
     promptPills.forEach(function(pill) {
         pill.addEventListener('click', function() {
             var promptText = this.getAttribute('data-prompt');
-            if (quickInput) {
-                quickInput.value = promptText;
+            if (promptText) {
+                window.location.href = chatUrl + '?q=' + encodeURIComponent(promptText);
             }
-            handleQuery(promptText);
         });
     });
 
@@ -442,9 +442,9 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             var val = quickInput ? quickInput.value : '';
             if (val.trim()) {
-                handleQuery(val);
+                window.location.href = chatUrl + '?q=' + encodeURIComponent(val.trim());
             } else {
-                updateShowcase(mockData.default);
+                window.location.href = chatUrl;
             }
         });
     }
@@ -463,23 +463,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
-
-    // CTA Launcher button: focus quick input and highlight
-    if (ctaLauncherBtn) {
-        ctaLauncherBtn.addEventListener('click', function() {
-            if (quickInput) {
-                quickInput.focus();
-                quickInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                var parentForm = quickInput.closest('form');
-                if (parentForm) {
-                    parentForm.classList.add('ring-4', 'ring-red-200');
-                    setTimeout(function() {
-                        parentForm.classList.remove('ring-4', 'ring-red-200');
-                    }, 1200);
-                }
-            }
-        });
-    }
 });
 </script>
 

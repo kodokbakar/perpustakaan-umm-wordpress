@@ -86,6 +86,7 @@ add_action('init', function() {
     add_rewrite_rule('^berita/?$', 'index.php?pagename=berita', 'top');
     add_rewrite_rule('^berita/page/([0-9]+)/?$', 'index.php?pagename=berita&paged=$matches[1]', 'top');
     add_rewrite_rule('^research-support/?$', 'index.php?pagename=research-support', 'top');
+    add_rewrite_rule('^ai-library/chat/?$', 'index.php?pagename=ai-library/chat', 'top');
     add_rewrite_rule('^ai-library/?$', 'index.php?pagename=ai-library', 'top');
     add_rewrite_rule('^kontak/?$', 'index.php?pagename=kontak', 'top');
 
@@ -144,15 +145,32 @@ add_action('init', function() {
 
         $page_ai = get_page_by_path('ai-library');
         if (!$page_ai) {
-            wp_insert_post([
+            $page_ai_id = wp_insert_post([
                 'post_title'    => 'AI Library UMM',
                 'post_name'     => 'ai-library',
                 'post_status'   => 'publish',
                 'post_type'     => 'page',
                 'page_template' => 'page-ai-library.php',
             ]);
-        } elseif (get_post_meta($page_ai->ID, '_wp_page_template', true) !== 'page-ai-library.php') {
-            update_post_meta($page_ai->ID, '_wp_page_template', 'page-ai-library.php');
+        } else {
+            $page_ai_id = $page_ai->ID;
+            if (get_post_meta($page_ai->ID, '_wp_page_template', true) !== 'page-ai-library.php') {
+                update_post_meta($page_ai->ID, '_wp_page_template', 'page-ai-library.php');
+            }
+        }
+
+        $page_ai_chat = get_page_by_path('ai-library/chat');
+        if (!$page_ai_chat) {
+            wp_insert_post([
+                'post_title'    => 'AI Library Chat Assistant',
+                'post_name'     => 'chat',
+                'post_parent'   => $page_ai_id,
+                'post_status'   => 'publish',
+                'post_type'     => 'page',
+                'page_template' => 'page-ai-library-chat.php',
+            ]);
+        } elseif (get_post_meta($page_ai_chat->ID, '_wp_page_template', true) !== 'page-ai-library-chat.php') {
+            update_post_meta($page_ai_chat->ID, '_wp_page_template', 'page-ai-library-chat.php');
         }
     }
 });
@@ -210,7 +228,19 @@ add_filter('template_include', function($template) {
         }
     }
 
-    if ($path === 'ai-library' || strpos($path, 'ai-library/') === 0 || is_page('ai-library')) {
+    if ($path === 'ai-library/chat' || strpos($path, 'ai-library/chat/') === 0 || is_page('chat') || is_page('ai-library/chat')) {
+        $chat_template = locate_template('page-ai-library-chat.php');
+        if ($chat_template) {
+            status_header(200);
+            global $wp_query;
+            if ($wp_query) {
+                $wp_query->is_404 = false;
+            }
+            return $chat_template;
+        }
+    }
+
+    if ($path === 'ai-library' || ($path !== 'ai-library/chat' && strpos($path, 'ai-library/chat/') !== 0 && strpos($path, 'ai-library/') === 0) || (is_page('ai-library') && !is_page('chat') && !is_page('ai-library/chat'))) {
         $ai_template = locate_template('page-ai-library.php');
         if ($ai_template) {
             status_header(200);
@@ -302,7 +332,26 @@ add_action('template_redirect', function() {
         }
     }
 
-    if (($path === 'ai-library' || strpos($path, 'ai-library/') === 0) && is_404()) {
+    if (($path === 'ai-library/chat' || strpos($path, 'ai-library/chat/') === 0) && is_404()) {
+        status_header(200);
+        global $wp_query;
+        if ($wp_query) {
+            $wp_query->is_404 = false;
+            $wp_query->is_page = true;
+            $page = get_page_by_path('ai-library/chat');
+            if ($page) {
+                $wp_query->queried_object = $page;
+                $wp_query->queried_object_id = $page->ID;
+            }
+        }
+        $chat_template = locate_template('page-ai-library-chat.php');
+        if ($chat_template) {
+            include $chat_template;
+            exit;
+        }
+    }
+
+    if (($path === 'ai-library' || ($path !== 'ai-library/chat' && strpos($path, 'ai-library/chat/') !== 0 && strpos($path, 'ai-library/') === 0)) && is_404()) {
         status_header(200);
         global $wp_query;
         if ($wp_query) {
