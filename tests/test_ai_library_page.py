@@ -242,8 +242,10 @@ class TestAILibraryFeaturesDirectory(unittest.TestCase):
         self.assertIn('Layanan 24/7', badges)
         self.assertIn('Terhubung OPAC & E-Theses', badges)
         cta = card.find('a')
-        self.assertEqual(cta.get('href'), '#interactive-showcase')
-        self.assertIn('ai-smooth-scroll', cta.get('class', []))
+        self.assertTrue(
+            cta.get('href') == '#interactive-showcase' or cta.get('href').endswith('/ai-library/chat/') or cta.get('href').endswith('/ai-library/chat'),
+            f"Expected CTA href to link to chat subpage or interactive showcase, got {cta.get('href')}"
+        )
         self.assertIn('Buka AI Chat Assistant', cta.get_text())
 
     def test_semantic_search_card(self):
@@ -336,9 +338,14 @@ class TestAILibraryInteractiveShowcase(unittest.TestCase):
         self.assertTrue(any('SSO' in it for it in items))
 
     def test_cta_launcher_button(self):
-        btn = self.showcase.find('button', id='ai-cta-launcher-btn')
-        self.assertIsNotNone(btn, "Launcher button #ai-cta-launcher-btn not found")
+        btn = self.showcase.find(lambda el: el.name in ['button', 'a'] and el.get('id') == 'ai-cta-launcher-btn')
+        self.assertIsNotNone(btn, "Launcher button/link #ai-cta-launcher-btn not found")
         self.assertIn('Mulai Chat di Asisten AI', btn.get_text())
+        if btn.name == 'a':
+            self.assertTrue(
+                btn.get('href').endswith('/ai-library/chat/') or btn.get('href').endswith('/ai-library/chat'),
+                f"Expected launcher link to point to /ai-library/chat/, got {btn.get('href')}"
+            )
 
 
 class TestAILibraryAcademicIntegrityBanner(unittest.TestCase):

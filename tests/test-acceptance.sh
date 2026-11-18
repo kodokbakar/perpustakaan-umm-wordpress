@@ -536,4 +536,13 @@ fi
 python3 "$SCRIPT_DIR/test_ai_library_page.py"
 echo "✓ Halaman AI Library dan seluruh komponennya valid."
 
+echo "=== 22. Validasi Halaman AI Library Chat Assistant (Routing HTTP 200, FigCraft Node 2700 & Suite Test) ==="
+HTTP_CODE=$(python3 -c "import urllib.request; print(urllib.request.urlopen('http://localhost:48823/ai-library/chat/').getcode())")
+if [ "$HTTP_CODE" != "200" ]; then
+    echo "FAIL: Expected 200 from http://localhost:48823/ai-library/chat/, got $HTTP_CODE"
+    exit 1
+fi
+python3 "$SCRIPT_DIR/test_ai_library_chat_page.py"
+echo "✓ Halaman AI Library Chat Assistant dan seluruh komponennya valid."
+
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="
