@@ -289,15 +289,6 @@ class TestAIChatTwoWayPortalLinking(unittest.TestCase):
         self.assertIsNotNone(inp)
         self.assertEqual(inp.get('name'), 'q', "Quick form input must have name='q'")
 
-    def test_portal_cta_launcher_links_to_chat(self):
-        launcher = self.soup_portal.find(id='ai-cta-launcher-btn')
-        self.assertIsNotNone(launcher)
-        href = launcher.get('href')
-        self.assertTrue(
-            href.endswith('/ai-library/chat/') or href.endswith('/ai-library/chat'),
-            f"Expected cta launcher link to point to /ai-library/chat/, got {href}"
-        )
-
     def test_portal_chat_card_links_to_chat(self):
         card = self.soup_portal.find('article', {'data-feature': 'chat-assistant'})
         self.assertIsNotNone(card)

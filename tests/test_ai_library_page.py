@@ -102,8 +102,7 @@ class TestAILibrarySemanticLandmarks(unittest.TestCase):
 
     def test_interactive_showcase_landmark_presence(self):
         showcase = self.soup.find('section', {'data-purpose': 'ai-interactive-showcase'})
-        self.assertIsNotNone(showcase, "Showcase section with data-purpose='ai-interactive-showcase' not found")
-        self.assertEqual(showcase.get('id'), 'interactive-showcase')
+        self.assertIsNone(showcase, "Showcase section with data-purpose='ai-interactive-showcase' should be removed")
 
     def test_academic_integrity_landmark_presence(self):
         banner = self.soup.find('section', {'data-purpose': 'ai-integrity-banner'})
@@ -242,9 +241,10 @@ class TestAILibraryFeaturesDirectory(unittest.TestCase):
         self.assertIn('Layanan 24/7', badges)
         self.assertIn('Terhubung OPAC & E-Theses', badges)
         cta = card.find('a')
+        self.assertNotEqual(cta.get('href'), '#interactive-showcase', "CTA must not link to deprecated showcase")
         self.assertTrue(
-            cta.get('href') == '#interactive-showcase' or cta.get('href').endswith('/ai-library/chat/') or cta.get('href').endswith('/ai-library/chat'),
-            f"Expected CTA href to link to chat subpage or interactive showcase, got {cta.get('href')}"
+            cta.get('href').endswith('/ai-library/chat/') or cta.get('href').endswith('/ai-library/chat'),
+            f"Expected CTA href to strictly link to /ai-library/chat/, got {cta.get('href')}"
         )
         self.assertIn('Buka AI Chat Assistant', cta.get_text())
 
@@ -283,69 +283,28 @@ class TestAILibraryFeaturesDirectory(unittest.TestCase):
         self.assertIn('Baca Pedoman Etika AI UMM', cta.get_text())
 
 
-class TestAILibraryInteractiveShowcase(unittest.TestCase):
-    """Validation of Interactive Showcase container matching FigCraft Node 2851."""
+class TestAILibraryShowcaseDeprecation(unittest.TestCase):
+    """Validation that interactive showcase and simulation elements are removed."""
 
     @classmethod
     def setUpClass(cls):
         html = urllib.request.urlopen(AI_LIBRARY_URL).read().decode('utf-8')
         cls.soup = BeautifulSoup(html, 'html.parser')
-        cls.showcase = cls.soup.find('section', {'data-purpose': 'ai-interactive-showcase'})
 
-    def test_chat_dialog_preview_header_and_badge(self):
-        h3 = self.showcase.find(lambda el: el.name == 'h3' and 'Simulasi Tanya Jawab Asisten AI' in el.get_text())
-        self.assertIsNotNone(h3, "Title 'Simulasi Tanya Jawab Asisten AI' not found")
-        badge = self.showcase.find(lambda el: el.name == 'span' and 'Terverifikasi Pangkalan Data UMM' in el.get_text())
-        self.assertIsNotNone(badge, "Badge 'Terverifikasi Pangkalan Data UMM' not found")
+    def test_showcase_section_absent(self):
+        self.assertIsNone(self.soup.find('section', id='interactive-showcase'))
+        self.assertIsNone(self.soup.find('section', {'data-purpose': 'ai-interactive-showcase'}))
 
-    def test_dialog_stream_aria_live(self):
-        stream = self.showcase.find('div', id='ai-dialog-stream')
-        self.assertIsNotNone(stream, "Dialog stream container #ai-dialog-stream not found")
-        self.assertEqual(stream.get('aria-live'), 'polite')
+    def test_dialog_stream_absent(self):
+        self.assertIsNone(self.soup.find(id='ai-dialog-stream'))
 
-    def test_default_user_message_preview(self):
-        user_span = self.showcase.find('span', id='ai-preview-user-text')
-        self.assertIsNotNone(user_span, "User message preview span #ai-preview-user-text not found")
-        self.assertIn('Machine Learning', user_span.get_text())
+    def test_preview_text_elements_absent(self):
+        self.assertIsNone(self.soup.find(id='ai-preview-user-text'))
+        self.assertIsNone(self.soup.find(id='ai-preview-ai-text'))
+        self.assertIsNone(self.soup.find(id='ai-preview-sources'))
 
-    def test_default_ai_message_preview(self):
-        ai_div = self.showcase.find('div', id='ai-preview-ai-text')
-        self.assertIsNotNone(ai_div, "AI message preview div #ai-preview-ai-text not found")
-        self.assertIn('Ditemukan 14 koleksi buku fisik di Perpustakaan Pusat UMM', ai_div.get_text())
-
-    def test_default_sources_chips(self):
-        sources = self.showcase.find('div', id='ai-preview-sources')
-        self.assertIsNotNone(sources, "Sources chips container #ai-preview-sources not found")
-        chips = sources.find_all('span')
-        self.assertGreaterEqual(len(chips), 2)
-        chip_texts = [c.get_text(strip=True) for c in chips]
-        self.assertTrue(any('Katalog OPAC Perpustakaan UMM' in t for t in chip_texts))
-        self.assertTrue(any('Klasifikasi DDC: 006.3' in t for t in chip_texts))
-
-    def test_cta_launcher_box_badge_and_title(self):
-        badge = self.showcase.find(lambda el: el.name == 'span' and 'AI Library Full Suite' in el.get_text())
-        self.assertIsNotNone(badge, "Badge 'AI Library Full Suite' not found")
-        title = self.showcase.find(lambda el: el.name == 'h3' and 'Buka Asisten Percakapan AI Penuh' in el.get_text())
-        self.assertIsNotNone(title, "Title 'Buka Asisten Percakapan AI Penuh' not found")
-
-    def test_cta_launcher_feature_list(self):
-        ul = self.showcase.find('ul')
-        self.assertIsNotNone(ul, "Feature list ul not found in launcher box")
-        items = [li.get_text(strip=True) for li in ul.find_all('li')]
-        self.assertEqual(len(items), 3, "Expected 3 checklist items in launcher box")
-        self.assertTrue(any('pencarian naskah repositori instan' in it for it in items))
-        self.assertTrue(any('Ekstraksi sitasi' in it for it in items))
-        self.assertTrue(any('SSO' in it for it in items))
-
-    def test_cta_launcher_button(self):
-        btn = self.showcase.find(lambda el: el.name in ['button', 'a'] and el.get('id') == 'ai-cta-launcher-btn')
-        self.assertIsNotNone(btn, "Launcher button/link #ai-cta-launcher-btn not found")
-        self.assertIn('Mulai Chat di Asisten AI', btn.get_text())
-        if btn.name == 'a':
-            self.assertTrue(
-                btn.get('href').endswith('/ai-library/chat/') or btn.get('href').endswith('/ai-library/chat'),
-                f"Expected launcher link to point to /ai-library/chat/, got {btn.get('href')}"
-            )
+    def test_cta_launcher_button_absent(self):
+        self.assertIsNone(self.soup.find(id='ai-cta-launcher-btn'))
 
 
 class TestAILibraryAcademicIntegrityBanner(unittest.TestCase):
@@ -469,26 +428,23 @@ class TestAILibraryNavigationActiveStates(unittest.TestCase):
 
 
 class TestAILibraryClientScript(unittest.TestCase):
-    """Validation of inline client script logic for simulation and interactions."""
+    """Validation of inline client script logic for navigation and interactions."""
 
     @classmethod
     def setUpClass(cls):
         cls.html = urllib.request.urlopen(AI_LIBRARY_URL).read().decode('utf-8')
 
-    def test_mock_data_structure_in_script(self):
-        self.assertIn('var mockData =', self.html)
-        self.assertIn('iot:', self.html)
-        self.assertIn('yudisium:', self.html)
-        self.assertIn('mendeley:', self.html)
-        self.assertIn('jadwal:', self.html)
-        self.assertIn('default:', self.html)
+    def test_mock_data_and_dead_handlers_absent_from_script(self):
+        self.assertNotIn('var mockData =', self.html)
+        self.assertNotIn('updateShowcase', self.html)
+        self.assertNotIn('handleQuery', self.html)
+        self.assertNotIn('ai-cta-launcher-btn', self.html)
 
     def test_event_listeners_in_script(self):
         self.assertIn('DOMContentLoaded', self.html)
         self.assertIn('ai-prompt-pill', self.html)
         self.assertIn('ai-quick-form', self.html)
         self.assertIn('ai-smooth-scroll', self.html)
-        self.assertIn('ai-cta-launcher-btn', self.html)
 
 
 if __name__ == '__main__':
