@@ -61,11 +61,15 @@ body:not([class*="elementor-page-"]) .site-main,
 body.post-type-archive-library_collection .site-main,
 body.page-template-page-koleksi .site-main,
 body.page-template-page-research-support .site-main,
+body.page-template-page-ai-library .site-main,
 main.site-main[data-purpose="koleksi-page"],
 main#content[data-purpose="koleksi-page"],
 [data-purpose="research-support-page"],
 main.site-main[data-purpose="research-support-page"],
-main#content[data-purpose="research-support-page"] {
+main#content[data-purpose="research-support-page"],
+[data-purpose="ai-library-page"],
+main.site-main[data-purpose="ai-library-page"],
+main#content[data-purpose="ai-library-page"] {
   max-width: 100% !important;
   width: 100% !important;
   padding-left: 0 !important;
@@ -80,7 +84,10 @@ section[data-purpose="koleksi-hero"],
 .site-main > section[data-purpose="koleksi-hero"],
 section[data-purpose="research-hero"],
 .site-main > section[data-purpose="research-hero"],
-[data-purpose="research-hero"] {
+[data-purpose="research-hero"],
+section[data-purpose="ai-hero"],
+.site-main > section[data-purpose="ai-hero"],
+[data-purpose="ai-hero"] {
   width: 100% !important;
   max-width: 100% !important;
 }

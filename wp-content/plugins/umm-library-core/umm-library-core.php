@@ -86,6 +86,7 @@ add_action('init', function() {
     add_rewrite_rule('^berita/?$', 'index.php?pagename=berita', 'top');
     add_rewrite_rule('^berita/page/([0-9]+)/?$', 'index.php?pagename=berita&paged=$matches[1]', 'top');
     add_rewrite_rule('^research-support/?$', 'index.php?pagename=research-support', 'top');
+    add_rewrite_rule('^ai-library/?$', 'index.php?pagename=ai-library', 'top');
     add_rewrite_rule('^kontak/?$', 'index.php?pagename=kontak', 'top');
 
     if (!defined('DOING_CRON') && !defined('DOING_AJAX') && is_blog_installed()) {
@@ -140,6 +141,19 @@ add_action('init', function() {
         } elseif (get_post_meta($page_research->ID, '_wp_page_template', true) !== 'page-research-support.php') {
             update_post_meta($page_research->ID, '_wp_page_template', 'page-research-support.php');
         }
+
+        $page_ai = get_page_by_path('ai-library');
+        if (!$page_ai) {
+            wp_insert_post([
+                'post_title'    => 'AI Library UMM',
+                'post_name'     => 'ai-library',
+                'post_status'   => 'publish',
+                'post_type'     => 'page',
+                'page_template' => 'page-ai-library.php',
+            ]);
+        } elseif (get_post_meta($page_ai->ID, '_wp_page_template', true) !== 'page-ai-library.php') {
+            update_post_meta($page_ai->ID, '_wp_page_template', 'page-ai-library.php');
+        }
     }
 });
 
@@ -193,6 +207,18 @@ add_filter('template_include', function($template) {
                 $wp_query->is_404 = false;
             }
             return $research_template;
+        }
+    }
+
+    if ($path === 'ai-library' || strpos($path, 'ai-library/') === 0 || is_page('ai-library')) {
+        $ai_template = locate_template('page-ai-library.php');
+        if ($ai_template) {
+            status_header(200);
+            global $wp_query;
+            if ($wp_query) {
+                $wp_query->is_404 = false;
+            }
+            return $ai_template;
         }
     }
     return $template;
@@ -272,6 +298,25 @@ add_action('template_redirect', function() {
         $research_template = locate_template('page-research-support.php');
         if ($research_template) {
             include $research_template;
+            exit;
+        }
+    }
+
+    if (($path === 'ai-library' || strpos($path, 'ai-library/') === 0) && is_404()) {
+        status_header(200);
+        global $wp_query;
+        if ($wp_query) {
+            $wp_query->is_404 = false;
+            $wp_query->is_page = true;
+            $page = get_page_by_path('ai-library');
+            if ($page) {
+                $wp_query->queried_object = $page;
+                $wp_query->queried_object_id = $page->ID;
+            }
+        }
+        $ai_template = locate_template('page-ai-library.php');
+        if ($ai_template) {
+            include $ai_template;
             exit;
         }
     }
