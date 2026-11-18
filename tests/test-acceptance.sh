@@ -362,7 +362,7 @@ python3 -c "
 import urllib.request
 from bs4 import BeautifulSoup
 
-for path in ['/', '/koleksi/', '/layanan/', '/berita/', '/tentang-kami/', '/?s=&post_type=library_collection']:
+for path in ['/', '/koleksi/', '/layanan/', '/research-support/', '/ai-library/', '/berita/', '/tentang-kami/', '/?s=&post_type=library_collection']:
     html = urllib.request.urlopen(f'http://localhost:48823{path}').read().decode('utf-8')
     soup = BeautifulSoup(html, 'html.parser')
     btn = soup.find('button', {'id': 'mobile-menu-toggle'})
@@ -526,5 +526,14 @@ if [ "$HTTP_CODE" != "200" ]; then
 fi
 python3 "$SCRIPT_DIR/test_kontak_page.py"
 echo "✓ Halaman Kontak dan seluruh komponennya valid."
+
+echo "=== 21. Validasi Halaman AI Library UMM (Routing HTTP 200, FigCraft Node 2699 & Suite Test) ==="
+HTTP_CODE=$(python3 -c "import urllib.request; print(urllib.request.urlopen('http://localhost:48823/ai-library/').getcode())")
+if [ "$HTTP_CODE" != "200" ]; then
+    echo "FAIL: Expected 200 from http://localhost:48823/ai-library/, got $HTTP_CODE"
+    exit 1
+fi
+python3 "$SCRIPT_DIR/test_ai_library_page.py"
+echo "✓ Halaman AI Library dan seluruh komponennya valid."
 
 echo "=== Seluruh acceptance criteria terpenuhi dengan sukses! ==="
