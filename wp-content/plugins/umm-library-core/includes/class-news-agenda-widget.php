@@ -29,7 +29,7 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
         return [
             [
                 'day'      => '25',
-                'month'    => 'MEI',
+                'month'    => 'OKT',
                 'title'    => 'Workshop AI untuk Penelitian',
                 'time'     => '09.00 - 12.00 WIB',
                 'location' => 'Ruang Training Perpustakaan',
@@ -37,7 +37,7 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
             ],
             [
                 'day'      => '27',
-                'month'    => 'MEI',
+                'month'    => 'OKT',
                 'title'    => 'Kelas Literasi Informasi',
                 'time'     => '09.00 - 11.00 WIB',
                 'location' => 'Ruang Literasi Informasi',
@@ -45,7 +45,7 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
             ],
             [
                 'day'      => '30',
-                'month'    => 'MEI',
+                'month'    => 'OKT',
                 'title'    => 'Pelatihan Zotero',
                 'time'     => '13.00 - 15.00 WIB',
                 'location' => 'Ruang Komputer Perpustakaan',
@@ -188,7 +188,7 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
         $repeater->add_control('month', [
             'label'   => __('Bulan (Singkatan)', 'umm-library-core'),
             'type'    => \Elementor\Controls_Manager::TEXT,
-            'default' => 'MEI',
+            'default' => 'OKT',
         ]);
 
         $repeater->add_control('title', [
@@ -249,28 +249,28 @@ class UMM_News_Agenda_Widget extends \Elementor\Widget_Base {
             [
                 'title'    => 'Workshop Mendeley untuk Penulisan Karya Ilmiah',
                 'category' => 'WORKSHOP',
-                'date'     => '20 Mei 2024',
+                'date'     => '20 Oktober 2026',
                 'pos'      => '10% 75%',
                 'link'     => '#',
             ],
             [
                 'title'    => 'Perpanjangan Akses Database ProQuest & EBSCO',
                 'category' => 'PENGUMUMAN',
-                'date'     => '18 Mei 2024',
+                'date'     => '18 Oktober 2026',
                 'pos'      => '25% 75%',
                 'link'     => '#',
             ],
             [
-                'title'    => 'Literasi Informasi untuk Mahasiswa Baru 2024',
+                'title'    => 'Literasi Informasi untuk Mahasiswa Baru 2026',
                 'category' => 'KEGIATAN',
-                'date'     => '15 Mei 2024',
+                'date'     => '15 Oktober 2026',
                 'pos'      => '42% 75%',
                 'link'     => '#',
             ],
             [
                 'title'    => 'Webinar Strategi Publikasi di Jurnal Bereputasi',
                 'category' => 'WEBINAR',
-                'date'     => '10 Mei 2024',
+                'date'     => '10 Oktober 2026',
                 'pos'      => '55% 75%',
                 'link'     => '#',
             ],

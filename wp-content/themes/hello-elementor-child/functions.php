@@ -185,16 +185,87 @@ function umm_get_post_thumbnail_url($post = null, $size = 'medium') {
 }
 
 /**
- * Register agenda schedule post meta for standard WordPress posts
+ * Rename "Posts" post type and "Categories" taxonomy labels to "Berita & Informasi"
  */
 add_action('init', function() {
-    $agenda_meta_fields = [
+    global $wp_post_types, $wp_taxonomies;
+
+    if (isset($wp_post_types['post'])) {
+        $labels = &$wp_post_types['post']->labels;
+        $labels->name               = __('Berita & Informasi', 'hello-elementor-child');
+        $labels->singular_name      = __('Berita', 'hello-elementor-child');
+        $labels->add_new            = __('Tambah Berita', 'hello-elementor-child');
+        $labels->add_new_item       = __('Tambah Berita Baru', 'hello-elementor-child');
+        $labels->edit_item          = __('Edit Berita', 'hello-elementor-child');
+        $labels->new_item           = __('Berita Baru', 'hello-elementor-child');
+        $labels->view_item          = __('Lihat Berita', 'hello-elementor-child');
+        $labels->view_items         = __('Lihat Berita', 'hello-elementor-child');
+        $labels->search_items       = __('Cari Berita', 'hello-elementor-child');
+        $labels->not_found          = __('Tidak ada berita ditemukan', 'hello-elementor-child');
+        $labels->not_found_in_trash = __('Tidak ada berita di kotak sampah', 'hello-elementor-child');
+        $labels->all_items          = __('Semua Berita', 'hello-elementor-child');
+        $labels->menu_name          = __('Berita & Informasi', 'hello-elementor-child');
+        $labels->name_admin_bar     = __('Berita', 'hello-elementor-child');
+    }
+
+    if (isset($wp_taxonomies['category'])) {
+        $cat_labels = &$wp_taxonomies['category']->labels;
+        $cat_labels->name              = __('Kategori Berita', 'hello-elementor-child');
+        $cat_labels->singular_name     = __('Kategori Berita', 'hello-elementor-child');
+        $cat_labels->search_items      = __('Cari Kategori Berita', 'hello-elementor-child');
+        $cat_labels->all_items         = __('Semua Kategori', 'hello-elementor-child');
+        $cat_labels->parent_item       = __('Kategori Induk', 'hello-elementor-child');
+        $cat_labels->parent_item_colon = __('Kategori Induk:', 'hello-elementor-child');
+        $cat_labels->edit_item         = __('Edit Kategori', 'hello-elementor-child');
+        $cat_labels->update_item       = __('Perbarui Kategori', 'hello-elementor-child');
+        $cat_labels->add_new_item      = __('Tambah Kategori Baru', 'hello-elementor-child');
+        $cat_labels->new_item_name     = __('Nama Kategori Baru', 'hello-elementor-child');
+        $cat_labels->menu_name         = __('Kategori Berita', 'hello-elementor-child');
+    }
+}, 10);
+
+/**
+ * Update WP-Admin menu and submenu labels for Berita & Informasi
+ */
+add_action('admin_menu', function() {
+    global $menu, $submenu;
+
+    if (!empty($menu)) {
+        foreach ($menu as $key => $item) {
+            if (isset($item[2]) && $item[2] === 'edit.php') {
+                $menu[$key][0] = __('Berita & Informasi', 'hello-elementor-child');
+                break;
+            }
+        }
+    }
+
+    if (isset($submenu['edit.php'])) {
+        foreach ($submenu['edit.php'] as $sub_key => $sub_item) {
+            if (isset($sub_item[2])) {
+                if ($sub_item[2] === 'edit.php') {
+                    $submenu['edit.php'][$sub_key][0] = __('Semua Berita', 'hello-elementor-child');
+                } elseif ($sub_item[2] === 'post-new.php') {
+                    $submenu['edit.php'][$sub_key][0] = __('Tambah Berita', 'hello-elementor-child');
+                } elseif ($sub_item[2] === 'edit-tags.php?taxonomy=category') {
+                    $submenu['edit.php'][$sub_key][0] = __('Kategori Berita', 'hello-elementor-child');
+                }
+            }
+        }
+    }
+}, 20);
+
+/**
+ * Register post meta fields for Berita & Informasi
+ */
+add_action('init', function() {
+    $news_meta_fields = [
+        '_umm_news_author'     => 'Nama staf humas, unit kerja, atau kontributor rilis berita',
         '_umm_agenda_date'     => 'Tanggal Pelaksanaan Agenda (YYYY-MM-DD)',
         '_umm_agenda_time'     => 'Waktu Pelaksanaan Agenda',
         '_umm_agenda_location' => 'Lokasi Pelaksanaan Agenda',
     ];
 
-    foreach ($agenda_meta_fields as $meta_key => $description) {
+    foreach ($news_meta_fields as $meta_key => $description) {
         register_post_meta('post', $meta_key, [
             'show_in_rest'      => true,
             'single'            => true,
@@ -209,9 +280,18 @@ add_action('init', function() {
 });
 
 /**
- * Add WP-Admin Meta Box for Agenda Schedule on Posts
+ * Add WP-Admin Meta Boxes for Berita & Informasi
  */
 add_action('add_meta_boxes', function() {
+    add_meta_box(
+        'umm_post_news_author',
+        __('Penulis & Kontributor Berita', 'hello-elementor-child'),
+        'umm_render_news_author_meta_box',
+        'post',
+        'normal',
+        'high'
+    );
+
     add_meta_box(
         'umm_post_agenda_schedule',
         __('Jadwal Agenda Kegiatan (Kategori Agenda)', 'hello-elementor-child'),
@@ -222,6 +302,27 @@ add_action('add_meta_boxes', function() {
     );
 });
 
+/**
+ * Render Custom Author Meta Box
+ */
+function umm_render_news_author_meta_box($post) {
+    wp_nonce_field('umm_save_news_author', 'umm_news_author_nonce');
+    $news_author = get_post_meta($post->ID, '_umm_news_author', true);
+
+    echo '<table class="form-table"><tbody>';
+    echo '<tr>';
+    echo '<th scope="row"><label for="umm_news_author">' . esc_html__('Nama Penulis / Humas', 'hello-elementor-child') . '</label></th>';
+    echo '<td>';
+    echo '<input type="text" name="umm_news_author" id="umm_news_author" class="regular-text" value="' . esc_attr($news_author) . '" placeholder="Humas Perpustakaan UMM" />';
+    echo '<p class="description">' . esc_html__('Nama staf humas, unit kerja, atau kontributor rilis berita. Kosongkan untuk menggunakan default: Humas Perpustakaan UMM.', 'hello-elementor-child') . '</p>';
+    echo '</td>';
+    echo '</tr>';
+    echo '</tbody></table>';
+}
+
+/**
+ * Render Agenda Schedule Meta Box
+ */
 function umm_render_agenda_meta_box($post) {
     wp_nonce_field('umm_save_agenda_meta', 'umm_agenda_meta_nonce');
     $agenda_date     = get_post_meta($post->ID, '_umm_agenda_date', true);
@@ -242,15 +343,15 @@ function umm_render_agenda_meta_box($post) {
     echo '</tr>';
     echo '<tr>';
     echo '<th scope="row"><label for="umm_agenda_location">' . esc_html__('Lokasi Pelaksanaan', 'hello-elementor-child') . '</label></th>';
-    echo '<td><input type="text" name="umm_agenda_location" id="umm_agenda_location" class="regular-text" value="' . esc_attr($agenda_location) . '" placeholder="Contoh: Ruang Training Perpustakaan" /></td>';
+    echo '<td><input type="text" name="umm_agenda_location" id="umm_agenda_location" class="regular-text" value="' . esc_attr($agenda_location) . '" placeholder="Contoh: Ruang Training Perpustakaan Lt. 3" /></td>';
     echo '</tr>';
     echo '</tbody></table>';
 }
 
+/**
+ * Save Custom Author and Agenda Meta Fields
+ */
 add_action('save_post_post', function($post_id) {
-    if (!isset($_POST['umm_agenda_meta_nonce']) || !wp_verify_nonce($_POST['umm_agenda_meta_nonce'], 'umm_save_agenda_meta')) {
-        return;
-    }
     if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
         return;
     }
@@ -258,15 +359,129 @@ add_action('save_post_post', function($post_id) {
         return;
     }
 
-    if (isset($_POST['umm_agenda_date'])) {
-        $date_val = sanitize_text_field($_POST['umm_agenda_date']);
-        update_post_meta($post_id, '_umm_agenda_date', $date_val);
+    // Save News Author
+    if (isset($_POST['umm_news_author_nonce']) && wp_verify_nonce($_POST['umm_news_author_nonce'], 'umm_save_news_author')) {
+        if (isset($_POST['umm_news_author'])) {
+            $author_val = sanitize_text_field($_POST['umm_news_author']);
+            update_post_meta($post_id, '_umm_news_author', $author_val);
+        }
     }
-    if (isset($_POST['umm_agenda_time'])) {
-        update_post_meta($post_id, '_umm_agenda_time', sanitize_text_field($_POST['umm_agenda_time']));
+
+    // Save Agenda Meta
+    if (isset($_POST['umm_agenda_meta_nonce']) && wp_verify_nonce($_POST['umm_agenda_meta_nonce'], 'umm_save_agenda_meta')) {
+        if (isset($_POST['umm_agenda_date'])) {
+            $date_val = sanitize_text_field($_POST['umm_agenda_date']);
+            update_post_meta($post_id, '_umm_agenda_date', $date_val);
+        }
+        if (isset($_POST['umm_agenda_time'])) {
+            update_post_meta($post_id, '_umm_agenda_time', sanitize_text_field($_POST['umm_agenda_time']));
+        }
+        if (isset($_POST['umm_agenda_location'])) {
+            update_post_meta($post_id, '_umm_agenda_location', sanitize_text_field($_POST['umm_agenda_location']));
+        }
     }
-    if (isset($_POST['umm_agenda_location'])) {
-        update_post_meta($post_id, '_umm_agenda_location', sanitize_text_field($_POST['umm_agenda_location']));
+});
+
+/**
+ * Get news author name with fallback to post author or default PR credit
+ *
+ * @param int|WP_Post|null $post Post ID or WP_Post object. Default current post.
+ * @return string Author / PR credit name.
+ */
+function umm_get_news_author($post = null) {
+    $post = get_post($post);
+    if (!$post) {
+        return 'Humas Perpustakaan UMM';
+    }
+
+    $custom_author = trim((string) get_post_meta($post->ID, '_umm_news_author', true));
+    if ($custom_author !== '') {
+        return $custom_author;
+    }
+
+    $author_id = (int) $post->post_author;
+    if ($author_id > 0) {
+        $display_name = get_the_author_meta('display_name', $author_id);
+        if (!empty($display_name) && strtolower($display_name) !== 'admin') {
+            return $display_name;
+        }
+    }
+
+    return 'Humas Perpustakaan UMM';
+}
+
+/**
+ * Customize post listing columns for Berita & Informasi
+ */
+function umm_filter_news_columns($columns) {
+    $new_columns = [];
+    if (isset($columns['cb'])) {
+        $new_columns['cb'] = $columns['cb'];
+    }
+    $new_columns['umm_thumbnail'] = __('Thumbnail', 'hello-elementor-child');
+    $new_columns['title']         = __('Judul Berita', 'hello-elementor-child');
+    $new_columns['umm_author']    = __('Penulis / Humas', 'hello-elementor-child');
+    $new_columns['categories']    = __('Kategori Berita', 'hello-elementor-child');
+    if (isset($columns['tags'])) {
+        $new_columns['tags'] = $columns['tags'];
+    }
+    if (isset($columns['comments'])) {
+        $new_columns['comments'] = $columns['comments'];
+    }
+    $new_columns['date'] = __('Tanggal', 'hello-elementor-child');
+
+    return $new_columns;
+}
+add_filter('manage_post_posts_columns', 'umm_filter_news_columns');
+add_filter('manage_posts_columns', function($columns, $post_type = '') {
+    if ($post_type === 'post') {
+        return umm_filter_news_columns($columns);
+    }
+    return $columns;
+}, 10, 2);
+
+function umm_render_news_custom_column($column, $post_id) {
+    static $rendered = [];
+    $key = "{$column}_{$post_id}";
+    if (isset($rendered[$key])) {
+        return;
+    }
+    if (get_post_type($post_id) !== 'post') {
+        return;
+    }
+    $rendered[$key] = true;
+
+    if ($column === 'umm_thumbnail') {
+        $thumb_url = umm_get_post_thumbnail_url($post_id, 'thumbnail');
+        if (!empty($thumb_url)) {
+            printf(
+                '<img src="%s" alt="%s" style="width:50px;height:50px;object-fit:cover;border-radius:4px;border:1px solid #e2e8f0;display:block;" />',
+                esc_url($thumb_url),
+                esc_attr(get_the_title($post_id))
+            );
+        } else {
+            echo '<span style="color:#94a3b8;font-size:12px;">—</span>';
+        }
+    } elseif ($column === 'umm_author') {
+        $custom_author = trim((string) get_post_meta($post_id, '_umm_news_author', true));
+        if ($custom_author !== '') {
+            echo esc_html($custom_author);
+        } else {
+            echo '<span style="color:#64748b;font-style:italic;">Humas Perpustakaan UMM</span>';
+        }
+    }
+}
+add_action('manage_post_posts_custom_column', 'umm_render_news_custom_column', 10, 2);
+add_action('manage_posts_custom_column', 'umm_render_news_custom_column', 10, 2);
+
+add_action('admin_head', function() {
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if ($screen && $screen->id === 'edit-post') {
+        echo '<style>
+            .column-umm_thumbnail { width: 70px; text-align: center; }
+            .column-umm_thumbnail img { margin: 0 auto; }
+            .column-umm_author { width: 170px; }
+        </style>';
     }
 });
 

@@ -345,6 +345,17 @@ class TestBeritaCardsGrid(unittest.TestCase):
                 self.assertTrue(any(t in ct for t in ["image/svg", "image/png", "image/jpeg", "image/webp"]),
                                 f"Category '{cat}' card {j} thumb {src} unexpected content-type {ct}")
 
+    def test_news_cards_render_october_2026_dates(self):
+        """Acceptance Criterion 2: All 10 posts on /berita/ display October 2026 dates and no 2024 dates."""
+        self.assertEqual(len(self.cards), 10)
+        for i, card in enumerate(self.cards, 1):
+            meta_span = card.find("span", string=lambda s: s and "📅" in s)
+            self.assertIsNotNone(meta_span, f"Card {i} missing meta date")
+            text = meta_span.get_text()
+            self.assertIn("Oktober 2026", text, f"Card {i} date '{text}' does not contain 'Oktober 2026'")
+            self.assertNotIn("Mei", text, f"Card {i} date '{text}' unexpectedly contains 'Mei'")
+            self.assertNotIn("2024", text, f"Card {i} date '{text}' unexpectedly contains '2024'")
+
 class TestBeritaPagination(unittest.TestCase):
     """Validation of Pagination Bar matching FigCraft Node 1508."""
 
@@ -399,7 +410,7 @@ class TestBeritaSinglePostView(unittest.TestCase):
         # Meta info
         text = banner.get_text()
         self.assertIn("📅", text)
-        self.assertIn("20 Mei 2024", text)
+        self.assertIn("20 Oktober 2026", text)
         self.assertIn("👤", text)
         self.assertIn("Humas Perpus", text)
         self.assertIn("Menit Baca", text)
@@ -458,6 +469,31 @@ class TestBeritaSinglePostView(unittest.TestCase):
             ct = img_res.headers.get("Content-Type", "")
             self.assertTrue(any(t in ct for t in ["image/svg", "image/png", "image/jpeg", "image/webp"]),
                             f"Post {slug} banner image unexpected content-type {ct}")
+
+    def test_all_ten_single_posts_render_october_2026_dates(self):
+        """Acceptance Criterion 2: All 10 single post detail views render October 2026 dates and no 2024 dates."""
+        all_slugs = [
+            "workshop-mendeley-karya-ilmiah",
+            "perpanjangan-akses-database-proquest-ebsco-2024",
+            "bimbingan-teknis-pemanfaatan-ai-riset",
+            "strategi-menembus-jurnal-scopus",
+            "kunjungan-bimtek-mahasiswa-overseas",
+            "penyesuaian-jam-layanan-libur-nasional",
+            "kelas-literasi-informasi-zotero",
+            "etika-penggunaan-ai-skripsi",
+            "pustakawan-umm-pemateri-pesmaba",
+            "tata-cara-bebas-pustaka-online-wisuda",
+        ]
+        for slug in all_slugs:
+            url = f"{BASE_URL}/{slug}/"
+            res = urllib.request.urlopen(url)
+            self.assertEqual(res.getcode(), 200, f"Post {slug} returned HTTP {res.getcode()}")
+            soup = BeautifulSoup(res.read().decode('utf-8'), 'html.parser')
+            banner = soup.find('section', {'data-purpose': 'article-header-banner'})
+            self.assertIsNotNone(banner, f"Post {slug} missing article header banner")
+            text = banner.get_text()
+            self.assertIn("Oktober 2026", text, f"Post {slug} missing 'Oktober 2026' in header banner: {text}")
+            self.assertNotIn("Mei 2024", text, f"Post {slug} contains stale 'Mei 2024'")
     def test_article_narrative_and_quote_callout(self):
         narrative = self.soup.find('article', {'data-purpose': 'article-narrative'})
         self.assertIsNotNone(narrative, "Article narrative container not found")
@@ -674,18 +710,18 @@ class TestHomepageNewsAndAgenda(unittest.TestCase):
             self.assertIn("object-cover", img.get('class', []))
 
     def test_past_agenda_posts_hidden_and_empty_state_shown(self):
-        """Verify past agenda posts (May 2024 < today) are hidden on homepage and empty state is shown."""
+        """Verify past agenda posts (October 2026 < today) are hidden on homepage and empty state is shown."""
         agenda_list = self.section.find('div', {'data-purpose': 'agenda-list'})
         self.assertIsNotNone(agenda_list, "Container data-purpose='agenda-list' not found")
         agenda_items = agenda_list.find_all('a', {'data-purpose': 'agenda-item'})
-        self.assertEqual(len(agenda_items), 0, f"Expected 0 upcoming agenda items when all are in 2024, got {len(agenda_items)}")
+        self.assertEqual(len(agenda_items), 0, f"Expected 0 upcoming agenda items when all are in October 2026, got {len(agenda_items)}")
 
         empty_state = agenda_list.find('div', {'data-purpose': 'agenda-empty-state'})
         self.assertIsNotNone(empty_state, "Expected data-purpose='agenda-empty-state' when no upcoming agendas exist")
         self.assertIn("Tidak ada jadwal agenda mendatang saat ini.", empty_state.get_text())
         self.assertIn("Silakan cek kembali secara berkala", empty_state.get_text())
 
-        # Past May 2024 agendas must not appear in Agenda Mendatang
+        # Past October 2026 agendas must not appear in Agenda Mendatang
         agenda_text = agenda_list.get_text()
         self.assertNotIn("Bimbingan Teknis Pemanfaatan AI", agenda_text)
         self.assertNotIn("Kelas Literasi Informasi", agenda_text)
@@ -699,7 +735,7 @@ class TestHomepageNewsAndAgenda(unittest.TestCase):
         sched = soup.find('div', {'data-purpose': 'single-agenda-schedule'})
         self.assertIsNotNone(sched, "Expected data-purpose='single-agenda-schedule' on agenda single post")
         text = sched.get_text()
-        self.assertIn("25 Mei 2024", text)
+        self.assertIn("25 Oktober 2026", text)
         self.assertIn("09.00 - 12.00 WIB", text)
         self.assertIn("Ruang Training Perpustakaan", text)
         self.assertIn("Telah Berlangsung", text)
@@ -785,8 +821,8 @@ class TestHomepageNewsAndAgenda(unittest.TestCase):
         cards = soup.find_all('article', {'data-purpose': 'news-card'})
         self.assertEqual(len(cards), 2, f"Expected 2 agenda cards on /berita/?kategori=agenda, got {len(cards)}")
         card_texts = "\n".join(c.get_text() for c in cards)
-        self.assertIn("25 Mei 2024", card_texts)
-        self.assertIn("27 Mei 2024", card_texts)
+        self.assertIn("25 Oktober 2026", card_texts)
+        self.assertIn("27 Oktober 2026", card_texts)
         self.assertIn("09.00 - 12.00 WIB", card_texts)
         self.assertIn("Ruang Training Perpustakaan", card_texts)
         self.assertIn("09.00 - 11.00 WIB", card_texts)
@@ -973,5 +1009,37 @@ class TestHomepageNewsAndAgenda(unittest.TestCase):
             run_wp_eval(
                 f'foreach ([{pids_csv}] as $id) {{ if (get_post($id)) {{ wp_delete_post($id, true); }} }}'
             )
+
+    def test_fallback_news_and_agenda_widget_reflect_october_2026(self):
+        """Acceptance Criterion 3: Fallback news and agenda items in class-news-agenda-widget reflect October 2026."""
+        widget_file = os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "wp-content",
+            "plugins",
+            "umm-library-core",
+            "includes",
+            "class-news-agenda-widget.php",
+        )
+        with open(widget_file, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        # Month default in controls and get_default_agenda_items
+        self.assertIn("'month'    => 'OKT'", content)
+        self.assertIn("'default' => 'OKT'", content)
+        self.assertNotIn("'month'    => 'MEI'", content)
+
+        # Fallback news dates and titles
+        self.assertIn("'date'     => '20 Oktober 2026'", content)
+        self.assertIn("'date'     => '18 Oktober 2026'", content)
+        self.assertIn("Literasi Informasi untuk Mahasiswa Baru 2026", content)
+        self.assertIn("'date'     => '15 Oktober 2026'", content)
+        self.assertIn("'date'     => '10 Oktober 2026'", content)
+
+        # Ensure no residual May 2024 dates in fallback
+        self.assertNotIn("20 Mei 2024", content)
+        self.assertNotIn("18 Mei 2024", content)
+        self.assertNotIn("15 Mei 2024", content)
+        self.assertNotIn("10 Mei 2024", content)
 if __name__ == '__main__':
     unittest.main()
