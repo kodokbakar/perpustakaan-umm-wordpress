@@ -1,0 +1,64 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "orchestrator",
+  "agent": {
+    "orchestrator": {
+      "mode": "primary",
+      "description": "Mengatur dan mendelegasikan seluruh workflow untuk pekerjaan multi-step"
+    },
+    "analyst": {
+      "mode": "subagent",
+      "description": "Mengubah permintaan menjadi requirement, scope, dan acceptance criteria"
+    },
+    "triage": {
+      "mode": "subagent",
+      "description": "Mengubah permintaan menjadi requirement, scope, dan acceptance criteria"
+    },
+    "explorer": {
+      "mode": "subagent",
+      "description": "Menelusuri codebase, dokumentasi, dependensi, dan solusi"
+    },
+    "researcher": {
+      "mode": "subagent",
+      "description": "Menelusuri codebase, dokumentasi, dependensi, dan solusi"
+    },
+    "architect": {
+      "mode": "subagent",
+      "description": "Mendesain arsitektur, API contracts, dependency graph, dan implementation plan"
+    },
+    "planner": {
+      "mode": "subagent",
+      "description": "Mendesain arsitektur, API contracts, dependency graph, dan implementation plan"
+    },
+    "developer": {
+      "mode": "subagent",
+      "description": "Mengimplementasikan fitur, memperbaiki bug, dan refactoring"
+    },
+    "tester": {
+      "mode": "subagent",
+      "description": "Menulis dan menjalankan test, memverifikasi perilaku"
+    },
+    "qa": {
+      "mode": "subagent",
+      "description": "Menulis dan menjalankan test, memverifikasi perilaku"
+    },
+    "reviewer": {
+      "mode": "subagent",
+      "description": "Independent code review, menilai maintainability dan risiko"
+    }
+  },
+  "mcp": {
+    "servers": {
+      "figcraft": {
+        "type": "local",
+        "command": [
+          "/home/dokbakar/Downloads/FigCraft.AppImage",
+          "cli",
+          "mcp",
+          "--attach",
+          "7979"
+        ]
+      }
+    }
+  }
+}
