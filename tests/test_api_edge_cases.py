@@ -369,9 +369,10 @@ class TestAgentsMdVerification(unittest.TestCase):
 class TestMethodBElementorHomepage(unittest.TestCase):
     """Verification of Method B Elementor-editable front page and Stitch components."""
 
-    def setUp(self):
+    @classmethod
+    def setUpClass(cls):
         res = urllib.request.urlopen(f"{BASE_URL}/")
-        self.html = res.read().decode("utf-8")
+        cls.html = res.read().decode("utf-8")
 
     def test_front_page_renders_all_stitch_sections(self):
         expected_sections = [
