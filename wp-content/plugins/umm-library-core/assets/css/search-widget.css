@@ -237,3 +237,13 @@ main#content input.w-full.py-2\.5:hover {
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* Featured Collections Carousel - Hide scrollbar while preserving scroll functionality */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

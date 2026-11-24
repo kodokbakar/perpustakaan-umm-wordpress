@@ -402,4 +402,71 @@ document.addEventListener('DOMContentLoaded', function () {
       submitBtn.addEventListener('click', submitHeaderSearch);
     }
   })();
+
+  // ==========================================
+  // 3. Featured Collections Carousel (.fc-carousel-prev / .fc-carousel-next)
+  // ==========================================
+  function initFeaturedCollectionsCarousel() {
+    const sections = document.querySelectorAll('[data-purpose="featured-collections"]');
+    sections.forEach(function (sec) {
+      if (sec.dataset.carouselInitialized === 'true') return;
+      sec.dataset.carouselInitialized = 'true';
+
+      const track = sec.querySelector('[data-purpose="featured-collections-track"]');
+      const prevBtn = sec.querySelector('.fc-carousel-prev');
+      const nextBtn = sec.querySelector('.fc-carousel-next');
+
+      if (!track || !prevBtn || !nextBtn) return;
+
+      const updateButtonsState = function () {
+        const scrollLeft = track.scrollLeft;
+        const maxScrollLeft = track.scrollWidth - track.clientWidth;
+
+        const atStart = scrollLeft <= 2;
+        const atEnd = scrollLeft >= maxScrollLeft - 2;
+
+        prevBtn.disabled = atStart;
+        nextBtn.disabled = atEnd;
+      };
+
+      const getScrollAmount = function () {
+        const card = track.querySelector('.snap-start');
+        if (card) {
+          const style = window.getComputedStyle(track);
+          const gap = parseFloat(style.gap || style.columnGap || 16) || 16;
+          return card.offsetWidth + gap;
+        }
+        return 280;
+      };
+
+      prevBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        track.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
+      });
+
+      nextBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        track.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+      });
+
+      track.addEventListener('scroll', updateButtonsState, { passive: true });
+      window.addEventListener('resize', updateButtonsState, { passive: true });
+
+      // Run initial check
+      updateButtonsState();
+    });
+  }
+
+  initFeaturedCollectionsCarousel();
+
+  // Elementor frontend hook support
+  if (typeof jQuery !== 'undefined') {
+    jQuery(window).on('elementor/frontend/init', function () {
+      if (window.elementorFrontend && window.elementorFrontend.hooks) {
+        window.elementorFrontend.hooks.addAction('frontend/element_ready/umm_featured_collections.default', function () {
+          initFeaturedCollectionsCarousel();
+        });
+      }
+    });
+  }
 });

@@ -632,12 +632,41 @@ class TestHomepageSectionAnchorsAndWidgets(unittest.TestCase):
         self.assertIsNotNone(lihat_semua, "Button 'Lihat Semua' not found in featured collections")
         self.assertTrue(lihat_semua.get('href', '').endswith('/koleksi/'), f"Lihat Semua should point to /koleksi/, got: {lihat_semua.get('href')}")
 
-        cards = fc.find_all('a', class_=lambda c: c and 'group' in c)
+        # Controls: fc-carousel-prev and fc-carousel-next with proper aria-labels
+        prev_btn = fc.find('button', class_=lambda c: c and 'fc-carousel-prev' in c)
+        self.assertIsNotNone(prev_btn, "Button .fc-carousel-prev not found")
+        self.assertEqual(prev_btn.get('aria-label'), 'Previous', "Prev button missing aria-label='Previous'")
+
+        next_btn = fc.find('button', class_=lambda c: c and 'fc-carousel-next' in c)
+        self.assertIsNotNone(next_btn, "Button .fc-carousel-next not found")
+        self.assertEqual(next_btn.get('aria-label'), 'Next', "Next button missing aria-label='Next'")
+
+        # Track: data-purpose="featured-collections-track"
+        track = fc.find('div', {'data-purpose': 'featured-collections-track'})
+        self.assertIsNotNone(track, "Track with data-purpose='featured-collections-track' not found")
+        track_classes = track.get('class', [])
+        self.assertIn('overflow-x-auto', track_classes)
+        self.assertIn('no-scrollbar', track_classes)
+
+        # Zero googleusercontent.com URLs in rendered output
+        fc_html = str(fc)
+        self.assertNotIn('googleusercontent.com', fc_html, "Found external googleusercontent URL in featured collections")
+
+        # Cards have border-l-[3px] and fa-chevron-right
+        cards = track.find_all('a', class_=lambda c: c and 'group' in c)
         self.assertGreaterEqual(len(cards), 5, "Expected at least 5 collection cards")
         for card in cards:
             href = card.get('href', '')
             self.assertNotEqual(href, '#', f"Card href must not be '#': {card.get_text(strip=True)}")
             self.assertTrue(href.startswith(BASE_URL), f"Card href should point to local collection URL, got: {href}")
+
+            # Border-l-[3px] on cover container
+            cover = card.find('div', class_=lambda c: c and 'border-l-[3px]' in c)
+            self.assertIsNotNone(cover, f"Card '{card.get_text(strip=True)}' missing border-l-[3px] cover styling")
+
+            # fa-chevron-right icon
+            chevron = card.find('i', class_=lambda c: c and 'fa-chevron-right' in c)
+            self.assertIsNotNone(chevron, f"Card '{card.get_text(strip=True)}' missing fa-chevron-right icon")
 
     def test_quick_access_local_links_http_200(self):
         bar = self.soup.find('div', {'data-purpose': 'quick-access-bar'})
