@@ -350,6 +350,48 @@ class TestServicesDirectoryGrid(unittest.TestCase):
         ask_cta = ask_card.find('a')
         self.assertEqual(ask_cta['href'], 'https://wa.me/6282143777735')
 
+    def test_service_cards_canonical_ids_and_scroll_margin(self):
+        """Verify all 8 service cards have id equal to canonical slug and scroll-mt-24."""
+        canonical_ids = [
+            'sirkulasi',
+            'bebas-pustaka',
+            'turnitin',
+            'bimtek',
+            'ask-librarian',
+            'publikasi',
+            'reservasi',
+            'ill',
+        ]
+        for expected_id in canonical_ids:
+            card = self.soup.find('article', {'id': expected_id})
+            self.assertIsNotNone(card, f"Service card with id='{expected_id}' not found")
+            self.assertEqual(card.get('data-card-id'), expected_id)
+            classes = card.get('class', [])
+            self.assertIn('scroll-mt-24', classes, f"Card '{expected_id}' missing 'scroll-mt-24' class")
+            self.assertIn('sm:scroll-mt-28', classes, f"Card '{expected_id}' missing 'sm:scroll-mt-28' class")
+            self.assertIn('relative', classes, f"Card '{expected_id}' missing 'relative' class")
+
+    def test_service_cards_alias_spans_exist(self):
+        """Verify all 6 alias spans exist in the DOM with their IDs and scroll-mt-24."""
+        expected_aliases = {
+            'panduan-peminjaman': 'sirkulasi',
+            'ajukan-bebas-pustaka': 'bebas-pustaka',
+            'jadwal-bimtek': 'bimtek',
+            'panduan-registrasi': 'publikasi',
+            'reservasi-ruangan': 'reservasi',
+            'ajukan-ill': 'ill',
+        }
+        for alias_id, parent_card_id in expected_aliases.items():
+            span = self.soup.find('span', {'id': alias_id})
+            self.assertIsNotNone(span, f"Alias span with id='{alias_id}' not found")
+            classes = span.get('class', [])
+            self.assertIn('scroll-mt-24', classes, f"Span '{alias_id}' missing 'scroll-mt-24' class")
+            self.assertIn('sm:scroll-mt-28', classes, f"Span '{alias_id}' missing 'sm:scroll-mt-28' class")
+            self.assertEqual(span.get('aria-hidden'), 'true')
+            parent_card = span.find_parent('article')
+            self.assertIsNotNone(parent_card, f"Span '{alias_id}' is not inside an article card")
+            self.assertEqual(parent_card.get('id'), parent_card_id, f"Span '{alias_id}' parent id mismatch")
+
 
 class TestHelpdeskHoursSection(unittest.TestCase):
     """Validation of Helpdesk & Hours Section (Node 1083)."""
@@ -409,6 +451,16 @@ class TestClientSideFilterScript(unittest.TestCase):
         self.assertIn("tab-filter-btn", html)
         self.assertIn("filterServices", html)
         self.assertIn("data-category", html)
+
+    def test_anchor_scroll_and_filter_sync_script_present(self):
+        """Verify script contains hashchange, highlightClasses, serviceMap, and scrollIntoView."""
+        html = urllib.request.urlopen(LAYANAN_URL).read().decode('utf-8')
+        self.assertIn("hashchange", html, "Script missing 'hashchange' event listener")
+        self.assertIn("highlightClasses", html, "Script missing 'highlightClasses' definition")
+        self.assertIn("serviceMap", html, "Script missing 'serviceMap' definition")
+        self.assertIn("scrollIntoView", html, "Script missing 'scrollIntoView' navigation call")
+        self.assertIn("ring-2", html, "Script missing highlight class 'ring-2'")
+        self.assertIn("bg-red-50/40", html, "Script missing highlight class 'bg-red-50/40'")
 
 
 class TestFooterIntegration(unittest.TestCase):

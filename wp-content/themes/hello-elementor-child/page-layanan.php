@@ -15,6 +15,7 @@ get_header();
 $layanan_items = [
     [
         'id'          => 'sirkulasi',
+        'aliases'     => ['panduan-peminjaman'],
         'category'    => 'sirkulasi',
         'title'       => 'Layanan Sirkulasi & Peminjaman',
         'icon'        => 'fa-solid fa-book-open',
@@ -25,6 +26,7 @@ $layanan_items = [
     ],
     [
         'id'          => 'bebas-pustaka',
+        'aliases'     => ['ajukan-bebas-pustaka'],
         'category'    => 'bebas-pustaka',
         'title'       => 'Layanan Bebas Pustaka Online',
         'icon'        => 'fa-solid fa-file-circle-check',
@@ -35,6 +37,7 @@ $layanan_items = [
     ],
     [
         'id'          => 'turnitin',
+        'aliases'     => [],
         'category'    => 'riset',
         'title'       => 'Uji Kemiripan Naskah (Turnitin)',
         'icon'        => 'fa-regular fa-square-check',
@@ -45,6 +48,7 @@ $layanan_items = [
     ],
     [
         'id'          => 'bimtek',
+        'aliases'     => ['jadwal-bimtek'],
         'category'    => 'riset',
         'title'       => 'Literasi Informasi & Bimtek',
         'icon'        => 'fa-solid fa-chalkboard-user',
@@ -55,6 +59,7 @@ $layanan_items = [
     ],
     [
         'id'          => 'ask-librarian',
+        'aliases'     => [],
         'category'    => 'riset',
         'title'       => 'Konsultasi Riset (Ask Librarian)',
         'icon'        => 'fa-regular fa-comment-dots',
@@ -65,6 +70,7 @@ $layanan_items = [
     ],
     [
         'id'          => 'publikasi',
+        'aliases'     => ['panduan-registrasi'],
         'category'    => 'riset',
         'title'       => 'Dukungan Publikasi, DOI & ORCID',
         'icon'        => 'fa-solid fa-microscope',
@@ -75,6 +81,7 @@ $layanan_items = [
     ],
     [
         'id'          => 'reservasi',
+        'aliases'     => ['reservasi-ruangan'],
         'category'    => 'fasilitas',
         'title'       => 'Reservasi Ruang & Fasilitas Belajar',
         'icon'        => 'fa-regular fa-calendar-check',
@@ -85,6 +92,7 @@ $layanan_items = [
     ],
     [
         'id'          => 'ill',
+        'aliases'     => ['ajukan-ill'],
         'category'    => 'sirkulasi',
         'title'       => 'Silang Layan Antarperpustakaan (ILL)',
         'icon'        => 'fa-solid fa-landmark',
@@ -150,7 +158,12 @@ $layanan_items = [
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10" data-purpose="services-directory">
         <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <?php foreach ($layanan_items as $item) : ?>
-                <article class="service-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-[22px] flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-200" data-category="<?php echo esc_attr($item['category']); ?>" data-card-id="<?php echo esc_attr($item['id']); ?>">
+                <article id="<?php echo esc_attr($item['id']); ?>" class="service-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-[22px] flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-200 scroll-mt-24 sm:scroll-mt-28 relative" data-category="<?php echo esc_attr($item['category']); ?>" data-card-id="<?php echo esc_attr($item['id']); ?>">
+                    <?php if (!empty($item['aliases'])) : ?>
+                        <?php foreach ($item['aliases'] as $alias) : ?>
+                            <span id="<?php echo esc_attr($alias); ?>" class="scroll-mt-24 sm:scroll-mt-28 absolute -top-0 left-0 pointer-events-none" aria-hidden="true"></span>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                     <div>
                         <!-- Header Row: Icon + Title & Tags -->
                         <div class="flex items-start gap-3.5">
@@ -249,6 +262,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
     var activeClasses = ['bg-[#880816]', 'text-white', 'shadow-sm', 'font-semibold'];
     var inactiveClasses = ['bg-white', 'text-slate-600', 'border', 'border-slate-200', 'hover:border-slate-300', 'hover:text-slate-800', 'font-medium'];
+    var highlightClasses = ['ring-2', 'ring-[#880816]', 'ring-offset-2', 'bg-red-50/40'];
+
+    var serviceMap = {
+        'sirkulasi': { id: 'sirkulasi', category: 'sirkulasi' },
+        'panduan-peminjaman': { id: 'sirkulasi', category: 'sirkulasi' },
+        'bebas-pustaka': { id: 'bebas-pustaka', category: 'bebas-pustaka' },
+        'ajukan-bebas-pustaka': { id: 'bebas-pustaka', category: 'bebas-pustaka' },
+        'turnitin': { id: 'turnitin', category: 'riset' },
+        'bimtek': { id: 'bimtek', category: 'riset' },
+        'jadwal-bimtek': { id: 'bimtek', category: 'riset' },
+        'ask-librarian': { id: 'ask-librarian', category: 'riset' },
+        'publikasi': { id: 'publikasi', category: 'riset' },
+        'panduan-registrasi': { id: 'publikasi', category: 'riset' },
+        'reservasi': { id: 'reservasi', category: 'fasilitas' },
+        'reservasi-ruangan': { id: 'reservasi', category: 'fasilitas' },
+        'ill': { id: 'ill', category: 'sirkulasi' },
+        'ajukan-ill': { id: 'ill', category: 'sirkulasi' }
+    };
+
+    var highlightTimeout = null;
 
     function filterServices(category) {
         // Update tab styling
@@ -276,6 +309,38 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    function highlightCard(card) {
+        if (highlightTimeout) {
+            clearTimeout(highlightTimeout);
+        }
+        serviceCards.forEach(function(c) {
+            highlightClasses.forEach(function(cls) { c.classList.remove(cls); });
+        });
+        highlightClasses.forEach(function(cls) { card.classList.add(cls); });
+        highlightTimeout = setTimeout(function() {
+            highlightClasses.forEach(function(cls) { card.classList.remove(cls); });
+        }, 2000);
+    }
+
+    function handleHashNavigation() {
+        var hash = window.location.hash ? window.location.hash.substring(1) : '';
+        if (!hash) return;
+
+        var target = serviceMap[hash];
+        if (target) {
+            filterServices(target.category);
+            var card = document.getElementById(target.id);
+            if (card) {
+                setTimeout(function() {
+                    card.scrollIntoView({ behavior: 'smooth' });
+                    highlightCard(card);
+                }, 50);
+            }
+        } else if (validCategories.indexOf(hash) !== -1) {
+            filterServices(hash);
+        }
+    }
+
     tabButtons.forEach(function(btn) {
         btn.addEventListener('click', function(e) {
             e.preventDefault();
@@ -284,13 +349,18 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Check URL query param or hash for initial category filter
-    var urlParams = new URLSearchParams(window.location.search);
-    var initialCategory = urlParams.get('filter') || urlParams.get('category') || (window.location.hash ? window.location.hash.substring(1) : '');
+    // Check URL query param for initial category filter
     var validCategories = ['all', 'sirkulasi', 'riset', 'bebas-pustaka', 'fasilitas'];
+    var urlParams = new URLSearchParams(window.location.search);
+    var initialCategory = urlParams.get('filter') || urlParams.get('category');
+
     if (initialCategory && validCategories.indexOf(initialCategory) !== -1) {
         filterServices(initialCategory);
     }
+
+    // Coordinated anchor navigation and filter synchronization
+    handleHashNavigation();
+    window.addEventListener('hashchange', handleHashNavigation);
 });
 </script>
 
