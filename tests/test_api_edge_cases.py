@@ -568,7 +568,7 @@ class TestElementorWidgetRegistrationAndMetadata(unittest.TestCase):
             "    'widgets' => $widget_details,"
             "]);"
         )
-        cmd = ["docker", "compose", "run", "--rm", "wpcli", "wp", "eval", php_code]
+        cmd = ["docker", "compose", "run", "--rm", "--no-deps", "wpcli", "wp", "eval", php_code]
         compose_env = os.environ.copy()
         compose_env.setdefault("COMPOSE_PROJECT_NAME", "perpustakaan-umm")
         raw_output = subprocess.check_output(cmd, cwd=root_dir, env=compose_env).decode("utf-8")
