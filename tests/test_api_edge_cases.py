@@ -481,6 +481,30 @@ class TestMethodBElementorHomepage(unittest.TestCase):
         for db in databases:
             self.assertIn(db, self.html, f"Missing research database/tool badge: {db}")
 
+    def test_ai_and_research_hub_cta_links(self):
+        soup = BeautifulSoup(self.html, "html.parser")
+        hub = soup.find("section", {"data-purpose": "ai-and-research-support"})
+        self.assertIsNotNone(hub, "AI and Research Support section not found")
+
+        chat_btn = None
+        research_link = None
+        for a in hub.find_all("a"):
+            text = a.get_text()
+            if "Chat dengan AI" in text:
+                chat_btn = a
+            if "Jelajahi Panduan Riset" in text:
+                research_link = a
+
+        self.assertIsNotNone(chat_btn, "Button 'Chat dengan AI' not found")
+        chat_href = chat_btn.get("href", "")
+        self.assertNotEqual(chat_href, "#")
+        self.assertTrue(chat_href.endswith("/ai-library/"), f"Expected chat button href to end with /ai-library/, got {chat_href}")
+
+        self.assertIsNotNone(research_link, "Link 'Jelajahi Panduan Riset' not found")
+        research_href = research_link.get("href", "")
+        self.assertNotEqual(research_href, "#")
+        self.assertTrue(research_href.endswith("/research-support/"), f"Expected research guide href to end with /research-support/, got {research_href}")
+
     def test_news_and_agenda_items(self):
         self.assertIn("Berita Terbaru", self.html)
         self.assertIn("Agenda Mendatang", self.html)
