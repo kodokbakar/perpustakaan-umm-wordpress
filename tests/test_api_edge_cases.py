@@ -369,9 +369,10 @@ class TestAgentsMdVerification(unittest.TestCase):
 class TestMethodBElementorHomepage(unittest.TestCase):
     """Verification of Method B Elementor-editable front page and Stitch components."""
 
-    def setUp(self):
+    @classmethod
+    def setUpClass(cls):
         res = urllib.request.urlopen(f"{BASE_URL}/")
-        self.html = res.read().decode("utf-8")
+        cls.html = res.read().decode("utf-8")
 
     def test_front_page_renders_all_stitch_sections(self):
         expected_sections = [
@@ -481,6 +482,30 @@ class TestMethodBElementorHomepage(unittest.TestCase):
         for db in databases:
             self.assertIn(db, self.html, f"Missing research database/tool badge: {db}")
 
+    def test_ai_and_research_hub_cta_links(self):
+        soup = BeautifulSoup(self.html, "html.parser")
+        hub = soup.find("section", {"data-purpose": "ai-and-research-support"})
+        self.assertIsNotNone(hub, "AI and Research Support section not found")
+
+        chat_btn = None
+        research_link = None
+        for a in hub.find_all("a"):
+            text = a.get_text()
+            if "Chat dengan AI" in text:
+                chat_btn = a
+            if "Jelajahi Panduan Riset" in text:
+                research_link = a
+
+        self.assertIsNotNone(chat_btn, "Button 'Chat dengan AI' not found")
+        chat_href = chat_btn.get("href", "")
+        self.assertNotEqual(chat_href, "#")
+        self.assertTrue(chat_href.endswith("/ai-library/"), f"Expected chat button href to end with /ai-library/, got {chat_href}")
+
+        self.assertIsNotNone(research_link, "Link 'Jelajahi Panduan Riset' not found")
+        research_href = research_link.get("href", "")
+        self.assertNotEqual(research_href, "#")
+        self.assertTrue(research_href.endswith("/research-support/"), f"Expected research guide href to end with /research-support/, got {research_href}")
+
     def test_news_and_agenda_items(self):
         self.assertIn("Berita Terbaru", self.html)
         self.assertIn("Agenda Mendatang", self.html)
@@ -544,7 +569,7 @@ class TestElementorWidgetRegistrationAndMetadata(unittest.TestCase):
             "    'widgets' => $widget_details,"
             "]);"
         )
-        cmd = ["docker", "compose", "run", "--rm", "wpcli", "wp", "eval", php_code]
+        cmd = ["docker", "compose", "run", "--rm", "--no-deps", "wpcli", "wp", "eval", php_code]
         compose_env = os.environ.copy()
         compose_env.setdefault("COMPOSE_PROJECT_NAME", "perpustakaan-umm")
         raw_output = subprocess.check_output(cmd, cwd=root_dir, env=compose_env).decode("utf-8")

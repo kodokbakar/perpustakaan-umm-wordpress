@@ -58,7 +58,7 @@ class UMM_AI_Research_Widget extends \Elementor\Widget_Base {
         $this->add_control('ai_btn_link', [
             'label'   => __('Tautan Tombol Chat', 'umm-library-core'),
             'type'    => \Elementor\Controls_Manager::TEXT,
-            'default' => '#',
+            'default' => home_url('/ai-library/'),
         ]);
 
         $this->end_controls_section();
@@ -89,7 +89,7 @@ class UMM_AI_Research_Widget extends \Elementor\Widget_Base {
         $this->add_control('research_link_url', [
             'label'   => __('Tautan URL Panduan', 'umm-library-core'),
             'type'    => \Elementor\Controls_Manager::TEXT,
-            'default' => '#',
+            'default' => home_url('/research-support/'),
         ]);
 
         $this->end_controls_section();
@@ -101,12 +101,16 @@ class UMM_AI_Research_Widget extends \Elementor\Widget_Base {
         $ai_badge = !empty($settings['ai_badge']) ? $settings['ai_badge'] : 'BARU';
         $ai_desc = !empty($settings['ai_desc']) ? $settings['ai_desc'] : 'Asisten AI Perpustakaan UMM siap membantu Anda';
         $ai_btn_text = !empty($settings['ai_btn_text']) ? $settings['ai_btn_text'] : 'Chat dengan AI';
-        $ai_btn_link = !empty($settings['ai_btn_link']) ? $settings['ai_btn_link'] : '#';
+        $ai_btn_link = (!empty($settings['ai_btn_link']) && trim($settings['ai_btn_link']) !== '#')
+            ? $settings['ai_btn_link']
+            : home_url('/ai-library/');
 
         $res_title = !empty($settings['research_title']) ? $settings['research_title'] : 'Research Support';
         $res_desc = !empty($settings['research_desc']) ? $settings['research_desc'] : 'Dukungan lengkap untuk penelitian dan publikasi Anda';
         $res_link_text = !empty($settings['research_link_text']) ? $settings['research_link_text'] : 'Jelajahi Panduan Riset';
-        $res_link_url = !empty($settings['research_link_url']) ? $settings['research_link_url'] : '#';
+        $res_link_url = (!empty($settings['research_link_url']) && trim($settings['research_link_url']) !== '#')
+            ? $settings['research_link_url']
+            : home_url('/research-support/');
         ?>
         <!-- BEGIN: AIAndResearchHub -->
         <section id="research-support" class="py-12 bg-white" data-purpose="ai-and-research-support">
