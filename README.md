@@ -1,37 +1,36 @@
 # Portal Layanan Informasi Terintegrasi Perpustakaan UMM
 
-Website resmi dan portal layanan informasi terintegrasi Perpustakaan Universitas Muhammadiyah Malang (UMM). Platform ini menyediakan akses katalog koleksi, repositori karya ilmiah, layanan sirkulasi, riset, asistensi kecerdasan buatan (AI Library), serta berita dan agenda perpustakaan.
+Dokumentasi teknis portal layanan informasi terintegrasi Perpustakaan Universitas Muhammadiyah Malang (UMM). Platform ini menyediakan akses terpadu untuk katalog koleksi, repositori karya ilmiah, layanan sirkulasi dan riset, asistensi AI Library, serta publikasi berita dan agenda perpustakaan.
 
 ---
 
-## 🛠️ Teknologi & Stack
+## Spesifikasi Teknologi
 
 - **Platform**: WordPress 7.1.4 (PHP 8.2)
-- **Database**: MariaDB 10.11
-- **Orkestrasi Lingkungan**: Docker & Docker Compose
-- **Page Builder & Tema**: Elementor (Free) & Hello Elementor Child Theme
-- **Core Plugin**: `umm-library-core` (Custom Post Types, Custom Taxonomy, REST API, & Custom Elementor Widgets)
+- **Basis Data**: MariaDB 10.11
+- **Orkestrasi Kontainer**: Docker & Docker Compose
+- **Tema & Page Builder**: Elementor (Free) & Hello Elementor Child Theme
+- **Plugin Inti**: `umm-library-core` (Custom Post Types, Custom Taxonomy, REST API, dan Custom Elementor Widgets)
 
 ---
 
-## 🚀 Cara Menjalankan (Quick Start - Fresh Clone)
+## Panduan Instalasi Lokal
 
-### Prasyarat
-- [Docker](https://docs.docker.com/get-docker/)
-- [Docker Compose](https://docs.docker.com/compose/)
-- Port `48823` tersedia di mesin lokal
+### Prasyarat Sistem
+- Docker Engine dan Docker Compose terpasang
+- Port `48823` tersedia pada mesin lokal
 
 ### 1. Inisialisasi Lingkungan Lokal
-Jalankan skrip otomasi berikut dari direktori root repositori untuk memulai container, konfigurasi database, instalasi WordPress, aktivasi tema dan plugin, serta pembuatan halaman Beranda:
+Jalankan skrip otomasi berikut dari direktori root repositori untuk memulai kontainer, mengonfigurasi basis data, memasang WordPress, mengaktifkan tema dan plugin inti, serta membuat halaman Beranda:
 
 ```bash
 bash scripts/setup-local.sh
 ```
 
-Setelah skrip selesai, portal dapat diakses melalui peramban di `http://localhost:48823`.
+Setelah proses selesai, portal dapat diakses melalui peramban pada alamat `http://localhost:48823`.
 
-### 2. Provisioning Halaman Pendukung (Penting untuk Fresh Clone)
-Skrip `setup-local.sh` mengonfigurasi halaman Beranda. Untuk meng-generate seluruh halaman pendukung (`/koleksi/`, `/layanan/`, `/ai-library/`, `/research-support/`, `/berita/`, `/tentang-kami/`, dan `/kontak/`), jalankan perintah one-liner berikut:
+### 2. Provisioning Halaman Pendukung
+Skrip `setup-local.sh` menyiapkan konfigurasi dasar dan halaman Beranda. Untuk mengenerasi seluruh halaman pendukung (`/koleksi/`, `/layanan/`, `/ai-library/`, `/research-support/`, `/berita/`, `/tentang-kami/`, dan `/kontak/`), jalankan perintah berikut:
 
 ```bash
 for s in scripts/setup-*-page.sh; do bash "$s"; done
@@ -39,46 +38,46 @@ for s in scripts/setup-*-page.sh; do bash "$s"; done
 
 ---
 
-## 🔑 Akses & Kredensial Default
+## Akses dan Kredensial Default
 
 | Komponen | URL | Kredensial |
 |---|---|---|
-| **Frontend Portal** | [http://localhost:48823/](http://localhost:48823/) | Akses Publik |
-| **WP Admin Dashboard** | [http://localhost:48823/wp-admin](http://localhost:48823/wp-admin) | **User:** `admin`<br>**Password:** `password123` |
+| Frontend Portal | [http://localhost:48823/](http://localhost:48823/) | Akses Publik |
+| WP Admin Dashboard | [http://localhost:48823/wp-admin](http://localhost:48823/wp-admin) | Username: `admin`<br>Password: `password123` |
 
 ---
 
-## 🧪 Pengujian & Verifikasi Kualitas
+## Pengujian Sistem
 
-Repositori dilengkapi rangkaian pengujian otomatis mencakup validasi sintaks PHP (`php -l`), baseline acceptance, REST API, CPT & metadata, hingga integrasi halaman.
+Repositori menyediakan rangkaian pengujian otomatis untuk memverifikasi integritas sintaks PHP, endpoint REST API, struktur CPT, integrasi halaman, serta acceptance criteria fungsional.
 
-- **Rangkaian Pengujian Lengkap (Full Test Suite):**
+- **Menjalankan Seluruh Pengujian (Full Test Suite):**
   ```bash
   bash tests/run-all-tests.sh
   ```
 
-- **Validasi Acceptance Baseline:**
+- **Menjalankan Validasi Acceptance Baseline:**
   ```bash
   bash tests/test-acceptance.sh
   ```
 
 ---
 
-## 📁 Struktur Direktori Utama
+## Struktur Direktori
 
 ```
 perpustakaan-umm/
-├── assets/                               # Aset statis global (gambar, ikon, logo)
-├── docker-compose.yml                    # Konfigurasi container Docker (WordPress, MariaDB, WP-CLI)
-├── scripts/                              # Skrip otomasi instalasi lokal & provisioning halaman
-│   ├── setup-local.sh                    # Setup awal stack lokal & halaman beranda
-│   └── setup-*-page.sh                   # Provisioning konten dan halaman spesifik
-├── tests/                                # Rangkaian pengujian unit, API, dan acceptance test suite
+├── assets/                               # Aset statis global (gambar, ikon, dan logo)
+├── docker-compose.yml                    # Konfigurasi layanan kontainer Docker
+├── scripts/                              # Skrip otomasi instalasi lokal dan provisioning konten
+│   ├── setup-local.sh                    # Inisialisasi lingkungan lokal dan halaman beranda
+│   └── setup-*-page.sh                   # Provisioning konten tiap halaman spesifik
+├── tests/                                # Rangkaian pengujian unit, integrasi REST API, dan acceptance
 │   ├── run-all-tests.sh                  # Runner utama seluruh rangkaian tes
-│   └── test-acceptance.sh                # Baseline acceptance test
+│   └── test-acceptance.sh                # Skrip pengujian acceptance baseline
 └── wp-content/
     ├── plugins/
-    │   └── umm-library-core/             # Plugin inti: Widget Elementor, CPT, seeder & REST API
+    │   └── umm-library-core/             # Plugin inti: Custom Post Types, REST API, dan widget Elementor
     └── themes/
-        └── hello-elementor-child/        # Tema anak: Template halaman kustom, hooks, & styling
+        └── hello-elementor-child/        # Tema anak: Kustomisasi template, hooks, dan styling
 ```
